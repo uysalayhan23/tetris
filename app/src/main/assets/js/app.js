@@ -53,11 +53,17 @@
     if ($('continue-label')) $('continue-label').textContent=readActive()?'Kaldığın oyundan devam et':`Bölüm ${store.getUnlockedLevel()} seni bekliyor`;
   }
   function map() {
+    const current=store.getUnlockedLevel(),region=store.regions.find(r=>r.start<=current&&current<=r.end)||store.regions[4];
+    const regionComplete=store.levels.filter(l=>l.regionId===region.id&&store.state.completed[l.id]).length;
+    if($('screen-map'))$('screen-map').dataset.region=region.id;
+    if($('map-region-icon'))$('map-region-icon').textContent=region.icon;
+    if($('map-region-number'))$('map-region-number').textContent=`BÖLGE ${String(store.regions.indexOf(region)+1).padStart(2,'0')}`;
+    if($('map-region-name'))$('map-region-name').textContent=region.name;
     $('level-grid').innerHTML = store.levels.map(l => {
       const done = store.state.completed[l.id], locked = !store.isUnlocked(l.id);
       return `<button class="level-node ${done?'completed':locked?'locked':'current'}" data-action="level" data-id="${l.id}" ${locked?'disabled':''}><strong>${l.id}</strong><small>${done?'★'.repeat(done.stars):locked?'🔒':'✦'}</small></button>`;
     }).join('');
-    if ($('map-progress')) $('map-progress').textContent=`${Object.keys(store.state.completed).length} / 100 bölüm tamamlandı`;
+    if ($('map-progress')) $('map-progress').textContent=`${regionComplete}/20 bölge · ${Object.keys(store.state.completed).length}/100 toplam`;
   }
   function kingdom() {
     const stats=store.getRegionInfo();
@@ -89,7 +95,7 @@
     $('hud-goal').textContent=obj.label;
     if ($('play-chapter')) $('play-chapter').textContent=store.regions.find(r=>r.id===level.regionId).name;
     screen('play'); draw();persistActive();
-    if([9,15,25,35,55].includes(level.id)&&level.tutorial)showModal('Yeni bir krallık sırrı ✦',level.tutorial,[['Hazırım','begin']]);
+    if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal('Yeni bir krallık sırrı ✦',level.tutorial,[['Hazırım','begin']]);
   }
   function showModal(title, body, actions) {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
@@ -141,7 +147,8 @@
       clearActive();
       if(s.status==='won') {
         const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown});
-        showModal(result.ok?'Bölüm tamamlandı! ✦':'Hedef doğrulanamadı',result.ok?`${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']]);
+        const bloomVictory=level.objective.type==='bloom';
+        showModal(result.ok?(bloomVictory?'Işık Zinciri tamamlandı! ✿':'Bölüm tamamlandı! ✦'):'Hedef doğrulanamadı',result.ok?`${bloomVictory?s.bloomsGrown+' filiz ışıldadı · ':''}${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']]);
       }else showModal('Yeniden dene','Her denemede biraz daha ustalaşıyorsun.',[['Tekrar oyna','restart'],['Harita','map','secondary-button']]);
       home();
     }

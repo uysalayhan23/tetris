@@ -31,3 +31,15 @@
 .upgrade-card .preview-region{flex:none;padding:0;width:52px;height:52px;color:inherit;border:1px solid #dfedff40;box-shadow:inset 0 1px #ffffff3f}
 .upgrade-card .preview-region:focus-visible{outline:3px solid #a6fad5;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#kingdom-scene,#kingdom-scene *{transition:none!important}}
+
+/* The campaign map gradually shifts across the five lands, without textures or downloads. */
+#screen-map .chapter-banner,#screen-map .map-panel{transition:box-shadow .35s ease,background-color .35s ease}
+#screen-map[data-region="crystal-forest"] .chapter-banner{background:linear-gradient(115deg,#477a79,#304a73)}
+#screen-map[data-region="crystal-forest"] .map-panel{background:radial-gradient(ellipse at 35% 7%,#91eac75e,transparent 50%),linear-gradient(145deg,#3d8b80,#36547c 58%,#37726e)}
+#screen-map[data-region="cloud-castle"] .chapter-banner{background:linear-gradient(115deg,#8073a9,#465a88)}
+#screen-map[data-region="cloud-castle"] .map-panel{background:radial-gradient(ellipse at 35% 7%,#e4cffc67,transparent 50%),linear-gradient(145deg,#7a82be,#54629d 58%,#596b9a)}
+#screen-map[data-region="star-harbor"] .chapter-banner{background:linear-gradient(115deg,#4e8398,#385479)}
+#screen-map[data-region="star-harbor"] .map-panel{background:radial-gradient(ellipse at 35% 7%,#b8f1e661,transparent 50%),linear-gradient(145deg,#447b98,#3d5e88 58%,#467c88)}
+#screen-map[data-region="moon-kingdom"] .chapter-banner{background:linear-gradient(115deg,#775d9a,#3b4f84)}
+#screen-map[data-region="moon-kingdom"] .map-panel{background:radial-gradient(ellipse at 35% 7%,#d2c8ff69,transparent 50%),linear-gradient(145deg,#685f9b,#374977 58%,#47547e)}
+.block-legend .sprout-cell{background:linear-gradient(140deg,#e8ffd3,#78bea6 65%,#538f91);border:1px solid #baffda;color:#356f71;text-shadow:0 1px #fff8;font-size:15px}

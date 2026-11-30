@@ -9,6 +9,7 @@ const REGIONS=Object.freeze([
   {id:'star-harbor',name:'Yıldız Limanı',start:61,end:80,icon:'⛵',description:'Yıldızların limanını yenile.'},
   {id:'moon-kingdom',name:'Ayışığı Krallığı',start:81,end:100,icon:'🌙',description:'Ayışığı tacını yeniden parlat.'}
 ]);
+const FINALE_NAMES=Object.freeze(['Çiçeklerin Yemini','Köklerdeki Kristal','Bulut Tahtı','Yıldızların Rotası','Ayışığı Tacı']);
 const GOAL_KEYS=Object.freeze({lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'});
 function goalType(id){
  if(id===100)return 'lines'; // The finale rewards sustained play, not a brittle chain.
@@ -27,15 +28,15 @@ function goalType(id){
 const LEVELS=Object.freeze(Array.from({length:100},(_,i)=>{
  const id=i+1,chapter=Math.floor(i/20),step=i%20+1,tier=Math.floor(i/10);
  const type=goalType(id);
- const targets={lines:Math.min(13,2+Math.floor(i/9)),score:650+tier*550+step*60,combo:Math.min(2,1+Math.floor(i/35)),crystals:Math.min(6,1+Math.floor(i/18)),ice:id<55?1:2,locked:id<45?1:2,bloom:id<75?1:2};
+ const targets={lines:Math.min(13,2+Math.floor(i/9)),score:650+tier*550+step*60,combo:chapter>=3&&(step===12||step===13)?1:Math.min(2,1+Math.floor(i/35)),crystals:Math.min(6,1+Math.floor(i/18)),ice:id<55?1:2,locked:id<45?1:2,bloom:id<76?1:4};
  const target=targets[type],labels={lines:`${target} satır temizle`,score:`${target} puan kazan`,combo:`${target} combo yap`,crystals:`${target} kristal topla`,ice:`${target} buz hücresi temizle`,locked:`${target} kilit aç`,bloom:`${target} ışık filizi büyüt`};
  const base=700+tier*600;
- return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?`${chapter+1}. Bölüm Finali`:`Bölüm ${id}`,
+ return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?FINALE_NAMES[chapter]:id===76?'Işık Zinciri':`Bölüm ${id}`,
   objective:Object.freeze({type,target,label:labels[type]}),theme:['garden','forest','castle','harbor','moon'][chapter],
   gravityLevel:Math.min(8,1+Math.floor(i/13)),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
   reward:Object.freeze({coins:30+tier*7+(step===20?100:0),crystals:id%10===0?1:0}),
   tutorial:id<=5?['Yatay satırları tamamla.','Düşen taşı döndür.','Hızlı bırakmayı dene.','Birden fazla satır temizle.','Sonraki taşı ve tutmayı kullan.'][i]:
-   ({9:'Arka arkaya iki hamlede satır temizleyerek combo yap.',15:'Kristalleri toplamak için bulundukları satırı temizle.',25:'Kilidi açmak için kilitli hücrenin yanına bir blok yerleştir.',35:'Buzlu satırı iki kez tamamla: ilk darbe buzu çatlatır.',55:'Işık Filizi uyuyor. Yanına bir taş yerleştirerek çiçeği uyandır!'}[id]||null)});
+   ({9:'Arka arkaya iki hamlede satır temizleyerek combo yap.',15:'Kristalleri toplamak için bulundukları satırı temizle.',25:'Kilidi açmak için kilitli hücrenin yanına bir blok yerleştir.',35:'Buzlu satırı iki kez tamamla: ilk darbe buzu çatlatır.',55:'Işık Filizi uyuyor. Yanına bir taş yerleştirerek çiçeği uyandır!',76:'Işık Zinciri: bir filizi uyandır, yanındaki filizler ışığı zincir halinde birbirine aktarsın.'}[id]||null)});
 }));
 /** A reproducible, human-readable starting puzzle shared by play UI and tests. */
 function createLevelSetup(level){
@@ -52,7 +53,7 @@ function createLevelSetup(level){
   }
   if(type==='ice')for(const x of [0,9])initialBoard[19][x]={type:'I',ice:2};
   if(type==='locked')for(const x of [3,6])initialBoard[19][x]={type:'T',locked:true};
-  if(type==='bloom')for(const x of [3,6])initialBoard[19][x]={type:'S',seed:true};
+  if(type==='bloom')for(const x of (level.id>=76?[2,3,6,7]:[3,6]))initialBoard[19][x]={type:'S',seed:true};
  }
  return {objectives:{[GOAL_KEYS[type]]:target},initialBoard,crystals};
 }

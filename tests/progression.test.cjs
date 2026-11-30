@@ -25,6 +25,15 @@ test('new mechanics arrive in teachable chapters, not during first tutorial',()=
 test('late combo difficulty stays fair and the 100th level has a clearable finale',()=>{
   assert.ok(LEVELS.filter(l=>l.objective.type==='combo').every(l=>l.objective.target<=2));
   assert.equal(LEVELS[99].objective.type,'lines');
+  assert.equal(LEVELS[71].objective.target,1,'region-four midpoint needs a breather');
+  assert.equal(LEVELS[92].objective.target,1,'region-five midpoint needs a breather');
+});
+test('light-chain puzzle opens in the fourth region with a genuine four-seed objective',()=>{
+  const level=LEVELS[75],setup=createLevelSetup(level);
+  assert.equal(level.objective.type,'bloom');
+  assert.equal(level.objective.target,4);
+  assert.equal(setup.initialBoard.flat().filter(cell=>cell?.seed).length,4);
+  assert.match(level.tutorial,/zincir/i);
 });
 test('all 100 goals are tied to actual bounded game fixtures',()=>{
   for(const level of LEVELS){
@@ -57,9 +66,9 @@ test('untouched special cells never award goal progress',()=>{
     assert.equal(e.status,'playing',`special level ${l.id} must not auto-complete`);
   }
 });
-test('special stages can be won using public controls with multiple real seven-bag seeds',()=>{
+test('special stages can be won using public controls with twelve real seven-bag seeds',()=>{
   for(const l of LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type))){
-    for(const seed of [1,19,2026]){
+    for(const seed of [1,19,59,101,149,191,223,257,307,353,401,2026]){
       const e=new Engine({seed,level:l.gravityLevel,...createLevelSetup(l)});
       e.start();
       for(let step=0;step<9&&e.status==='playing';step++){
@@ -69,6 +78,10 @@ test('special stages can be won using public controls with multiple real seven-b
       assert.equal(e.status,'won',`level ${l.id}, seed ${seed} must be solvable with normal controls`);
     }
   }
+});
+test('five named finales have distinct regional identities',()=>{
+  assert.deepEqual(LEVELS.filter(l=>l.id%20===0).map(l=>l.name),
+    ['Çiçeklerin Yemini','Köklerdeki Kristal','Bulut Tahtı','Yıldızların Rotası','Ayışığı Tacı']);
 });
 test('locked and unfinished levels never award currency',()=>{
   const p=make();assert.equal(p.completeLevel(2,win(LEVELS[1])).reason,'locked');

@@ -42,7 +42,25 @@ class TetrisEngine{
   hardDrop(){if(this.status!=='playing'||!this.active)return 0;let distance=0;while(this._dropOne())distance++;this.score+=distance*2;this._lock();return distance;}
   hold(){if(this.status!=='playing'||!this.active||this.holdUsed)return false;const previous=this.active.type;if(this.held){const type=this.held;this.held=previous;this._spawn(type);}else{this.held=previous;this._next();}this.holdUsed=true;return true;}
   _tSpin(){if(!this.active||this.active.type!=='T'||!this.lastRotation)return false;const cx=this.active.x+1,cy=this.active.y+1;let occupied=0;for(const dx of [-1,1])for(const dy of [-1,1]){const x=cx+dx,y=cy+dy;if(x<0||x>=WIDTH||y>=HEIGHT||(y>=0&&this.board[y][x]))occupied++;}return occupied>=3;}
-  _unlockNearby(placed){const placedSet=new Set(placed.map(([x,y])=>`${x},${y}`));for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){const cell=this.board[y][x];if(!cell||typeof cell!=='object'||(!cell.locked&&!cell.seed))continue;const adjacent=[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];if(adjacent.some(([a,b])=>placedSet.has(`${a},${b}`))){if(cell.locked){cell.locked=false;this.locksOpened++;}if(cell.seed){cell.seed=false;cell.bloom=true;this.bloomsGrown++;}}}}
+  _unlockNearby(placed){
+    const placedSet=new Set(placed.map(([x,y])=>`${x},${y}`)),bloomQueue=[];
+    const nearby=(x,y)=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
+    const bloom=(cell,x,y)=>{if(!cell.seed)return;cell.seed=false;cell.bloom=true;this.bloomsGrown++;bloomQueue.push([x,y]);};
+    for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
+      const cell=this.board[y][x];
+      if(!cell||typeof cell!=='object'||(!cell.locked&&!cell.seed))continue;
+      if(!nearby(x,y).some(([a,b])=>placedSet.has(`${a},${b}`)))continue;
+      if(cell.locked){cell.locked=false;this.locksOpened++;}
+      if(cell.seed)bloom(cell,x,y);
+    }
+    // Light flows through orthogonally touching dormant seeds only; never diagonally.
+    for(let i=0;i<bloomQueue.length;i++){
+      for(const [x,y] of nearby(...bloomQueue[i])){
+        const cell=this.board[y]?.[x];
+        if(cell&&typeof cell==='object'&&cell.seed)bloom(cell,x,y);
+      }
+    }
+  }
   _processRows(){
     let cleared=0,collected=0;const next=[];
     for(const row of this.board){

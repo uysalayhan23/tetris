@@ -50,6 +50,12 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('modal').hidden,true);
   action('home'); action('kingdom'); action('quests');
   assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
+  const save=JSON.parse(storage.get('crystal-kingdom-save-v1'));
+  save.unlockedLevel=21;
+  context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:save}));
+  action('map');
+  assert.equal(elements.get('map-region-name')?.textContent,'Kristal Ormanı');
+  assert.equal(elements.get('map-region-number')?.textContent,'BÖLGE 02');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -62,4 +68,6 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(app,/dataset\.stage/);
   assert.match(app,/level\.tutorial/);
   assert.match(css,/data-stage="5"/);
+  assert.match(css,/data-region="moon-kingdom"/);
+  assert.match(source,/class="sprout-cell"/);
 });

@@ -174,3 +174,21 @@ test('distant seeds cannot bloom and restored checkpoints retain sprout progress
   const legacy=e.exportCheckpoint();delete legacy.bloomsGrown;
   assert.equal(Engine.fromCheckpoint(legacy).bloomsGrown,0);
 });
+test('luminous seed chains propagate only through cardinally connected dormant seeds',()=>{
+  const e=new Engine({seed:71,objectives:{targetBlooms:4}});e.start();
+  e.board=blank();
+  for(const x of [2,3,6,7])e.board[19][x]={type:'S',seed:true};
+  e.board[18][2]={type:'S',seed:true}; // Diagonal to [19,3], but cardinal to [19,2].
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.bloomsGrown,5);
+  assert.equal(e.board[18][2].bloom,true);
+  assert.equal(e.status,'won');
+  const other=new Engine({seed:73,objectives:{targetBlooms:3}});other.start();
+  other.board=blank();
+  other.board[19][3]={type:'S',seed:true};other.board[18][2]={type:'S',seed:true};
+  other.board[19][0]={type:'S',seed:true};
+  other._spawn('O');other.active.x=3;other.hardDrop();
+  assert.equal(other.bloomsGrown,1,'diagonals and disconnected sprouts must not chain');
+  assert.equal(other.board[18][2].seed,true);
+  assert.equal(other.board[19][0].seed,true);
+});
