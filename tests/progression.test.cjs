@@ -22,6 +22,10 @@ test('new mechanics arrive in teachable chapters, not during first tutorial',()=
   assert.equal(first('bloom'),55);
   for(const type of ['combo','crystals','locked','ice','bloom'])assert.match(LEVELS[first(type)-1].tutorial||'',/./);
 });
+test('late combo difficulty stays fair and the 100th level has a clearable finale',()=>{
+  assert.ok(LEVELS.filter(l=>l.objective.type==='combo').every(l=>l.objective.target<=2));
+  assert.equal(LEVELS[99].objective.type,'lines');
+});
 test('all 100 goals are tied to actual bounded game fixtures',()=>{
   for(const level of LEVELS){
     const setup=createLevelSetup(level),o=level.objective;
@@ -51,6 +55,19 @@ test('untouched special cells never award goal progress',()=>{
   for(const l of LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type))){
     const e=new Engine({seed:19,...createLevelSetup(l)});e.start();e._spawn('O');e.active.x=0;e.hardDrop();
     assert.equal(e.status,'playing',`special level ${l.id} must not auto-complete`);
+  }
+});
+test('special stages can be won using public controls with multiple real seven-bag seeds',()=>{
+  for(const l of LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type))){
+    for(const seed of [1,19,2026]){
+      const e=new Engine({seed,level:l.gravityLevel,...createLevelSetup(l)});
+      e.start();
+      for(let step=0;step<9&&e.status==='playing';step++){
+        if(e.active.type!=='O')while(e.move(-1)){}
+        e.hardDrop();
+      }
+      assert.equal(e.status,'won',`level ${l.id}, seed ${seed} must be solvable with normal controls`);
+    }
   }
 });
 test('locked and unfinished levels never award currency',()=>{

@@ -11,6 +11,7 @@ const REGIONS=Object.freeze([
 ]);
 const GOAL_KEYS=Object.freeze({lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'});
 function goalType(id){
+ if(id===100)return 'lines'; // The finale rewards sustained play, not a brittle chain.
  if(id<=8)return id%2?'lines':'score';
  if(id===9)return 'combo';
  if(id<15)return ['lines','score','combo'][((id-10)%3)];
@@ -26,7 +27,7 @@ function goalType(id){
 const LEVELS=Object.freeze(Array.from({length:100},(_,i)=>{
  const id=i+1,chapter=Math.floor(i/20),step=i%20+1,tier=Math.floor(i/10);
  const type=goalType(id);
- const targets={lines:Math.min(13,2+Math.floor(i/9)),score:650+tier*550+step*60,combo:Math.min(3,1+Math.floor(i/35)),crystals:Math.min(6,1+Math.floor(i/18)),ice:id<55?1:2,locked:id<45?1:2,bloom:id<75?1:2};
+ const targets={lines:Math.min(13,2+Math.floor(i/9)),score:650+tier*550+step*60,combo:Math.min(2,1+Math.floor(i/35)),crystals:Math.min(6,1+Math.floor(i/18)),ice:id<55?1:2,locked:id<45?1:2,bloom:id<75?1:2};
  const target=targets[type],labels={lines:`${target} satır temizle`,score:`${target} puan kazan`,combo:`${target} combo yap`,crystals:`${target} kristal topla`,ice:`${target} buz hücresi temizle`,locked:`${target} kilit aç`,bloom:`${target} ışık filizi büyüt`};
  const base=700+tier*600;
  return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?`${chapter+1}. Bölüm Finali`:`Bölüm ${id}`,
