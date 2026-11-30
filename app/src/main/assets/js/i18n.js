@@ -39,6 +39,7 @@
     'assist.combo':['Ay Rehberi: ardışık iki turda satır temizle. HOLD ve sonraki taşı planla.','Moon Guide: clear lines on consecutive turns. Plan with HOLD and the next piece.'],
     'assist.trial':['Ay Rehberi: iki mührü birlikte uyandır. Taşı merkezdeki açıklığa indir.','Moon Guide: awaken both temple seals. Aim for the center opening.'],
     'assist.prism':['Ay Rehberi: önce orta boşluğu bir taşla köprüle, sonra prizmanın yanına yerleşerek ışık yolunu aç.','Moon Guide: bridge the center gap, then place beside the prism to complete its light path.'],
+    'assist.lantern':['Ay Rehberi: orta boşluğu köprüle, sol prizmayı uyandır; Ay Feneri ışığı köşeden yukarı çevirecek.','Moon Guide: bridge the center gap and wake the left prism; the Moon Lantern turns its beam upward around the corner.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -98,7 +99,9 @@
     'trial.aurora':['Kutup Işığı Bahçesi','Aurora Garden'],
     'trial.prism':['Prizma Çiçeği','Prism Blossom'],
     'trial.moonBridge':['Ay Prizması Köprüsü','Moon Prism Bridge'],
+    'trial.lanternTurn':['Ay Feneri Kavşağı','Moon Lantern Junction'],
     'trial.prismSeal':['Prizma','Prism'],
+    'trial.lanternSeal':['Fener','Lantern'],
     'trial.canvas':['Ay Tapınağı bulmaca alanı','Moon Temple puzzle board'],
     'trial.ice':['Buz','Ice'],
     'trial.lock':['Kilit','Lock'],
@@ -195,10 +198,15 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='lantern-turn')return t('assist.lantern',language);
     if(inTrial==='moon-bridge')return t('assist.prism',language);
     if(inTrial)return t('assist.trial',language);
     if(level?.id>=40&&level.objective?.type==='combo'&&level.objective.target>1)return t('assist.combo',language);
     return t('play.tip',language);
+  }
+  function trialProgress(entries,language='tr'){
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal'};
+    return entries.map(p=>`${t(keys[p.key]||p.key,language)} ${p.current}/${p.target}`).join(' · ');
   }
   function backupError(message,language='tr'){
     if(lang(language)==='tr')return String(message);
@@ -226,5 +234,5 @@
     });
     if(doc.documentElement)doc.documentElement.lang=lang(language);
   }
-  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,backupError,lang,apply};
+  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,trialProgress,backupError,lang,apply};
 });

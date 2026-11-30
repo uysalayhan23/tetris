@@ -1,14 +1,15 @@
-/* Ay Tapınağı: four offline mixed-material puzzles, separate from campaign saves. */
+/* Ay Tapınağı: five offline mixed-material puzzles, separate from campaign saves. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalMoonTrials=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge']);
+  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn']);
   const DEFS=Object.freeze({
     'frost-gate':{title:'trial.frost',objectives:{targetIce:1,targetUnlocks:1}},
     'aurora-garden':{title:'trial.aurora',objectives:{targetBlooms:2,targetUnlocks:1}},
     'prism-bloom':{title:'trial.prism',objectives:{targetCrystals:1,targetBlooms:2}},
-    'moon-bridge':{title:'trial.moonBridge',objectives:{targetPrisms:1,targetUnlocks:1}}
+    'moon-bridge':{title:'trial.moonBridge',objectives:{targetPrisms:1,targetUnlocks:1}},
+    'lantern-turn':{title:'trial.lanternTurn',objectives:{targetPrisms:1,targetLanterns:1,targetUnlocks:1}}
   });
-  const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown',targetPrisms:'prismsLit'};
+  const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown',targetPrisms:'prismsLit',targetLanterns:'lanternsLit'};
   function make(id){
     const def=DEFS[id];if(!def)throw new RangeError('Unknown Moon Temple trial');
     const initialBoard=Array.from({length:20},()=>Array(10).fill(null));
@@ -25,9 +26,15 @@
       initialBoard[19][2]={type:'S',seed:true};
       initialBoard[19][3]={type:'S',seed:true};
       initialBoard[19][9]={type:'I',ice:1};
-    }else{
-      initialBoard[19][0]={type:'I',prism:true};
+    }else if(id==='moon-bridge'){
+      initialBoard[19][2]={type:'I',prism:true};
       initialBoard[19][8]={type:'T',locked:true};
+    }else{
+      initialBoard[19][2]={type:'I',prism:true};
+      initialBoard[19][6]={type:'T',lantern:true};
+      initialBoard[18][6]={type:'J'};
+      initialBoard[17][6]={type:'T',locked:true};
+      initialBoard[19][8]={type:'T',locked:true}; // Straight line decoy: the Lantern must turn.
     }
     return {id,titleKey:def.title,objectives:{...def.objectives},initialBoard,crystals:[]};
   }

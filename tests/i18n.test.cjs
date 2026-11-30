@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const I18n=require('../app/src/main/assets/js/i18n.js');
+const MoonTrials=require('../app/src/main/assets/js/moon-trials.js');
 const {LEVELS}=require('../app/src/main/assets/js/progression.js');
 
 test('TR/EN interface dictionaries have parity and safe fallback for invalid language',()=>{
@@ -66,4 +67,13 @@ test('Moon Prism trial and both objective labels have TR/EN voice-friendly names
     assert.match(I18n.t('trial.prismSeal',lang),lang==='tr'?/Prizma/i:/prism/i);
     assert.match(I18n.t('trial.canvas',lang),lang==='tr'?/Ay Tapınağı/i:/Moon Temple/i);
   }
+});
+test('Moon Lantern objective has clear bilingual status and an actionable directional hint',()=>{
+  const objective=MoonTrials.make('lantern-turn').objectives;
+  const entries=MoonTrials.progress({prismsLit:1,lanternsLit:0,locksOpened:0},objective);
+  assert.equal(I18n.trialProgress(entries,'en'),'Prism 1/1 · Lantern 0/1 · Lock 0/1');
+  assert.equal(I18n.trialProgress(entries,'tr'),'Prizma 1/1 · Fener 0/1 · Kilit 0/1');
+  assert.match(I18n.coach(null,'tr','lantern-turn'),/fener|yön|köşe/i);
+  assert.match(I18n.coach(null,'en','lantern-turn'),/lantern|corner|turn/i);
+  assert.equal(I18n.trialProgress([], 'en'),'');
 });

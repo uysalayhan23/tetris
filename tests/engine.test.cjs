@@ -250,3 +250,49 @@ test('Moon Prism beam awakens reachable sprouts but never jumps an empty tile',(
   assert.equal(e.status,'won');
   e.reset();assert.equal(e.prismsLit,0,'restarts clear the new counter');
 });
+
+test('Moon Lantern lights only from a live beam, turns it by 90 degrees and resumes faithfully',()=>{
+  const board=blank();
+  board[19][0]={type:'I',prism:true};
+  for(const x of [1,2,3])board[19][x]={type:'J'};
+  board[19][4]={type:'T',lantern:true};
+  board[18][4]={type:'J'};board[17][4]={type:'T',locked:true};
+  board[19][5]={type:'T',locked:true};
+  const e=new Engine({seed:179,initialBoard:board,objectives:{targetPrisms:1,targetLanterns:1,targetUnlocks:1,targetPieces:3}});e.start();
+  assert.equal(e.getLightSegments().length,0,'unlit prism cannot produce rays');
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.prismsLit,1);assert.equal(e.lanternsLit,1);
+  assert.equal(e.board[19][4].glowing,true);
+  assert.equal(e.board[17][4].locked,false,'ray must turn north');
+  assert.equal(e.board[19][5].locked,true,'ray must not continue east past the lantern');
+  assert.equal(e.status,'playing','checkpoint probe keeps the puzzle in progress');
+  assert.deepEqual(e.getLightSegments().some(s=>s.fromX===4&&s.fromY===18&&s.toX===4&&s.toY===17),true);
+  const restored=Engine.fromCheckpoint(e.exportCheckpoint());
+  assert.equal(restored.lanternsLit,1);
+  assert.equal(restored.board[19][4].glowing,true);
+  assert.equal(restored.getLightSegments().length,e.getLightSegments().length);
+});
+
+test('Moon Lantern rejects air, ice, diagonal illumination and corrupt or forged checkpoint markers',()=>{
+  const board=blank();board[19][0]={type:'I',prism:true};board[19][2]={type:'T',lantern:true};
+  board[18][2]={type:'J'};board[17][2]={type:'T',locked:true};
+  const e=new Engine({seed:180,initialBoard:board,objectives:{targetLanterns:1}});e.start();
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.prismsLit,1);assert.equal(e.lanternsLit,0,'air gap must block illumination');
+  assert.equal(e.board[19][2].glowing,undefined);
+  assert.equal(e.status,'playing');
+  e.board[19][1]={type:'J',ice:2};e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.lanternsLit,0,'ice must still interrupt the beam');
+  const checkpoint=e.exportCheckpoint();
+  const invalid=structuredClone(checkpoint);invalid.board[19][2]={type:'T',glowing:true};
+  assert.throws(()=>Engine.fromCheckpoint(invalid),/checkpoint/i);
+  const badCount=structuredClone(checkpoint);badCount.lanternsLit=-1;
+  assert.throws(()=>Engine.fromCheckpoint(badCount),/checkpoint/i);
+  const legacy=structuredClone(checkpoint);delete legacy.lanternsLit;
+  assert.equal(Engine.fromCheckpoint(legacy).lanternsLit,0,'older version-one saves stay compatible');
+  const touched=new Engine({seed:181,objectives:{targetLanterns:1}});touched.start();
+  touched.board=blank();touched.board[19][5]={type:'T',lantern:true};
+  touched._spawn('O');touched.active.x=3;touched.hardDrop();
+  assert.equal(touched.lanternsLit,0,'placing a piece next to a lantern cannot charge it without moonlight');
+  assert.equal(touched.status,'playing');
+});

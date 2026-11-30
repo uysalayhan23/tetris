@@ -50,9 +50,10 @@
     const element=document.querySelector?.('.control-tip');
     if(element&&level)element.textContent=locale.coach(level,store.state.settings.language,trial?.id||false);
   }
-  function ensurePrismLegend(){
+  function ensureTrialLegend(){
     const legend=document.querySelector?.('.block-legend');
     if(legend&&!legend.querySelector?.('.prism-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="prism-legend"><i class="prism-cell">◇</i>${html(t('trial.prismSeal'))}</span>`);
+    if(legend&&!legend.querySelector?.('.lantern-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="lantern-legend"><i class="lantern-cell">◈</i>${html(t('trial.lanternSeal'))}</span>`);
   }
   function screen(name) {
     touch.cancel();
@@ -120,7 +121,7 @@
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
   function trialLabel(){
-    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal'};
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal'};
     return Object.keys(trial.objectives).map(key=>t(keys[key])).join(' + ');
   }
   function startTrial(id){
@@ -133,7 +134,7 @@
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
     $('game-canvas')?.setAttribute('aria-label',t('trial.canvas'));
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';}
-    screen('play');ensurePrismLegend();updateCoach();draw();
+    screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
@@ -178,22 +179,19 @@
       if(typeof cell==='object'&&cell.crystal){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor='#72ffe5';ctx.shadowBlur=14;ctx.fillStyle='#76ebd6';ctx.beginPath();ctx.moveTo(cx,cy-sz*.35);ctx.lineTo(cx+sz*.25,cy);ctx.lineTo(cx,cy+sz*.35);ctx.lineTo(cx-sz*.25,cy);ctx.closePath();ctx.fill();ctx.restore();}
       if(typeof cell==='object'&&(cell.seed||cell.bloom)){ctx.save();ctx.textAlign='center';ctx.font=`bold ${sz*.53}px sans-serif`;ctx.shadowColor=cell.bloom?'#a3ffd9':'#81baa2';ctx.shadowBlur=cell.bloom?15:3;ctx.fillStyle=cell.bloom?'#d9ffca':'#b6e1af';ctx.fillText(cell.bloom?'✿':'✧',(x+.5)*sz,(y+.69)*sz);ctx.restore();}
       if(typeof cell==='object'&&cell.prism){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.lit?'#dcffeb':'#83b8ca';ctx.shadowBlur=cell.lit?14:4;ctx.fillStyle=cell.lit?'#f5ffca':'#b7cddd';ctx.strokeStyle=cell.lit?'#b6ffe9':'#8bb4cb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.37);ctx.lineTo(cx+sz*.32,cy);ctx.lineTo(cx,cy+sz*.37);ctx.lineTo(cx-sz*.32,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+      if(typeof cell==='object'&&cell.lantern){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.glowing?'#fff4b7':'#9cb9de';ctx.shadowBlur=cell.glowing?16:4;ctx.strokeStyle=cell.glowing?'#fff5c9':'#bdcfe6';ctx.fillStyle=cell.glowing?'#fce6a7':'#a9c7d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.3);ctx.lineTo(cx+sz*.26,cy);ctx.lineTo(cx,cy+sz*.3);ctx.lineTo(cx-sz*.26,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(cx-sz*.11,cy-sz*.11,sz*.22,sz*.22);ctx.restore();}
     }));
-    // A prism's non-animated light ray follows occupied orthogonal cells only.
-    s.board.forEach((row,y)=>row.forEach((cell,x)=>{
-      if(!cell||typeof cell!=='object'||!cell.prism||!cell.lit)return;
-      const cx=(x+.5)*sz,cy=(y+.5)*sz;
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-        let px=x+dx,py=y+dy;
-        while(px>=0&&px<10&&py>=0&&py<20&&s.board[py][px]&&!(typeof s.board[py][px]==='object'&&s.board[py][px].ice)){
-          ctx.save();ctx.strokeStyle='rgba(185,255,230,.75)';ctx.lineWidth=Math.max(2,sz*.07);ctx.beginPath();ctx.moveTo((px-dx+.5)*sz,(py-dy+.5)*sz);ctx.lineTo((px+.5)*sz,(py+.5)*sz);ctx.stroke();ctx.restore();px+=dx;py+=dy;
-        }
-      }
-    }));
+    // Draw exactly the paths the engine uses: no visual rays across air or ice,
+    // and lanterns have a true right-angle junction rather than a fake overlay.
+    for(const segment of engine.getLightSegments()){
+      ctx.save();ctx.strokeStyle='rgba(185,255,230,.75)';ctx.lineWidth=Math.max(2,sz*.07);
+      ctx.beginPath();ctx.moveTo((segment.fromX+.5)*sz,(segment.fromY+.5)*sz);
+      ctx.lineTo((segment.toX+.5)*sz,(segment.toY+.5)*sz);ctx.stroke();ctx.restore();
+    }
     if(s.active){const delta=s.ghostY-s.active.y;s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y+delta,sz,s.active.type,true));s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y,sz,s.active.type));}
     drawPreview('next-canvas',s.next[0]);drawPreview('hold-canvas',s.hold);
     $('hud-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');$('hud-lines').textContent=s.lines;$('hud-level').textContent=s.level;
-    const progressText=trial?CrystalMoonTrials.progress(s,trial.objectives).map(p=>`${p.current}/${p.target}`).join(' · '):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
+    const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       if(!trial)clearActive();
@@ -243,7 +241,7 @@
     if(screenName==='map')map();
     if(screenName==='kingdom')kingdom();
     if(screenName==='quests')quests();
-    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?'trial.canvas':'play.board'));updateCoach();}
+    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?'trial.canvas':'play.board'));updateCoach();draw();}
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));

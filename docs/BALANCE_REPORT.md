@@ -86,6 +86,17 @@ Eski 100 bölümün **684/696 normal**, **504/504 özel**, **168/174 temkinli no
 
 **Yeni özgün ödül kuralı — Işık Yankısı:** Zincirleme yayılarak uyanan her filiz ekstra 75 puan kazandırır; yeni bloğa doğrudan temas eden ilk filizlere bu bonus verilmez. Puan, mevcut kontrol noktasında aynen saklanır; ay ışığı tonlu hafif kazanç penceresi görünür.
 
+## Altıncı doğrulama: erişilebilir Ay Prizması ve köşe dönen Ay Feneri
+
+Başlangıç `main` SHA `386fd2d70f39a738db99ae987d44321f016461a7`, tree `8d730b8ef3cb858baced6855ed075c18e8d467f3`. Eski kampanya ve kayıt motoru hedefleri değişmedi: **684/696 normal**, **504/504 özel**, **168/174 zamanlı normal**, **126/126 zamanlı özel**, **88/116 düşük beceri normal** ve **126/126 düşük beceri özel** taze regresyonda aynı kaldı.
+
+- Önceki dördüncü yan bulmaca **19/20** sonucundaki tek başarısızlık `moon-bridge`, seed 43 idi: 13 taşlık sınır kaldırılıp 20'ye çıkarılsa bile prizma kenar sütunda uyanmadığı için 15. taşa kadar oynanıp kaybediliyordu. Prizma x0'dan, köprüyle doğrudan bitişmeyen fakat yaklaşılabilir **x2** sütununa taşındı; iki ayrı yerleşim/ortogonal köprü şartı kaldı. Aynı beş seed, yanlış yön dokunuşları ve gerçek `tick` ile **5/5**, önceki üç bulmaca **15/15**, dört bulmaca toplam **20/20**. Sadece botun parça limiti artırılınca kazanım olmamıştı.
+- Beşinci çevrimdışı **Ay Feneri Kavşağı** üç hedef ister: `targetPrisms:1`, `targetLanterns:1`, `targetUnlocks:1`. `lantern:true` hücresi yalnız canlı prizma ışını değdiğinde kalıcı olarak `glowing:true` olur, `lanternsLit` bir artar. Işık fenerde **90° sola/sağa** döner, düz ilerlemez; dolu hücre zorunluluğu ve buz/boşluk engeli devam eder. Üstteki gerçek kilit açılır; sağdaki aldatıcı kilit doğrudan ışından yararlanamaz. Sonraki parça yerleşimleri ışığı yeniden hesaplar; çizilen Canvas çizgisi doğrudan motorun `getLightSegments()` hesabını kullanır.
+- Yeni fener bulmacası **5/5** düşük beceri seed galibiyeti: 1 HOLD/deneme, toplam 14.360 ms sanal süre, 15 gözlenen yerçekimi adımı ve 1 yanlış yön dokunuşu. Toplam beş Ay Tapınağı görevi **25/25**. Önceki 19/20 tarihsel ölçüm silinmedi; yeni karşılaştırmalı sonuç, yalnız yeni yan bulmaca düzeni için geçerlidir.
+- Adlandırılmış TR/EN hedef ilerlemesi (`Prizma 1/1 · Fener 0/1 · Kilit 0/1`), bağlamsal 90° ipucu, iki renk dışı sembol `◇` ve `◈`, 320px'e uyarlanan çoklu hedef satırı ve 5. restorasyon evresinde hareketsiz fener parıltısı eklendi. Geçerli `version:1` checkpoint eski `lanternsLit` alanı yoksa sıfır okur; sahte `glowing:true`/bozuk sayaç reddedilir; kampanya yedek şeması değişmez.
+
+Toplam **66/66 Node test** PASS; yeni pozitif/negatifler fenerin düz ışın sızdırmaması, buz ve hava engeli, komşu bloğun tek başına feneri şarj etmemesi, iki ışın yönü, bozuk checkpoint ve Android sanal DOM TR/EN erişilebilir durumlarını kapsıyor. Gerçek insan veya Android cihaz QA sertifikası değildir; SDK ve çalışan Chromium ikilisi bulunmadığından APK/görsel NOT_RUN.
+
 ## Tekrar üretim
 
 ```bash

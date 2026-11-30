@@ -93,13 +93,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
   assert.match(elements.get('quest-list').innerHTML,/data-action="trial"/,'offline Moon Temple must be discoverable');
   const savedCampaign=storage.get('crystal-kingdom-active-v1');
-  const savedProgress=storage.get('crystal-kingdom-save-v1');
+  let savedProgress=storage.get('crystal-kingdom-save-v1');
   action('trial');
   assert.equal(elements.get('screen-play').dataset.region,'moon-kingdom');
   assert.match(boardAttrs.get('aria-label'),/Ay Tapınağı|Moon Temple/i);
   assert.match(legend.html,/prism-legend/,'new mechanics need a visible, translated legend');
   assert.match(elements.get('hud-goal').textContent,/\S/);
-  assert.match(elements.get('hud-progress').textContent,/\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/);
+  assert.match(elements.get('hud-progress').textContent,/(Buz|Kilit|Filiz|Kristal|Prizma|Fener)\s+\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/,'both independent goals must be named, not just numbered');
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  assert.match(elements.get('hud-progress').textContent,/(Ice|Lock|Sprout|Crystal|Prism|Lantern)\s+\d+\s*\/\s*\d+/,'live status must translate without resetting the trial');
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
+  savedProgress=storage.get('crystal-kingdom-save-v1'); // Language choice is intentionally saved.
   action('left');action('drop');action('pause');action('resume');action('home');
   assert.equal(storage.get('crystal-kingdom-active-v1'),savedCampaign,'optional trial must not overwrite an existing campaign checkpoint');
   assert.equal(storage.get('crystal-kingdom-save-v1'),savedProgress,'trial must not mint campaign currency or corrupt the saved state');
@@ -166,4 +170,7 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/data-theme="bloom"/);
   assert.match(css,/\.moon-trial-card/);
   assert.match(css,/@media\s*\(max-width:\s*360px\)/,'320px Android screens require an explicit compact control mode');
+  assert.match(css,/lantern-cell/,'Moon Lantern needs a visible non-color-only key');
+  assert.match(css,/data-stage="5"\].*restoration-crown/s,'late kingdom restoration must stay stage-linked');
+  assert.match(app,/getLightSegments\(/,'Canvas path should share engine ray tracing');
 });
