@@ -207,7 +207,8 @@ function playNoviceRegular(level,seed,profile={}){
   const tapDelayMs=profile.tapDelayMs??260,releaseDelayMs=profile.releaseDelayMs??410,wrongEvery=profile.wrongEvery??5;
   if(![tapDelayMs,releaseDelayMs,wrongEvery].every(n=>Number.isInteger(n)&&n>0&&n<=1000))throw new RangeError('Invalid novice control timing');
   const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
-  let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0;
+  let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0,peakStack=0;
+  const stackHeight=()=>{const first=e.board.findIndex(row=>row.some(cell=>cell!==null));return first<0?0:20-first;};
   const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
   e.start();
   while(e.status==='playing'&&e.piecesPlaced<95){
@@ -234,10 +235,11 @@ function playNoviceRegular(level,seed,profile={}){
       actions++;wait(tapDelayMs);
     }
     if(e.status!=='playing')break;
-    wait(releaseDelayMs);e.hardDrop();actions++;
+    wait(releaseDelayMs);e.hardDrop();actions++;peakStack=Math.max(peakStack,stackHeight());
   }
+  const observedGoal=level.objective.type==='combo'?e.maxCombo:level.objective.type==='lines'?e.lines:e.score;
   return {won:e.status==='won',status:e.status,pieces:e.piecesPlaced,actions,elapsedMs,wrongWayTaps,gravitySteps,
-    tapDelayMs,releaseDelayMs,wrongEvery};
+    tapDelayMs,releaseDelayMs,wrongEvery,observedGoal,goalDeficit:Math.max(0,level.objective.target-observedGoal),peakStack};
 }
 test('hesitant regular-stage bot measures the five-region difficulty curve without rebalance shortcuts',()=>{
   const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
@@ -281,4 +283,29 @@ test('five late-stage focus levels have distinct novice and heavy time-pressure 
   assert.ok(outcomes.filter(r=>r.profile==='hesitant').reduce((n,r)=>n+r.wins,0)>=7);
   assert.ok(outcomes.filter(r=>r.profile==='heavy').reduce((n,r)=>n+r.wins,0)>=6);
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FOCUS_PRESSURE_REPORT '+JSON.stringify(outcomes));
+});
+
+test('focus-bot failures report genuine remaining combo/line deficit and highest stack without changing stage goals',()=>{
+  const ids=[44,58,79,86,91];
+  const original=ids.map(id=>JSON.stringify(LEVELS[id-1].objective));
+  const outcomes=ids.map(id=>{
+    const level=LEVELS[id-1],seeds=[11,79,137,211,269,347];
+    const runs=seeds.flatMap(offset=>[
+      playNoviceRegular(level,31*id+offset,{tapDelayMs:260,releaseDelayMs:410,wrongEvery:5}),
+      playNoviceRegular(level,31*id+offset,{tapDelayMs:380,releaseDelayMs:540,wrongEvery:3})]);
+    for(const run of runs){
+      assert.ok(Number.isInteger(run.goalDeficit)&&run.goalDeficit>=0);
+      assert.ok(Number.isInteger(run.peakStack)&&run.peakStack>=0&&run.peakStack<=20);
+      assert.ok(Number.isInteger(run.observedGoal)&&run.observedGoal>=0);
+      if(run.won)assert.equal(run.goalDeficit,0,'won means the actual engine goal was met');
+      if(!run.won)assert.ok(run.goalDeficit>0,'a failed bot must retain a real unmet target');
+    }
+    return {id,goal:level.objective.type,target:level.objective.target,wins:runs.filter(r=>r.won).length,
+      meanDeficit:+(runs.reduce((n,r)=>n+r.goalDeficit,0)/runs.length).toFixed(2),
+      meanPeakStack:+(runs.reduce((n,r)=>n+r.peakStack,0)/runs.length).toFixed(2)};
+  });
+  assert.deepEqual(ids.map(id=>JSON.stringify(LEVELS[id-1].objective)),original);
+  assert.deepEqual(outcomes.slice(0,4).map(r=>r.goal),['combo','combo','combo','combo']);
+  assert.equal(outcomes[4].goal,'lines');assert.equal(outcomes[4].target,12);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FOCUS_FAILURE_REPORT '+JSON.stringify(outcomes));
 });

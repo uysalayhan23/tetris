@@ -128,3 +128,19 @@ CRYSTAL_BALANCE_REPORT=1 node --test tests/solvability.test.cjs
 ## Sınırlar ve devam
 
 Bot kararları sanal oyun durumuna dayanır ve insanın fiziksel tepki süresi, gerçek dokunmatik donanım, ergonomi, renk/animasyon performansı ve hata olasılığı ölçülmez. Üçüncü botta gerçek `tick` çağrıları bulunması bu sınırı değiştirmez. Bunlar PASS olarak sunulamaz. Sonraki aşamada farklı beceri politikaları, dokunmatik Android cihazlar ve zamanlı oyunlarla bölge bazlı denge yeniden doğrulanmalı. APK derlemesi ve gerçek cihaz QA henüz **NOT_RUN**.
+
+## Onuncu doğrulama: iki tek-yönlü ayna ve zor hedef açığı
+
+Başlangıç `main` **254f651f648425131f314f77066232855df3991a** (tree `65962390fe9263891a706452750b9e374a401568`, parent `752213c4464ba9695362fae71c9af88912a61b8e`), **72/72** eski test, 100 bölümün kayıt kimliği ve hedefleri korundu. Test-first yeni **Ay Aynası Yankısı** yedinci günlük karma bulmaca: `╱` aynası ışığı tek yöne çevirir; ayrı bir `╲` testinde doğu ışını yalnız güneye kırılır. Buz/hava ışını keser, fenerden farklı olarak ikinci kola ışın sızmaz. İki yansıma, prizma, iki filiz ve uzak kilitten oluşan **dört bağımsız mühür** iki gerçek `O` yerleşimiyle tamamlanır. Yeni botla `seed` 17/43/97/149/257 için **5/5** yavaş/HOLD/yanlış dokunuş/yerçekimi kazanımı, ilk altı görev **30/30**, yedi görev **35/35**. Bu gerçek insan başarısı değildir.
+
+Eski karşılaştırmaların tümü yeniden çalıştırıldı, sayısal sonuçlar **değişmedi**: normal 12-bag **684/696**; özel 12-bag **504/504**; temkinli zamanlı normal **168/174**, özel **126/126**, düşük beceri normal **88/116**, özel **126/126**. Beş zor bölüm için aynı altı seed × iki profil **13/60** (7/30+6/30) kaldı. Botun gerçek engine `maxCombo`, `lines` ve her yerleşim sonrası zirve kule yüksekliği alındı; yeni `FOCUS_FAILURE_REPORT`:
+
+| Bölüm | Hedef | Kazanma /12 | Ortalama hedef açığı | Ortalama zirve kule /20 |
+|---:|---|---:|---:|---:|
+| 44 | Combo 2 | 2 | 1,17 combo | 17,50 |
+| 58 | Combo 2 | 4 | 0,83 combo | 17,00 |
+| 79 | Combo 2 | 2 | 1,17 combo | 18,17 |
+| 86 | Combo 2 | 2 | 1,25 combo | 18,17 |
+| 91 | **12 satır** | 3 | **5,83 satır** | 17,67 |
+
+Bu açıklar hem galip hem başarısız denemeleri kapsar; farklı hedef türleri doğrudan kıyaslanamaz. Yüksek kule zirvesi yavaş oyun modelinde risk birikimini işaret eder, fakat ölçüm **insan başarısı, tüm oyuncular için oran ya da tek başına hedef düşürme gerekçesi değildir**. 91'de hedef aynen 12 satır; ekranda TR/EN kalan satır ve canlı kule yüksekliği, 14/20 üzerinde göz yormayan dikkat metni var. 320px durum ayrı satıra alınır. Combo2 hâlâ üç ardışık temizleme hamlesidir. Dördüncü restorasyon evresine çizimsiz/hareketsiz aynalı kemer eklendi. `version:1` eski kontrol noktaları `mirrorsLit` yoksa sıfır okur; bozuk sayılar veya ayna yönleri negatif testte reddedilir. Tam regresyon **79/79** PASS; Android cihaz/gerçek Chromium görsel kalite ve APK **NOT_RUN**.

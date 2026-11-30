@@ -1,16 +1,17 @@
-/* Ay Tapınağı: six offline mixed-material puzzles, separate from campaign saves. */
+/* Ay Tapınağı: seven offline mixed-material puzzles, separate from campaign saves. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalMoonTrials=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom']);
+  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo']);
   const DEFS=Object.freeze({
     'frost-gate':{title:'trial.frost',objectives:{targetIce:1,targetUnlocks:1}},
     'aurora-garden':{title:'trial.aurora',objectives:{targetBlooms:2,targetUnlocks:1}},
     'prism-bloom':{title:'trial.prism',objectives:{targetCrystals:1,targetBlooms:2}},
     'moon-bridge':{title:'trial.moonBridge',objectives:{targetPrisms:1,targetUnlocks:1}},
     'lantern-turn':{title:'trial.lanternTurn',objectives:{targetPrisms:1,targetLanterns:1,targetUnlocks:1}},
-    'lantern-bloom':{title:'trial.lanternBloom',objectives:{targetPrisms:1,targetLanterns:1,targetBlooms:2,targetUnlocks:1}}
+    'lantern-bloom':{title:'trial.lanternBloom',objectives:{targetPrisms:1,targetLanterns:1,targetBlooms:2,targetUnlocks:1}},
+    'mirror-echo':{title:'trial.mirrorEcho',objectives:{targetPrisms:1,targetMirrors:2,targetBlooms:2,targetUnlocks:1}}
   });
-  const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown',targetPrisms:'prismsLit',targetLanterns:'lanternsLit'};
+  const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown',targetPrisms:'prismsLit',targetLanterns:'lanternsLit',targetMirrors:'mirrorsLit'};
   function make(id){
     const def=DEFS[id];if(!def)throw new RangeError('Unknown Moon Temple trial');
     const initialBoard=Array.from({length:20},()=>Array(10).fill(null));
@@ -36,13 +37,24 @@
       initialBoard[18][6]={type:'J'};
       initialBoard[17][6]={type:'T',locked:true};
       initialBoard[19][8]={type:'T',locked:true}; // Straight line decoy: the Lantern must turn.
-    }else{
+    }else if(id==='lantern-bloom'){
       initialBoard[19][2]={type:'I',prism:true};
       initialBoard[19][6]={type:'T',lantern:true};
       initialBoard[18][6]={type:'J'};
       initialBoard[17][6]={type:'S',seed:true};
       initialBoard[16][6]={type:'S',seed:true};
       initialBoard[15][6]={type:'T',locked:true};
+      initialBoard[19][8]={type:'T',locked:true};
+    }else{
+      // Two distinct one-way reflections: east -> north, then north -> east.
+      // The final reward sits above the unreachable straight-line decoy.
+      initialBoard[19][2]={type:'I',prism:true};
+      initialBoard[19][6]={type:'T',mirror:'slash'};
+      initialBoard[18][6]={type:'J'};
+      initialBoard[17][6]={type:'L',mirror:'slash'};
+      initialBoard[17][7]={type:'S',seed:true};
+      initialBoard[17][8]={type:'S',seed:true};
+      initialBoard[17][9]={type:'T',locked:true};
       initialBoard[19][8]={type:'T',locked:true};
     }
     return {id,titleKey:def.title,objectives:{...def.objectives},initialBoard,crystals:[]};

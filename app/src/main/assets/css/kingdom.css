@@ -47,6 +47,11 @@
 .block-legend .sprout-cell{background:linear-gradient(140deg,#e8ffd3,#78bea6 65%,#538f91);border:1px solid #baffda;color:#356f71;text-shadow:0 1px #fff8;font-size:15px}
 .block-legend .prism-cell{display:inline-grid;place-items:center;background:linear-gradient(140deg,#fff3d5,#a8d9eb 67%,#8d8bc8);border:1px solid #e8ffeb;color:#526697;text-shadow:0 1px #fff9;font-size:17px;box-shadow:inset 0 1px #fff7}
 .block-legend .lantern-cell{display:inline-grid;place-items:center;background:linear-gradient(145deg,#fff6d7,#eacda1 62%,#9282b7);border:1px solid #fff0c6;color:#625586;text-shadow:0 1px #fff9;font-size:17px;box-shadow:inset 0 1px #fff8}
+.block-legend .mirror-cell{display:inline-grid;place-items:center;background:linear-gradient(145deg,#fffaf0,#b9ddf1 65%,#8b8ec1);border:1px solid #e9fbff;color:#516481;text-shadow:0 1px #fffc;font-size:17px;box-shadow:inset 0 1px #fff9}
+
+/* The fourth restoration tier adds a still 2.5D silver arch below the banners.
+   A pseudo-element avoids assets, continuous animation and extra DOM nodes. */
+.restoration-banner:after{content:"";position:absolute;left:calc(50% - 40px);top:42px;width:80px;height:31px;border:5px solid #e8e6ff;border-bottom:0;border-radius:55px 55px 0 0;background:linear-gradient(110deg,#dff5f77d,#b7b4e155 60%,#fff7dd88);box-shadow:0 -4px 12px #f9eeffc4,inset 0 3px 5px #fff9,4px 5px 6px #25305a55;transform:perspective(95px) rotateX(25deg);pointer-events:none}
 
 /* A mint moonbeam celebration after a chain puzzle, respectful of motion settings. */
 #modal[data-theme="bloom"] .modal-card{background:radial-gradient(circle at 50% 0%,#98dfc35c,transparent 59%),linear-gradient(150deg,#627a92,#394d76);border-color:#cefce59c;box-shadow:0 25px 50px #04081bcb,0 0 32px #95f4d36b,inset 0 2px #ffffff5c}
@@ -99,6 +104,7 @@
 @media(max-width:360px){
   #screen-play[data-mode="trial"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
   #screen-play[data-goal="combo"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
+  #screen-play[data-level="91"] #hud-progress{flex:1 0 100%;min-width:0;max-width:100%;font-size:10px;line-height:1.55;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
   .game-region{gap:2px}
   .game-controls{gap:3px;margin-top:12px}
   .game-controls button{min-width:0;min-height:52px;height:52px;padding:3px 0;border-radius:11px;font-size:clamp(17px,6vw,23px)}

@@ -87,6 +87,17 @@ test('four-seal Lantern Garden has bilingual directional coaching and readable g
   assert.match(I18n.trialProgress(progress,'en'),/Sprout 2\/2/);
 });
 
+test('Moon Mirror Echo announces all four seals and reflection order in Turkish and English',()=>{
+  const trial=MoonTrials.make('mirror-echo');
+  assert.equal(I18n.t('trial.mirrorEcho','tr'),'Ay Aynası Yankısı');
+  assert.equal(I18n.t('trial.mirrorEcho','en'),'Moon Mirror Echo');
+  const entries=MoonTrials.progress({prismsLit:1,mirrorsLit:1,bloomsGrown:0,locksOpened:0},trial.objectives);
+  assert.equal(I18n.trialProgress(entries,'tr'),'Prizma 1/1 · Ayna 1/2 · Filiz 0/2 · Kilit 0/1');
+  assert.equal(I18n.trialProgress(entries,'en'),'Prism 1/1 · Mirror 1/2 · Sprout 0/2 · Lock 0/1');
+  assert.match(I18n.coach(null,'tr','mirror-echo'),/iki.*ayna|ayna.*iki/i);
+  assert.match(I18n.coach(null,'en','mirror-echo'),/two.*mirror|mirror.*twice/i);
+});
+
 test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
   for(const id of [44,58,79,86]){
     const stage=LEVELS[id-1];
@@ -100,4 +111,16 @@ test('four difficult combo stages expose the current chain; level 91 retains its
   assert.equal(I18n.comboStatus({maxCombo:1,combo:-1},2,'tr'),'En iyi combo 1/2 · Seri 0 satır');
   assert.equal(I18n.comboStatus({maxCombo:1,combo:1},2,'en'),'Best combo 1/2 · Clear streak 2 rows');
   assert.equal(I18n.comboStatus({maxCombo:2,combo:2},2,'tr'),'En iyi combo 2/2 · Seri 3 satır');
+});
+
+test('level 91 long-run HUD exposes remaining rows and tower risk in both languages',()=>{
+  const stage=LEVELS[90];
+  assert.equal(stage.objective.type,'lines');assert.equal(stage.objective.target,12);
+  const board=Array.from({length:20},()=>Array(10).fill(null));
+  board[6][4]='O'; // a narrow but dangerously tall 14-cell pile
+  assert.equal(I18n.linesStatus({lines:4,board},12,'tr'),'Satır 4/12 · Kalan 8 · Kule 14/20 · Dikkat');
+  assert.equal(I18n.linesStatus({lines:4,board},12,'en'),'Lines 4/12 · Remaining 8 · Stack 14/20 · Caution');
+  board[6][4]=null;board[17][2]='O';
+  assert.equal(I18n.linesStatus({lines:11,board},12,'tr'),'Satır 11/12 · Kalan 1 · Kule 3/20');
+  assert.equal(I18n.linesStatus({lines:11,board},12,'en'),'Lines 11/12 · Remaining 1 · Stack 3/20');
 });

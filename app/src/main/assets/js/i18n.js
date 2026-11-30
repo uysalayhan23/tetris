@@ -40,10 +40,13 @@
     'assist.comboFocus':['Ay Rehberi: 2 combo için üç tur peş peşe satır temizle; araya boş tur girerse seri sıfırlanır. HOLD ile parçayı sakla.','Moon Guide: a 2-combo needs line clears on three consecutive turns; an empty turn resets the chain. Save a piece with HOLD.'],
     'assist.longLines':['Ay Rehberi: 12 satır hedefinde uzun süre dengeli kal; yüksek kuleyi düşürmek için boşlukları erken temizle.','Moon Guide: for 12 lines, keep the stack low and clear holes early to avoid topping out.'],
     'assist.comboStatus':['En iyi combo {best}/{target} · Seri {streak} satır','Best combo {best}/{target} · Clear streak {streak} rows'],
+    'assist.linesStatus':['Satır {lines}/{target} · Kalan {remaining} · Kule {height}/20','Lines {lines}/{target} · Remaining {remaining} · Stack {height}/20'],
+    'assist.stackCaution':[' · Dikkat',' · Caution'],
     'assist.trial':['Ay Rehberi: iki mührü birlikte uyandır. Taşı merkezdeki açıklığa indir.','Moon Guide: awaken both temple seals. Aim for the center opening.'],
     'assist.prism':['Ay Rehberi: önce orta boşluğu bir taşla köprüle, sonra prizmanın yanına yerleşerek ışık yolunu aç.','Moon Guide: bridge the center gap, then place beside the prism to complete its light path.'],
     'assist.lantern':['Ay Rehberi: orta boşluğu köprüle, sol prizmayı uyandır; Ay Feneri ışığı köşeden yukarı çevirecek.','Moon Guide: bridge the center gap and wake the left prism; the Moon Lantern turns its beam upward around the corner.'],
     'assist.lanternBloom':['Ay Rehberi: prizma köprüsünü kur, fener ışığı yukarı çevirsin; ardışık filiz zinciri iki çiçeği uyandırsın.','Moon Guide: bridge the prism, let the lantern turn the beam upward, then awaken the two-sprout chain.'],
+    'assist.mirrorEcho':['Ay Rehberi: orta açıklığı köprüle; prizmanın ışığı iki eğik aynadan peş peşe yansıyıp sağdaki filizleri ve kilidi uyandırsın.','Moon Guide: bridge the middle gap; let the prism beam reflect through two diagonal mirrors to awaken the sprouts and lock on the right.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -105,15 +108,17 @@
     'trial.moonBridge':['Ay Prizması Köprüsü','Moon Prism Bridge'],
     'trial.lanternTurn':['Ay Feneri Kavşağı','Moon Lantern Junction'],
     'trial.lanternBloom':['Ay Feneri Bahçesi','Moon Lantern Garden'],
+    'trial.mirrorEcho':['Ay Aynası Yankısı','Moon Mirror Echo'],
     'trial.prismSeal':['Prizma','Prism'],
     'trial.lanternSeal':['Fener','Lantern'],
+    'trial.mirrorSeal':['Ayna','Mirror'],
     'trial.canvas':['Ay Tapınağı bulmaca alanı','Moon Temple puzzle board'],
     'trial.ice':['Buz','Ice'],
     'trial.lock':['Kilit','Lock'],
     'trial.bloom':['Filiz','Sprout'],
     'trial.crystal':['Kristal','Crystal'],
     'trial.complete':['Ay Tapınağı ışıldıyor! ✦','The Moon Temple shines! ✦'],
-    'trial.completeHint':['İki mührü de uyandırdın. Krallık kaydın aynen korundu.','Both seals awakened. Your campaign save is untouched.'],
+    'trial.completeHint':['Tüm mühürleri uyandırdın. Krallık kaydın aynen korundu.','All seals awakened. Your campaign save is untouched.'],
     'trial.tryAgain':['Tapınak yeniden denemeni bekliyor','The temple awaits another try'],
     'trial.tryAgainHint':['Mühürler birlikte açılmalı.','Both seals must be unlocked.'],
     'trial.retry':['Yeniden dene','Try again'],
@@ -203,6 +208,7 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='mirror-echo')return t('assist.mirrorEcho',language);
     if(inTrial==='lantern-bloom')return t('assist.lanternBloom',language);
     if(inTrial==='lantern-turn')return t('assist.lantern',language);
     if(inTrial==='moon-bridge')return t('assist.prism',language);
@@ -217,8 +223,15 @@
     const streak=Math.max(0,(state.combo??-1)+1);
     return t('assist.comboStatus',language,{best,target,streak});
   }
+  function linesStatus(state,target,language='tr'){
+    const lines=Math.min(target,Math.max(0,state.lines||0));
+    const first=(state.board||[]).findIndex(row=>row.some(cell=>cell!==null));
+    const height=first<0?0:state.board.length-first;
+    return t('assist.linesStatus',language,{lines,target,remaining:target-lines,height})+
+      (height>=14?t('assist.stackCaution',language):'');
+  }
   function trialProgress(entries,language='tr'){
-    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal'};
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal'};
     return entries.map(p=>`${t(keys[p.key]||p.key,language)} ${p.current}/${p.target}`).join(' · ');
   }
   function backupError(message,language='tr'){
@@ -247,5 +260,5 @@
     });
     if(doc.documentElement)doc.documentElement.lang=lang(language);
   }
-  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,comboStatus,trialProgress,backupError,lang,apply};
+  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,comboStatus,linesStatus,trialProgress,backupError,lang,apply};
 });

@@ -41,7 +41,7 @@
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);}
     screen('play');updateCoach();draw();persistActive();return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -54,6 +54,7 @@
     const legend=document.querySelector?.('.block-legend');
     if(legend&&!legend.querySelector?.('.prism-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="prism-legend"><i class="prism-cell">◇</i>${html(t('trial.prismSeal'))}</span>`);
     if(legend&&!legend.querySelector?.('.lantern-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="lantern-legend"><i class="lantern-cell">◈</i>${html(t('trial.lanternSeal'))}</span>`);
+    if(legend&&!legend.querySelector?.('.mirror-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="mirror-legend"><i class="mirror-cell">╱</i>${html(t('trial.mirrorSeal'))}</span>`);
   }
   function screen(name) {
     touch.cancel();
@@ -116,12 +117,12 @@
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);}
     screen('play'); updateCoach();draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
   function trialLabel(){
-    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal'};
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal'};
     return Object.keys(trial.objectives).map(key=>t(keys[key])).join(' + ');
   }
   function startTrial(id){
@@ -133,7 +134,7 @@
     $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
     $('game-canvas')?.setAttribute('aria-label',t('trial.canvas'));
-    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';}
+    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
@@ -180,6 +181,7 @@
       if(typeof cell==='object'&&(cell.seed||cell.bloom)){ctx.save();ctx.textAlign='center';ctx.font=`bold ${sz*.53}px sans-serif`;ctx.shadowColor=cell.bloom?'#a3ffd9':'#81baa2';ctx.shadowBlur=cell.bloom?15:3;ctx.fillStyle=cell.bloom?'#d9ffca':'#b6e1af';ctx.fillText(cell.bloom?'✿':'✧',(x+.5)*sz,(y+.69)*sz);ctx.restore();}
       if(typeof cell==='object'&&cell.prism){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.lit?'#dcffeb':'#83b8ca';ctx.shadowBlur=cell.lit?14:4;ctx.fillStyle=cell.lit?'#f5ffca':'#b7cddd';ctx.strokeStyle=cell.lit?'#b6ffe9':'#8bb4cb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.37);ctx.lineTo(cx+sz*.32,cy);ctx.lineTo(cx,cy+sz*.37);ctx.lineTo(cx-sz*.32,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
       if(typeof cell==='object'&&cell.lantern){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.glowing?'#fff4b7':'#9cb9de';ctx.shadowBlur=cell.glowing?16:4;ctx.strokeStyle=cell.glowing?'#fff5c9':'#bdcfe6';ctx.fillStyle=cell.glowing?'#fce6a7':'#a9c7d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.3);ctx.lineTo(cx+sz*.26,cy);ctx.lineTo(cx,cy+sz*.3);ctx.lineTo(cx-sz*.26,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(cx-sz*.11,cy-sz*.11,sz*.22,sz*.22);ctx.restore();}
+      if(typeof cell==='object'&&cell.mirror){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.reflected?'#fff6b6':'#b6d7e7';ctx.lineWidth=Math.max(3,sz*.13);ctx.lineCap='round';ctx.shadowColor=cell.reflected?'#fff4b7':'#7ebed1';ctx.shadowBlur=cell.reflected?11:3;ctx.beginPath();if(cell.mirror==='slash'){ctx.moveTo(cx-sz*.27,cy+sz*.29);ctx.lineTo(cx+sz*.27,cy-sz*.29);}else{ctx.moveTo(cx-sz*.27,cy-sz*.29);ctx.lineTo(cx+sz*.27,cy+sz*.29);}ctx.stroke();ctx.restore();}
     }));
     // Draw exactly the paths the engine uses: no visual rays across air or ice,
     // and lanterns have a true right-angle junction rather than a fake overlay.
@@ -191,7 +193,7 @@
     if(s.active){const delta=s.ghostY-s.active.y;s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y+delta,sz,s.active.type,true));s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y,sz,s.active.type));}
     drawPreview('next-canvas',s.next[0]);drawPreview('hold-canvas',s.hold);
     $('hud-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');$('hud-lines').textContent=s.lines;$('hud-level').textContent=s.level;
-    const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):level.objective.type==='combo'?locale.comboStatus(s,level.objective.target,store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
+    const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):level.id===91&&level.objective.type==='lines'?locale.linesStatus(s,level.objective.target,store.state.settings.language):level.objective.type==='combo'?locale.comboStatus(s,level.objective.target,store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       if(!trial)clearActive();

@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('six daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom']);
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,6);
+test('seven daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,7);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -14,7 +14,7 @@ test('six daily Moon Temple trials are deterministic, distinct and checkpoint-co
     const fixture=Trials.make(id);
     assert.equal(fixture.initialBoard.length,20);
     assert.ok(fixture.initialBoard.every(row=>row.length===10));
-    assert.ok(fixture.initialBoard.slice(0,id==='lantern-bloom'?15:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
+    assert.ok(fixture.initialBoard.slice(0,['lantern-bloom','mirror-echo'].includes(id)?15:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
     assert.ok(Object.keys(fixture.objectives).length>=2,'each trial combines independent goals');
     const second=Trials.make(id);
     fixture.initialBoard[19][0]=null;
@@ -135,4 +135,86 @@ test('Moon Lantern Garden survives novice time pressure without campaign reward 
   assert.ok(trials.filter(r=>r.won).length>=4,`new four-seal trial should be approachable: ${JSON.stringify(trials)}`);
   assert.ok(trials.some(r=>r.gravitySteps>0));
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('NOVICE_LANTERN_GARDEN_REPORT '+JSON.stringify(trials));
+});
+
+test('Moon Mirror Echo redirects twice across the board and opens four independent seals',()=>{
+  const fixture=Trials.make('mirror-echo');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetMirrors:2,targetBlooms:2,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[19][6].mirror,'slash');
+  assert.equal(fixture.initialBoard[17][6].mirror,'slash');
+  assert.equal(fixture.initialBoard[17][7].seed,true);
+  assert.equal(fixture.initialBoard[17][8].seed,true);
+  assert.equal(fixture.initialBoard[17][9].locked,true);
+  const e=new Engine({seed:85,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.bloomsGrown,e.locksOpened],[1,0,0,0]);
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.bloomsGrown,e.locksOpened],[1,2,2,1]);
+  assert.equal(e.board[17][9].locked,false);
+  assert.equal(e.board[19][8].locked,true,'first slash mirror must not pass light straight east');
+  assert.equal(e.status,'won');
+  const segments=e.getLightSegments();
+  assert.ok(segments.some(s=>s.toX===6&&s.toY===17));
+  assert.ok(segments.some(s=>s.toX===9&&s.toY===17));
+  assert.ok(!segments.some(s=>s.toX===8&&s.toY===19));
+});
+
+test('negative: mirror cannot split like lantern, reflect across air, or count twice',()=>{
+  const fixture=Trials.make('mirror-echo');
+  const blocked=new Engine({seed:86,...fixture});blocked.start();
+  blocked._spawn('O');blocked.active.x=0;blocked.hardDrop();
+  assert.equal(blocked.mirrorsLit,0,'unbridged gap prevents remote mirror charge');
+  assert.equal(blocked.status,'playing');
+  const e=new Engine({seed:87,...fixture});e.start();
+  // Drive the chain without placing the last piece; both slash redirects are one-way.
+  e.board[19][2].lit=true;e.prismsLit=1;
+  e.board[19][4]='O';e.board[19][5]='O';
+  const segments=e.getLightSegments((c)=>{});
+  assert.ok(segments.some(s=>s.toX===9&&s.toY===17));
+  assert.ok(!segments.some(s=>s.toX===8&&s.toY===19));
+  assert.ok(!segments.some(s=>s.toX===5&&s.toY===17),'second mirror must not split west');
+  e._unlockNearby([]);
+  assert.equal(e.mirrorsLit,2);
+  e._unlockNearby([]);
+  assert.equal(e.mirrorsLit,2,'light should charge each mirror just once');
+  const cp=e.exportCheckpoint();
+  assert.equal(Engine.fromCheckpoint(cp).mirrorsLit,2);
+  const legacy=structuredClone(cp);delete legacy.mirrorsLit;
+  assert.equal(Engine.fromCheckpoint(legacy).mirrorsLit,0,'old version-one saves default the new counter to zero');
+  for(const bad of [1.5,-1,NaN]){
+    const invalid=structuredClone(cp);invalid.mirrorsLit=bad;
+    assert.throws(()=>Engine.fromCheckpoint(invalid),/checkpoint/);
+  }
+  const invalid=structuredClone(cp);invalid.board[19][6].mirror='diagonal';
+  assert.throws(()=>Engine.fromCheckpoint(invalid),/checkpoint/);
+});
+
+test('real novice time-pressure player can complete the two-mirror relay',()=>{
+  const trials=[17,43,97,149,257].map(seed=>({seed,...noviceTrial('mirror-echo',seed,320)}));
+  assert.ok(trials.filter(r=>r.won).length>=4,`mirror relay must be approachable: ${JSON.stringify(trials)}`);
+  assert.ok(trials.some(r=>r.gravitySteps>0));
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('NOVICE_MIRROR_ECHO_REPORT '+JSON.stringify(trials));
+});
+
+test('backslash mirror turns eastbound moonlight south only; ice breaks the relay',()=>{
+  const board=Array.from({length:20},()=>Array(10).fill(null));
+  board[10][2]={type:'I',prism:true,lit:true};board[10][3]='O';
+  board[10][4]={type:'T',mirror:'backslash'};
+  board[11][4]={type:'T',locked:true};
+  board[9][4]={type:'T',locked:true};board[10][5]={type:'T',locked:true};
+  const e=new Engine({seed:61,initialBoard:board,objectives:{targetMirrors:1,targetUnlocks:1}});e.start();
+  const rays=e.getLightSegments();
+  assert.ok(rays.some(s=>s.toX===4&&s.toY===11));
+  assert.ok(!rays.some(s=>s.toX===4&&s.toY===9));
+  assert.ok(!rays.some(s=>s.toX===5&&s.toY===10));
+  e._unlockNearby([]);
+  assert.equal(e.mirrorsLit,1);
+  assert.equal(e.board[11][4].locked,false);
+  assert.equal(e.board[9][4].locked,true);
+  assert.equal(e.board[10][5].locked,true);
+  const frozen=structuredClone(board);frozen[10][3]={type:'O',ice:1};
+  const blocked=new Engine({seed:61,initialBoard:frozen,objectives:{targetMirrors:1}});blocked.start();
+  assert.ok(!blocked.getLightSegments().some(s=>s.toX===4&&s.toY===10));
+  blocked._unlockNearby([]);
+  assert.equal(blocked.mirrorsLit,0);
 });
