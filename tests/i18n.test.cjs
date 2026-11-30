@@ -98,6 +98,17 @@ test('Moon Mirror Echo announces all four seals and reflection order in Turkish 
   assert.match(I18n.coach(null,'en','mirror-echo'),/two.*mirror|mirror.*twice/i);
 });
 
+test('Moon Well speaks all four seals and explains two orthogonal beams in TR/EN',()=>{
+  const trial=MoonTrials.make('moon-well');
+  assert.equal(I18n.t('trial.moonWell','tr'),'Ay Işık Kuyusu');
+  assert.equal(I18n.t('trial.moonWell','en'),'Moonlight Well');
+  const entries=MoonTrials.progress({prismsLit:1,mirrorsLit:0,wellsCharged:0,locksOpened:0},trial.objectives);
+  assert.equal(I18n.trialProgress(entries,'tr'),'Prizma 1/1 · Ayna 0/1 · Kuyu 0/1 · Kilit 0/1');
+  assert.equal(I18n.trialProgress(entries,'en'),'Prism 1/1 · Mirror 0/1 · Well 0/1 · Lock 0/1');
+  assert.match(I18n.coach(null,'tr','moon-well'),/yatay.*dikey|dikey.*yatay/i);
+  assert.match(I18n.coach(null,'en','moon-well'),/horizontal.*vertical|vertical.*horizontal/i);
+});
+
 test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
   for(const id of [44,58,79,86]){
     const stage=LEVELS[id-1];

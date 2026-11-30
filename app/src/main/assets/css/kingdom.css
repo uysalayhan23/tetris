@@ -48,10 +48,14 @@
 .block-legend .prism-cell{display:inline-grid;place-items:center;background:linear-gradient(140deg,#fff3d5,#a8d9eb 67%,#8d8bc8);border:1px solid #e8ffeb;color:#526697;text-shadow:0 1px #fff9;font-size:17px;box-shadow:inset 0 1px #fff7}
 .block-legend .lantern-cell{display:inline-grid;place-items:center;background:linear-gradient(145deg,#fff6d7,#eacda1 62%,#9282b7);border:1px solid #fff0c6;color:#625586;text-shadow:0 1px #fff9;font-size:17px;box-shadow:inset 0 1px #fff8}
 .block-legend .mirror-cell{display:inline-grid;place-items:center;background:linear-gradient(145deg,#fffaf0,#b9ddf1 65%,#8b8ec1);border:1px solid #e9fbff;color:#516481;text-shadow:0 1px #fffc;font-size:17px;box-shadow:inset 0 1px #fff9}
+.block-legend .well-cell{display:inline-grid;place-items:center;background:radial-gradient(circle at 35% 20%,#f7ffe8,#9adad6 55%,#759dbd 88%);border:1px solid #e0fff6;color:#477f86;text-shadow:0 1px #fff9;font-size:17px;box-shadow:inset 0 1px #fff9}
 
 /* The fourth restoration tier adds a still 2.5D silver arch below the banners.
    A pseudo-element avoids assets, continuous animation and extra DOM nodes. */
 .restoration-banner:after{content:"";position:absolute;left:calc(50% - 40px);top:42px;width:80px;height:31px;border:5px solid #e8e6ff;border-bottom:0;border-radius:55px 55px 0 0;background:linear-gradient(110deg,#dff5f77d,#b7b4e155 60%,#fff7dd88);box-shadow:0 -4px 12px #f9eeffc4,inset 0 3px 5px #fff9,4px 5px 6px #25305a55;transform:perspective(95px) rotateX(25deg);pointer-events:none}
+
+/* A still moonwell coronet crowns tier five; a tiny 2.5D ellipse, zero textures. */
+.restoration-crown:after{content:"";position:absolute;left:11px;bottom:-12px;width:30px;height:17px;border:3px solid #dcffe8;border-radius:50%;background:radial-gradient(ellipse at 50% 34%,#f3fff9,#9fdccc 38%,#7c92ca 80%);box-shadow:0 0 10px #c4ffecaa,inset 0 2px 6px #fff9;transform:perspective(65px) rotateX(45deg);pointer-events:none}
 
 /* A mint moonbeam celebration after a chain puzzle, respectful of motion settings. */
 #modal[data-theme="bloom"] .modal-card{background:radial-gradient(circle at 50% 0%,#98dfc35c,transparent 59%),linear-gradient(150deg,#627a92,#394d76);border-color:#cefce59c;box-shadow:0 25px 50px #04081bcb,0 0 32px #95f4d36b,inset 0 2px #ffffff5c}

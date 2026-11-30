@@ -44,3 +44,16 @@ test('compact screens scale sideways swipes to visible cell width without loosen
   assert.deepEqual(touch.end(end),['right','right']);
   assert.deepEqual(Controls.gesture(start,{x:75,y:20},{stepPx:20}),['hold'],'deliberate HOLD threshold stays strict');
 });
+
+test('320px portrait treats a deliberate 18px lateral micro-swipe as one cell, not rotate',()=>{
+  const a={x:100,y:120};
+  assert.deepEqual(Controls.gesture(a,{x:118,y:123},{stepPx:20}),['right']);
+  assert.deepEqual(Controls.gesture(a,{x:82,y:123},{stepPx:20}),['left']);
+  assert.deepEqual(Controls.gesture(a,{x:118,y:136},{stepPx:20}),['rotate'],'diagonal finger jitter stays a tap');
+  assert.deepEqual(Controls.gesture(a,{x:118,y:123}),['rotate'],'old 28px defaults stay conservative');
+  assert.deepEqual(Controls.gesture(a,{x:118,y:123},{stepPx:42}),['rotate'],'wide boards reject tiny accidental swipes');
+  const t=Controls.createTouchController();t.start(a,{stepPx:20});
+  assert.deepEqual(t.end({x:118,y:123}),['right']);
+  t.start(a,{stepPx:20});t.cancel();
+  assert.deepEqual(t.end({x:118,y:123}),[]);
+});

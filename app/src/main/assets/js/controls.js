@@ -4,8 +4,12 @@
   function gesture(start,end,options={}){
     if(!start||!end||![start.x,start.y,end.x,end.y].every(Number.isFinite))return [];
     const dx=end.x-start.x,dy=end.y-start.y;
-    if(Math.abs(dx)<20&&Math.abs(dy)<20)return ['rotate'];
     const stepPx=Number.isFinite(options?.stepPx)&&options.stepPx>=18&&options.stepPx<=42?options.stepPx:28;
+    // Compact 200px boards have ~20px columns: a clean 18px sideways thumb
+    // stroke should move one cell. Diagonal jitter still counts as a tap.
+    if(Math.abs(dx)>=Math.max(16,stepPx*.8)&&Math.abs(dx)>Math.abs(dy)*1.5)
+      return Array(Math.min(4,Math.max(1,Math.floor(Math.abs(dx)/stepPx)))).fill(dx>0?'right':'left');
+    if(Math.abs(dx)<20&&Math.abs(dy)<20)return ['rotate'];
     if(Math.abs(dx)>Math.abs(dy))return Array(Math.min(4,Math.max(1,Math.floor(Math.abs(dx)/stepPx)))).fill(dx>0?'right':'left');
     // Moon-Slide: a long, mostly vertical upward drag makes a deliberate HOLD.
     // Short/upward accidental movement is inert and can never hard-drop.

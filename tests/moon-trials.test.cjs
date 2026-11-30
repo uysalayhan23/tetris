@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('seven daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo']);
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,7);
+test('eight daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,8);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -14,7 +14,7 @@ test('seven daily Moon Temple trials are deterministic, distinct and checkpoint-
     const fixture=Trials.make(id);
     assert.equal(fixture.initialBoard.length,20);
     assert.ok(fixture.initialBoard.every(row=>row.length===10));
-    assert.ok(fixture.initialBoard.slice(0,['lantern-bloom','mirror-echo'].includes(id)?15:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
+    assert.ok(fixture.initialBoard.slice(0,['lantern-bloom','mirror-echo'].includes(id)?15:id==='moon-well'?16:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
     assert.ok(Object.keys(fixture.objectives).length>=2,'each trial combines independent goals');
     const second=Trials.make(id);
     fixture.initialBoard[19][0]=null;
@@ -217,4 +217,60 @@ test('backslash mirror turns eastbound moonlight south only; ice breaks the rela
   assert.ok(!blocked.getLightSegments().some(s=>s.toX===4&&s.toY===10));
   blocked._unlockNearby([]);
   assert.equal(blocked.mirrorsLit,0);
+});
+
+test('Moon Well fills only when horizontal and vertical rays meet, then opens four seals',()=>{
+  const fixture=Trials.make('moon-well');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetMirrors:1,targetWells:1,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[17][6].well,true);
+  assert.equal(fixture.initialBoard[17][9].lit,true,'right prism supplies the first, horizontal ray');
+  assert.equal(fixture.initialBoard[19][6].mirror,'slash');
+  assert.equal(fixture.initialBoard[16][6].locked,true);
+  assert.equal(fixture.initialBoard[19][8].locked,true,'a decoy seal prevents premature bridge-row collapse');
+  const e=new Engine({seed:121,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.wellsCharged,e.locksOpened],[1,0,0,0]);
+  assert.equal(e.board[17][6].charged,undefined,'horizontal ray alone is not a filled well');
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.wellsCharged,e.locksOpened],[1,1,1,1]);
+  assert.ok(e.board.some(row=>row.some(cell=>cell?.well&&cell.charged)),'well remains charged even if a row clear shifts it');
+  assert.equal(e.status,'won');
+  const checkpoint=e.exportCheckpoint();
+  // A completed puzzle is not resumable; replay on a still-playing replica below.
+  assert.equal(checkpoint.wellsCharged,1);
+});
+
+test('negative: one light axis or duplicate horizontal rays cannot fill Moon Well',()=>{
+  const fixture=Trials.make('moon-well');
+  fixture.initialBoard[17][9].lit=false; // no light from the far right
+  const e=new Engine({seed:122,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.mirrorsLit,1,'vertical beam does reach the well');
+  assert.equal(e.wellsCharged,0,'no horizontal source, no confluence');
+  assert.equal(e.status,'playing','a single-axis ray must not award a win');
+  const row=Array.from({length:20},()=>Array(10).fill(null));
+  row[10][2]={type:'I',prism:true,lit:true};row[10][3]='O';row[10][4]='O';
+  row[10][5]={type:'T',well:true};row[10][6]='O';row[10][7]='O';
+  row[10][8]={type:'I',prism:true,lit:true};
+  const parallel=new Engine({seed:124,initialBoard:row,objectives:{targetWells:1}});parallel.start();
+  parallel._unlockNearby([]);
+  assert.equal(parallel.wellsCharged,0,'two horizontal rays must not masquerade as two axes');
+  const checkpoint=parallel.exportCheckpoint();
+  assert.equal(Engine.fromCheckpoint(checkpoint).wellsCharged,0);
+  const legacy=structuredClone(checkpoint);delete legacy.wellsCharged;
+  assert.equal(Engine.fromCheckpoint(legacy).wellsCharged,0,'old v1 saves omit the new counter');
+  for(const bad of [-1,NaN,1.5]){
+    const invalid=structuredClone(checkpoint);invalid.wellsCharged=bad;
+    assert.throws(()=>Engine.fromCheckpoint(invalid),/checkpoint/);
+  }
+  const forged=structuredClone(checkpoint);forged.board[10][5]={type:'T',charged:true};
+  assert.throws(()=>Engine.fromCheckpoint(forged),/checkpoint/);
+});
+
+test('Moon Well optional puzzle remains reachable under five real novice timing seeds',()=>{
+  const traces=[17,43,97,149,257].map(seed=>({seed,...noviceTrial('moon-well',seed,320)}));
+  assert.equal(traces.filter(t=>t.won).length,5,`confluence puzzle must remain approachable even if the bridge is placed before the prism: ${JSON.stringify(traces)}`);
+  assert.ok(traces.some(t=>t.gravitySteps>0));
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('NOVICE_MOON_WELL_REPORT '+JSON.stringify(traces));
 });

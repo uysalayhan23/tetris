@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
+const Controls=require('../app/src/main/assets/js/controls.js');
 const {LEVELS,createLevelSetup}=require('../app/src/main/assets/js/progression.js');
 
 // A deliberately simple, fully offline heuristic player: it only executes the
@@ -206,8 +207,10 @@ test('low-skill special-puzzle model includes hesitation, wrong-way taps and gra
 function playNoviceRegular(level,seed,profile={}){
   const tapDelayMs=profile.tapDelayMs??260,releaseDelayMs=profile.releaseDelayMs??410,wrongEvery=profile.wrongEvery??5;
   if(![tapDelayMs,releaseDelayMs,wrongEvery].every(n=>Number.isInteger(n)&&n>0&&n<=1000))throw new RangeError('Invalid novice control timing');
+  const swipeStepPx=profile.swipeStepPx;
+  if(swipeStepPx!==undefined&&(!Number.isFinite(swipeStepPx)||swipeStepPx<18||swipeStepPx>42))throw new RangeError('Invalid swipe calibration');
   const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
-  let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0,peakStack=0;
+  let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0,peakStack=0,swipeGestures=0;
   const stackHeight=()=>{const first=e.board.findIndex(row=>row.some(cell=>cell!==null));return first<0?0:20-first;};
   const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
   e.start();
@@ -231,15 +234,27 @@ function playNoviceRegular(level,seed,profile={}){
     }
     let attempts=0;
     while(e.status==='playing'&&e.active.x!==desired.x&&attempts++<10){
-      if(!e.move(Math.sign(desired.x-e.active.x)))break;
-      actions++;wait(tapDelayMs);
+      const direction=Math.sign(desired.x-e.active.x);
+      if(swipeStepPx!==undefined){
+        const cells=Math.min(4,Math.abs(desired.x-e.active.x));
+        const gestures=Controls.gesture({x:110,y:100},{x:110+direction*cells*swipeStepPx,y:103},{stepPx:swipeStepPx});
+        if(!gestures.length||gestures.some(g=>g!==(direction>0?'right':'left')))break;
+        let moved=0;
+        for(const g of gestures){if(!e.move(g==='right'?1:-1))break;moved++;}
+        if(!moved)break;
+        swipeGestures++;actions++;wait(tapDelayMs);
+      }else{
+        if(!e.move(direction))break;
+        actions++;wait(tapDelayMs);
+      }
     }
     if(e.status!=='playing')break;
     wait(releaseDelayMs);e.hardDrop();actions++;peakStack=Math.max(peakStack,stackHeight());
   }
   const observedGoal=level.objective.type==='combo'?e.maxCombo:level.objective.type==='lines'?e.lines:e.score;
   return {won:e.status==='won',status:e.status,pieces:e.piecesPlaced,actions,elapsedMs,wrongWayTaps,gravitySteps,
-    tapDelayMs,releaseDelayMs,wrongEvery,observedGoal,goalDeficit:Math.max(0,level.objective.target-observedGoal),peakStack};
+    tapDelayMs,releaseDelayMs,wrongEvery,observedGoal,goalDeficit:Math.max(0,level.objective.target-observedGoal),peakStack,
+    inputMode:swipeStepPx===undefined?'tap':'swipe',swipeStepPx,swipeGestures};
 }
 test('hesitant regular-stage bot measures the five-region difficulty curve without rebalance shortcuts',()=>{
   const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
@@ -308,4 +323,25 @@ test('focus-bot failures report genuine remaining combo/line deficit and highest
   assert.deepEqual(outcomes.slice(0,4).map(r=>r.goal),['combo','combo','combo','combo']);
   assert.equal(outcomes[4].goal,'lines');assert.equal(outcomes[4].target,12);
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FOCUS_FAILURE_REPORT '+JSON.stringify(outcomes));
+});
+
+test('new 320px thumb-swipe stress model uses actual gestures and compares without relaxing stage targets',()=>{
+  const ids=[44,58,79,86,91],offsets=[11,79,137,211,269,347];
+  const before=ids.map(id=>JSON.stringify(LEVELS[id-1].objective));
+  const results=ids.map(id=>{
+    const level=LEVELS[id-1];
+    const runs=offsets.flatMap(offset=>[
+      playNoviceRegular(level,31*id+offset,{tapDelayMs:260,releaseDelayMs:410,wrongEvery:5,swipeStepPx:20}),
+      playNoviceRegular(level,31*id+offset,{tapDelayMs:380,releaseDelayMs:540,wrongEvery:3,swipeStepPx:20})]);
+    assert.ok(runs.every(r=>r.inputMode==='swipe'&&r.swipeStepPx===20));
+    assert.ok(runs.some(r=>r.swipeGestures>0),'public swipe controls must really be exercised');
+    assert.ok(runs.some(r=>r.gravitySteps>0));
+    return {id,goal:level.objective.type,target:level.objective.target,attempts:runs.length,wins:runs.filter(r=>r.won).length,
+      swipeGestures:runs.reduce((n,r)=>n+r.swipeGestures,0),
+      meanDeficit:+(runs.reduce((n,r)=>n+r.goalDeficit,0)/runs.length).toFixed(2)};
+  });
+  assert.deepEqual(ids.map(id=>JSON.stringify(LEVELS[id-1].objective)),before);
+  assert.equal(results.reduce((n,r)=>n+r.attempts,0),60);
+  assert.equal(results[4].goal,'lines');assert.equal(results[4].target,12);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FOCUS_SWIPE_REPORT '+JSON.stringify(results));
 });

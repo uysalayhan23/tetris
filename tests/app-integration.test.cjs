@@ -21,7 +21,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   const noOp = () => {};
   // Simulate an older Android WebView Canvas without roundRect support.
-  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
+  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,arc:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
   const elementEvents=new Map();
   const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:(name,cb)=>elementEvents.set(`${id}:${name}`,cb),setAttribute:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
   const coachElement={textContent:''};
@@ -67,6 +67,10 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(state().active.x,narrowStart+3,'61 CSS pixels on a 200px board must move three cells');
   action('left');action('left');action('left');
   assert.equal(state().active.x,narrowStart,'narrow-board calibration should remain reversible');
+  touchStart({changedTouches:[point(60,120)],touches:[point(60,120)]});
+  touchEnd({changedTouches:[point(78,123)]});
+  assert.equal(state().active.x,narrowStart+1,'small 18px intentional swipe on 20px cells must move, not rotate');
+  action('left');
   const beforeTouch=state().active.x;
   touchStart({changedTouches:[point(50,100)],touches:[point(50,100)]});
   touchEnd({changedTouches:[point(82,100)]});
@@ -190,12 +194,15 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/@media\s*\(max-width:\s*360px\)/,'320px Android screens require an explicit compact control mode');
   assert.match(css,/lantern-cell/,'Moon Lantern needs a visible non-color-only key');
   assert.match(css,/mirror-cell/,'Moon Mirror needs a visible non-color-only slash glyph');
+  assert.match(css,/well-cell/,'Moon Well needs a visible non-color-only circle glyph');
   assert.match(app,/\.mirror\)/,'Moon Mirror must have a separate Canvas affordance');
+  assert.match(app,/\.well\)/,'Moon Well must have a separate Canvas affordance');
   assert.match(css,/data-stage="5"\].*restoration-crown/s,'late kingdom restoration must stay stage-linked');
   assert.match(app,/getLightSegments\(/,'Canvas path should share engine ray tracing');
   assert.match(app,/getBoundingClientRect\?\.\(/,'touch distances must be calibrated from the actual rendered board');
   assert.match(css,/\.restoration-fountain:after/,'third-stage moonlight architecture needs a still, CSS-native light bridge');
   assert.match(css,/\.restoration-banner:after/,'fourth-stage mirrored arch must stay offline and still');
+  assert.match(css,/\.restoration-crown:after/,'fifth-stage moonwell coronet must remain cheap and static');
   assert.match(source,/class="restoration-banner"/,'fourth-stage 2.5D decor must reuse the native kingdom layer');
   assert.match(css,/data-goal="combo"/,'long streak text needs its own small-screen layout');
   assert.match(css,/data-level="91"/,'late marathon tower status needs its own 320px layout');

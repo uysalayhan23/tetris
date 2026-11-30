@@ -144,3 +144,22 @@ Eski karşılaştırmaların tümü yeniden çalıştırıldı, sayısal sonuçl
 | 91 | **12 satır** | 3 | **5,83 satır** | 17,67 |
 
 Bu açıklar hem galip hem başarısız denemeleri kapsar; farklı hedef türleri doğrudan kıyaslanamaz. Yüksek kule zirvesi yavaş oyun modelinde risk birikimini işaret eder, fakat ölçüm **insan başarısı, tüm oyuncular için oran ya da tek başına hedef düşürme gerekçesi değildir**. 91'de hedef aynen 12 satır; ekranda TR/EN kalan satır ve canlı kule yüksekliği, 14/20 üzerinde göz yormayan dikkat metni var. 320px durum ayrı satıra alınır. Combo2 hâlâ üç ardışık temizleme hamlesidir. Dördüncü restorasyon evresine çizimsiz/hareketsiz aynalı kemer eklendi. `version:1` eski kontrol noktaları `mirrorsLit` yoksa sıfır okur; bozuk sayılar veya ayna yönleri negatif testte reddedilir. Tam regresyon **79/79** PASS; Android cihaz/gerçek Chromium görsel kalite ve APK **NOT_RUN**.
+
+## On birinci doğrulama: Ay Işık Kuyusu ve 320px parmak botu
+
+Canlı başlangıç `main` SHA **618bcd4e7ab5598eb2811c6252dc342f184dbcea**, tree `63ca5e6026ea2915eccd2ec26310a22b2beba429`, parent `254f651f648425131f314f77066232855df3991a`; saatlik otomasyon etkin, son kayıtlı koşusu yine 2026-12-01 00.06 TRT civarı `completed`, test/commit oluşturduğuna dair kanıt yok. Önceki **79/79** test ve altı devir belgesi doğrulandı; otomasyona dokunulmadı.
+
+Test-first sekizinci yan bulmaca **Ay Işık Kuyusu** eklendi: `◎` kuyu yatay ve dikey canlı ışın aynı hücreye ulaştığında bir kez şarj olur. İki aynı yatay ışın, boşluk/buz ve yalnız bitişik parça **yeterli değildir**; eski optik mekaniği bozmaz. Prizma+ayna+kuyu+kilit dört gerçek hedefidir. İlk 320 ms düşük beceri beş-seed denemesinde **4/5** idi: `seed:257` ilk `O` taşını köprüye koyunca tam alt satır erkenden temizleniyor, henüz uyandırılmamış sol prizma kayboluyordu. Test RED ile tespit edildi. Alt sıradaki aldatıcı kilit, ışının doğru köşeden dönmesi nedeniyle sızdırmadan kilitli kalıyor ve satırı koruyor; böylece **5/5**, önceki yedi yan bulmaca **35/35** ve toplam **40/40** düşük beceri/HOLD/yerçekimi seed'i kazanılıyor. Hedefler azaltılmadı; yan görev kampanya kayıtlarına ödül yazmıyor.
+
+320px Android benzetiminde 200px tahtanın 20px hücresinde kasıtlı yatay **18px** mikro-kaydırma artık bir adım; 18×16px çapraz titreme eski tap/döndürme olarak kalır. Çoklu dokunma, `touchcancel` ve uzun HOLD sınırı aynı kaldı. Bu gerçek telefon deneyimi değildir. `FOCUS_SWIPE_REPORT` yalnız gerçek `CrystalControls.gesture` eylemlerini kullanan ayrı 60 bot denemesi, eski 60 yavaş tek-tık denemesini değiştirmez:
+
+| Bölüm | Gerçek hedef | Eski 12 yavaş deneme | Yeni 12 × 320px kaydırma | Kaydırma hamlesi | Kaydırma ort. hedef açığı |
+|---:|---|---:|---:|---:|---:|
+| 44 | Combo 2 | 2 | 2 | 650 | 1,17 combo |
+| 58 | Combo 2 | 4 | 4 | 449 | 0,83 combo |
+| 79 | Combo 2 | 2 | 2 | 396 | 1,17 combo |
+| 86 | Combo 2 | 2 | 2 | 274 | 1,25 combo |
+| 91 | **12 satır** | 3 | 4 | 436 | 4,33 satır |
+| **Toplam** | | **13/60** | **14/60** | **2205** | — |
+
+Bu veriler algoritmik kontrol davranışlarını karşılaştırır; insan başarı oranı, cihazda doğrulanmış ergonomi veya zorluk hedefi düşürme gerekçesi değildir. Eski normal/özel/timed/düşük beceri sonuçları **684/696**, **504/504**, **168/174**, **126/126**, **88/116**, **126/126** aynen. `version:1` eski checkpoint'lerde `wellsCharged` sıfır varsayılır; sahte `charged` ve geçersiz sayılar negatif testte reddedilir. Kuyu için ayrı TR/EN dört mühür bildirimi, `◎` lejandı, Canvas iç içe halka ve beşinci restorasyon evresinde hareketsiz 2.5D ay kuyusu tacı eklendi. Tam regresyon **85/85 PASS**. Android APK, gerçek TalkBack ve görsel QA **NOT_RUN**; ortamda çalışır Chromium/Gradle/Android SDK bulunmadıkça PASS sayılmaz.

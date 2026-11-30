@@ -55,6 +55,7 @@
     if(legend&&!legend.querySelector?.('.prism-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="prism-legend"><i class="prism-cell">◇</i>${html(t('trial.prismSeal'))}</span>`);
     if(legend&&!legend.querySelector?.('.lantern-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="lantern-legend"><i class="lantern-cell">◈</i>${html(t('trial.lanternSeal'))}</span>`);
     if(legend&&!legend.querySelector?.('.mirror-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="mirror-legend"><i class="mirror-cell">╱</i>${html(t('trial.mirrorSeal'))}</span>`);
+    if(legend&&!legend.querySelector?.('.well-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="well-legend"><i class="well-cell">◎</i>${html(t('trial.wellSeal'))}</span>`);
   }
   function screen(name) {
     touch.cancel();
@@ -122,7 +123,7 @@
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
   function trialLabel(){
-    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal'};
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal',targetWells:'trial.wellSeal'};
     return Object.keys(trial.objectives).map(key=>t(keys[key])).join(' + ');
   }
   function startTrial(id){
@@ -182,6 +183,7 @@
       if(typeof cell==='object'&&cell.prism){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.lit?'#dcffeb':'#83b8ca';ctx.shadowBlur=cell.lit?14:4;ctx.fillStyle=cell.lit?'#f5ffca':'#b7cddd';ctx.strokeStyle=cell.lit?'#b6ffe9':'#8bb4cb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.37);ctx.lineTo(cx+sz*.32,cy);ctx.lineTo(cx,cy+sz*.37);ctx.lineTo(cx-sz*.32,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
       if(typeof cell==='object'&&cell.lantern){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.glowing?'#fff4b7':'#9cb9de';ctx.shadowBlur=cell.glowing?16:4;ctx.strokeStyle=cell.glowing?'#fff5c9':'#bdcfe6';ctx.fillStyle=cell.glowing?'#fce6a7':'#a9c7d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.3);ctx.lineTo(cx+sz*.26,cy);ctx.lineTo(cx,cy+sz*.3);ctx.lineTo(cx-sz*.26,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(cx-sz*.11,cy-sz*.11,sz*.22,sz*.22);ctx.restore();}
       if(typeof cell==='object'&&cell.mirror){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.reflected?'#fff6b6':'#b6d7e7';ctx.lineWidth=Math.max(3,sz*.13);ctx.lineCap='round';ctx.shadowColor=cell.reflected?'#fff4b7':'#7ebed1';ctx.shadowBlur=cell.reflected?11:3;ctx.beginPath();if(cell.mirror==='slash'){ctx.moveTo(cx-sz*.27,cy+sz*.29);ctx.lineTo(cx+sz*.27,cy-sz*.29);}else{ctx.moveTo(cx-sz*.27,cy-sz*.29);ctx.lineTo(cx+sz*.27,cy+sz*.29);}ctx.stroke();ctx.restore();}
+      if(typeof cell==='object'&&cell.well){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.charged?'#d9ffeb':'#a9cce2';ctx.fillStyle=cell.charged?'#88ebc4':'#678bad';ctx.lineWidth=Math.max(2,sz*.085);ctx.shadowColor=cell.charged?'#b6ffe2':'#9cb8d9';ctx.shadowBlur=cell.charged?16:3;ctx.beginPath();ctx.arc(cx,cy,sz*.33,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,sz*.13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
     }));
     // Draw exactly the paths the engine uses: no visual rays across air or ice,
     // and lanterns have a true right-angle junction rather than a fake overlay.

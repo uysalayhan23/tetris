@@ -47,6 +47,7 @@
     'assist.lantern':['Ay Rehberi: orta boşluğu köprüle, sol prizmayı uyandır; Ay Feneri ışığı köşeden yukarı çevirecek.','Moon Guide: bridge the center gap and wake the left prism; the Moon Lantern turns its beam upward around the corner.'],
     'assist.lanternBloom':['Ay Rehberi: prizma köprüsünü kur, fener ışığı yukarı çevirsin; ardışık filiz zinciri iki çiçeği uyandırsın.','Moon Guide: bridge the prism, let the lantern turn the beam upward, then awaken the two-sprout chain.'],
     'assist.mirrorEcho':['Ay Rehberi: orta açıklığı köprüle; prizmanın ışığı iki eğik aynadan peş peşe yansıyıp sağdaki filizleri ve kilidi uyandırsın.','Moon Guide: bridge the middle gap; let the prism beam reflect through two diagonal mirrors to awaken the sprouts and lock on the right.'],
+    'assist.moonWell':['Ay Rehberi: kuyuda yatay ışık hazır. Sol prizmayı uyandır ve orta köprüyü kur; ayna dikey ışığı kuyuda buluştursun.','Moon Guide: horizontal light already reaches the well. Awaken the left prism and bridge the gap; the mirror will deliver the vertical beam.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -109,9 +110,11 @@
     'trial.lanternTurn':['Ay Feneri Kavşağı','Moon Lantern Junction'],
     'trial.lanternBloom':['Ay Feneri Bahçesi','Moon Lantern Garden'],
     'trial.mirrorEcho':['Ay Aynası Yankısı','Moon Mirror Echo'],
+    'trial.moonWell':['Ay Işık Kuyusu','Moonlight Well'],
     'trial.prismSeal':['Prizma','Prism'],
     'trial.lanternSeal':['Fener','Lantern'],
     'trial.mirrorSeal':['Ayna','Mirror'],
+    'trial.wellSeal':['Kuyu','Well'],
     'trial.canvas':['Ay Tapınağı bulmaca alanı','Moon Temple puzzle board'],
     'trial.ice':['Buz','Ice'],
     'trial.lock':['Kilit','Lock'],
@@ -208,6 +211,7 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='moon-well')return t('assist.moonWell',language);
     if(inTrial==='mirror-echo')return t('assist.mirrorEcho',language);
     if(inTrial==='lantern-bloom')return t('assist.lanternBloom',language);
     if(inTrial==='lantern-turn')return t('assist.lantern',language);
@@ -231,7 +235,7 @@
       (height>=14?t('assist.stackCaution',language):'');
   }
   function trialProgress(entries,language='tr'){
-    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal'};
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal',targetWells:'trial.wellSeal'};
     return entries.map(p=>`${t(keys[p.key]||p.key,language)} ${p.current}/${p.target}`).join(' · ');
   }
   function backupError(message,language='tr'){
