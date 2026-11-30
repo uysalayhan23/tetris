@@ -115,6 +115,37 @@ test('initial board is cloned, size-validated, and stage markers are represented
   assert.throws(()=>new Engine({initialBoard:[[]]}),/20x10/);
 });
 
+test('checkpoint restores exact in-progress board, hold, queue and future RNG', () => {
+  const original = new Engine({seed: 3981, level: 4, objectives: {targetLines: 16}});
+  original.start(); original.hold(); original.hardDrop(); original.move(-1); original.rotate(1); original.tick(320);
+  const checkpoint = original.exportCheckpoint();
+  const restored = Engine.fromCheckpoint(JSON.parse(JSON.stringify(checkpoint)));
+  assert.deepEqual(restored.getState(), original.getState());
+  for(let i=0; i<8 && original.status==='playing' && restored.status==='playing'; i++) {
+    original.hardDrop(); restored.hardDrop();
+    assert.deepEqual(restored.getState(), original.getState());
+  }
+});
+
+test('corrupt checkpoint is rejected without mutating a running game', () => {
+  const e = new Engine({seed: 44}); e.start(); e.hardDrop();
+  const before = e.getState();
+  const corrupt = e.exportCheckpoint();
+  corrupt.board[19][3] = {type:'Q', ice:-100};
+  assert.throws(() => e.restoreCheckpoint(corrupt), /checkpoint/i);
+  assert.deepEqual(e.getState(), before);
+  assert.throws(() => Engine.fromCheckpoint({...e.exportCheckpoint(), version: 999}), /checkpoint/i);
+});
+
+test('paused checkpoint stays paused until explicitly resumed', () => {
+  const e = new Engine({seed: 49}); e.start(); e.pause();
+  const copy = Engine.fromCheckpoint(e.exportCheckpoint());
+  const y = copy.active.y; copy.tick(999);
+  assert.equal(copy.active.y, y);
+  copy.start();copy.tick(999);
+  assert.ok(copy.active.y > y);
+});
+
 test('ice and locked objectives are based on actual cleared ice and unlocked locks', () => {
   const ice=new Engine({seed:14,objectives:{targetIce:1}});ice.start();
   prepareClear(ice,{type:'I',ice:2});ice.hardDrop();

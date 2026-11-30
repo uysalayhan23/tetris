@@ -20,7 +20,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   const noOp = () => {};
-  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,stroke:noOp,fill:noOp,roundRect:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
+  // Simulate an older Android WebView Canvas without roundRect support.
+  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
   const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
   const listeners={};
   const storage=new Map();
@@ -39,7 +40,11 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   }
   action('start');
   assert.match(elements.get('play-level-title').textContent,/Bölüm 1/);
-  action('left'); action('rotate'); action('drop'); action('pause');
+  action('left'); action('rotate'); action('drop');
+  const active = JSON.parse(storage.get('crystal-kingdom-active-v1') || 'null');
+  assert.equal(active?.levelId, 1, 'in-progress stage must be saved locally');
+  assert.ok(active.checkpoint.score > 0);
+  action('pause');
   assert.equal(elements.get('modal').hidden,false);
   action('resume');
   assert.equal(elements.get('modal').hidden,true);

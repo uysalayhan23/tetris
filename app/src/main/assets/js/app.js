@@ -4,6 +4,39 @@
   const store = new ProgressionStore();
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
   let engine, level, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, touchStart = null;
+  const ACTIVE_KEY = 'crystal-kingdom-active-v1';
+  let lastSavedAt = 0;
+  function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* local storage disabled */ } }
+  function readActive() {
+    try {
+      const raw = store.storage?.getItem(ACTIVE_KEY);
+      if(!raw || raw.length>30000)return null;
+      const saved = JSON.parse(raw);
+      if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return null;
+      const stage=store.getLevel(saved.levelId), cp=saved.checkpoint;
+      const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks'}[stage.objective.type];
+      if(!cp || Object.keys(cp.objectives||{}).length!==1 || cp.objectives[type]!==stage.objective.target)return null;
+      const restored=TetrisEngine.fromCheckpoint(cp);
+      return {stage,restored};
+    }catch(_){return null;}
+  }
+  function persistActive() {
+    if(!engine||!level)return;
+    const status=engine.getState().status;
+    if(status==='won'||status==='lost'){clearActive();return;}
+    if(!['playing','paused'].includes(status))return;
+    try { store.storage?.setItem(ACTIVE_KEY,JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()}));lastSavedAt=Date.now(); }
+    catch(_) { /* Storage limits must not interrupt gameplay. */ }
+  }
+  function resumeSaved() {
+    const saved=readActive();if(!saved)return false;
+    level=saved.stage;engine=saved.restored;
+    if(engine.getState().status==='paused')engine.start();
+    previousStatus='playing';hideModal();
+    $('play-level-title').textContent=level.name;$('hud-goal').textContent=level.objective.label;
+    if($('play-chapter'))$('play-chapter').textContent=store.regions.find(r=>r.id===level.regionId).name;
+    screen('play');draw();persistActive();return true;
+  }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const button = (label, action, extra='') => `<button class="${extra||'primary-button'}" data-action="${action}">${html(label)}</button>`;
   function screen(name) {
@@ -17,7 +50,7 @@
   }
   function home() {
     if ($('wallet-coins')) $('wallet-coins').textContent=store.state.coins;
-    if ($('continue-label')) $('continue-label').textContent=`Bölüm ${store.getUnlockedLevel()} seni bekliyor`;
+    if ($('continue-label')) $('continue-label').textContent=readActive()?'Kaldığın oyundan devam et':`Bölüm ${store.getUnlockedLevel()} seni bekliyor`;
   }
   function map() {
     $('level-grid').innerHTML = store.levels.map(l => {
@@ -59,7 +92,7 @@
     $('play-level-title').textContent=level.name;
     $('hud-goal').textContent=obj.label;
     if ($('play-chapter')) $('play-chapter').textContent=store.regions.find(r=>r.id===level.regionId).name;
-    screen('play'); draw();
+    screen('play'); draw();persistActive();
   }
   function showModal(title, body, actions) {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
@@ -71,7 +104,10 @@
     if(y<0||y>=20)return;
     const px=x*size,py=y*size,c=colors[type]||'#c1d5eb';ctx.save();ctx.globalAlpha=ghost?.22:1;
     const grad=ctx.createLinearGradient(px,py,px+size,py+size);grad.addColorStop(0,'#fff');grad.addColorStop(.17,c);grad.addColorStop(.8,c);grad.addColorStop(1,'#3b416b');
-    ctx.fillStyle=ghost?c:grad;ctx.beginPath();ctx.roundRect(px+1,py+1,size-2,size-2,size*.16);ctx.fill();
+    ctx.fillStyle=ghost?c:grad;ctx.beginPath();
+    if(typeof ctx.roundRect==='function')ctx.roundRect(px+1,py+1,size-2,size-2,size*.16);
+    else ctx.rect(px+1,py+1,size-2,size-2);
+    ctx.fill();
     if(!ghost){ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(px+size*.18,py+size*.15,size*.62,size*.1);}ctx.restore();
   }
   function drawPreview(canvasId,type) {
@@ -104,6 +140,7 @@
     $('hud-score').textContent=s.score.toLocaleString('tr-TR');$('hud-lines').textContent=s.lines;$('hud-level').textContent=s.level;
     $('hud-progress').textContent=`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
+      clearActive();
       if(s.status==='won') {
         const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened});
         showModal(result.ok?'Bölüm tamamlandı! ✦':'Hedef doğrulanamadı',result.ok?`${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']]);
@@ -114,19 +151,19 @@
   }
   function act(action,target={dataset:{}}) {
     switch(action){
-      case 'start':return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
-      case 'home':engine?.pause();hideModal();return screen('home');case 'map':engine?.pause();hideModal();return screen('map');
+      case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
+      case 'home':engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
       case 'restart':return start(level.id);case 'next':return start(Math.min(100,level.id+1,store.getUnlockedLevel()));
-      case 'pause':if(engine?.getState().status==='playing'){engine.pause();showModal('Mola zamanı','Hazırsan devam et.',[['Devam et','resume'],['Harita','map','secondary-button']]);}return;
-      case 'resume':hideModal();engine?.start();return draw();
+      case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal('Mola zamanı','Hazırsan devam et.',[['Devam et','resume'],['Harita','map','secondary-button']]);}return;
+      case 'resume':hideModal();engine?.start();persistActive();return draw();
       case 'left':engine?.move(-1);break;case 'right':engine?.move(1);break;case 'rotate':engine?.rotate(1);break;
       case 'down':engine?.softDrop();break;case 'drop':engine?.hardDrop();break;case 'hold':engine?.hold();break;
       case 'build':store.build(target.dataset.region);kingdom();return;
       case 'claim':store.claimDailyQuest(target.dataset.id);quests();home();return;
       case 'export':return exportSave();case 'import':return $('save-file-input')?.click();
       default:return;
-    }draw();
+    }draw();persistActive();
   }
   function exportSave(){const json=store.exportSave();if(window.AndroidGame?.exportBackup)return window.AndroidGame.exportBackup(json);const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kristal-kralligi-yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   window.importGameBackup=json=>{try{store.importSave(json);home();showModal('Yedek yüklendi','İlerlemen geri getirildi.',[['Ana menü','home']]);}catch(e){showModal('Yedek açılamadı',e.message,[['Kapat','settings']]);}};
@@ -140,6 +177,6 @@
   document.addEventListener('keydown',e=>{if(screenName!=='play'||modalOpen)return;const action={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop',c:'hold',Escape:'pause'}[e.key];if(action){e.preventDefault();act(action);}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&engine?.getState().status==='playing')act('pause');});
   window.gameBack=()=>{if(modalOpen){hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else screen('home');};
-  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();}requestAnimationFrame(frame);}home();requestAnimationFrame(frame);
+  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}requestAnimationFrame(frame);}home();requestAnimationFrame(frame);
   if(store.loadError)showModal('Kayıt uyarısı','Önceki kayıt okunamadı; veri silinmedi. '+store.loadError,[['Kapat','home']]);
 })();
