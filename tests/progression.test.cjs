@@ -1,0 +1,50 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {ProgressionStore,LEVELS,REGIONS}=require('../app/src/main/assets/js/progression.js');
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+const make=(s=storage())=>new ProgressionStore({storage:s,now:()=>new Date('2026-11-30T12:00:00Z')});
+const win=l=>({score:100000,lines:40,combo:20,maxCombo:20,crystals:20,ice:20,locked:20});
+
+test('100 levels in five regions with varied escalating objectives',()=>{
+  assert.equal(LEVELS.length,100); assert.equal(REGIONS.length,5);
+  assert.deepEqual(LEVELS.map(l=>l.id),Array.from({length:100},(_,i)=>i+1));
+  for(const r of REGIONS)assert.equal(LEVELS.filter(l=>l.regionId===r.id).length,20);
+  for(const type of ['lines','score','combo','crystals','ice','locked'])assert.ok(LEVELS.some(l=>l.objective.type===type),type);
+});
+test('locked and unfinished levels never award currency',()=>{
+  const p=make();assert.equal(p.completeLevel(2,win(LEVELS[1])).reason,'locked');
+  assert.equal(p.completeLevel(1,{}).reason,'goal');assert.equal(p.state.coins,0);
+});
+test('first clear rewards once, replays can improve stars',()=>{
+  const p=make(),l=LEVELS[0];
+  assert.equal(p.completeLevel(1,win(l)).ok,true);assert.equal(p.getUnlockedLevel(),2);
+  const balance=p.state.coins;assert.equal(p.completeLevel(1,win(l)).firstClear,false);
+  assert.equal(p.state.coins,balance);
+});
+test('100 levels can be cleared sequentially to unlock all regions',()=>{
+  const p=make(); for(const l of LEVELS)assert.equal(p.completeLevel(l.id,win(l)).ok,true,`level ${l.id}`);
+  assert.equal(p.getRegionInfo().every(r=>r.unlocked),true);
+  assert.equal(p.state.completed[100].stars,3);
+});
+test('region upgrades require unlock and coins, charge only once',()=>{
+  const p=make();assert.equal(p.build('crystal-forest').reason,'locked');
+  assert.equal(p.build('royal-garden').reason,'coins');
+  p.state.coins=250;assert.equal(p.build('royal-garden',2).reason,'order');
+  assert.equal(p.build('royal-garden',1).ok,true);
+  assert.equal(p.state.coins,200);assert.equal(p.build('royal-garden',1).reason,'order');
+});
+test('daily quest claim once and restart persistence',()=>{
+  const s=storage(),p=make(s);p.completeLevel(1,win(LEVELS[0]));p.completeLevel(1,win(LEVELS[0]));
+  assert.equal(p.claimDailyQuest('play'),true);assert.equal(p.claimDailyQuest('play'),false);
+  assert.equal(make(s).getDailyQuests().find(q=>q.id==='play').claimed,true);
+});
+test('export and import round-trip, corrupt input cannot replace valid save',()=>{
+  const p=make();p.completeLevel(1,win(LEVELS[0]));const q=make();q.importSave(p.exportSave());
+  assert.equal(q.state.completed[1].stars,3);const before=JSON.stringify(q.state);
+  assert.throws(()=>q.importSave('{"format":"crystal-kingdom","state":{"version":999}}'));
+  assert.equal(JSON.stringify(q.state),before);
+});
+test('invalid persisted records cannot corrupt safe defaults',()=>{
+  const s=storage();s.setItem('crystal-kingdom-save-v1','{"version":1,"completed":{"-4":{"stars":3}}}');
+  const p=make(s);assert.ok(p.loadError);assert.equal(p.getUnlockedLevel(),1);
+});

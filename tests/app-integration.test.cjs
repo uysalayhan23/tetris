@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assets = path.resolve(__dirname, '../app/src/main/assets');
+
+test('all offline UI assets and six screens are bundled locally', () => {
+  const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
+  for (const screen of ['home','map','play','kingdom','quests','settings']) assert.match(html, new RegExp(`id="screen-${screen}"`));
+  for (const js of ['engine','progression','app']) {
+    assert.match(html, new RegExp(`src="js/${js}\\.js"`));
+    assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
+  }
+  assert.ok(fs.statSync(path.join(assets,'css','style.css')).size > 1000);
+  assert.doesNotMatch(html, /https?:\/\//i);
+});
+
+test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
+  const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+  const noOp = () => {};
+  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,stroke:noOp,fill:noOp,roundRect:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
+  const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
+  const listeners={};
+  const storage=new Map();
+  const context = vm.createContext({
+    console, Date, Math, JSON, Number, String, Array, Object, Set, Map,
+    localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
+    document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
+    scrollTo:noOp,requestAnimationFrame:noOp,setTimeout:noOp,
+    window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
+  });
+  context.window=context;
+  for(const name of ['engine','progression','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  function action(name,id) {
+    const target={disabled:false,dataset:{action:name,id},closest:()=>target};
+    listeners.click({target});
+  }
+  action('start');
+  assert.match(elements.get('play-level-title').textContent,/Bölüm 1/);
+  action('left'); action('rotate'); action('drop'); action('pause');
+  assert.equal(elements.get('modal').hidden,false);
+  action('resume');
+  assert.equal(elements.get('modal').hidden,true);
+  action('home'); action('kingdom'); action('quests');
+  assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
+});

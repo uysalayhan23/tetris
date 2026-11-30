@@ -1,0 +1,11 @@
+# Kristal Krallığı — Sabit Konsept
+
+Kendine özgü, bütünüyle çevrimdışı Android blok-bulmaca macerası. Gardenscapes ve Royal Kingdom yalnızca ilerleme/üretim kalitesi ilhamıdır; telifli karakter, müzik, illüstrasyon veya marka kopyalanmaz.
+
+**Görsel dünya:** Ay ışığında parlayan bahçeler, cam kristaller, altın işlemeli saray, yüzen adalar, yumuşak CGI hissi veren hafif 2.5D CSS/canvas görselleri. Palet: gece laciverti `#101830`, leylak `#6655ce`, ay turkuazı `#68cfc3`, krem `#f6ead3`, altın `#e5b967`. Oyun alanı her zaman dekorun önündedir. Düşük hareket seçeneği vardır.
+
+**Beş bölge:** Ayışığı Bahçeleri (1–20), Kristal Ormanı (21–40), Bulut Kalesi (41–60), Yıldız Limanı (61–80), Işık Sarayı (81–100).
+
+**Oyun omurgası:** 7-bag/SRS/hold/ghost, kısa bölümler, adil yıldız/ödül sistemi, altınla bölge onarma, yerel günlük görevler, çevrimdışı yedek. Buz iki satır temizleme darbesiyle kırılır; kilitler bitişik blok yerleşimiyle açılır. Bunlar fizik kurallarıdır, dekoratif metin değildir.
+
+**Etik:** Hesap, reklam, ödeme, enerji beklemesi veya internet izni yok. 100 bölüm parametrik bir temel; gerçek cihazda oynanabilirlik/dengesi ayrıca test edilmelidir.

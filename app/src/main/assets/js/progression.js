@@ -1,0 +1,86 @@
+/* Crystal Kingdom - offline campaign, local economy, and portable save format. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root){root.ProgressionStore=api.ProgressionStore;root.CrystalCampaign=api;}})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const VERSION=1, SAVE_KEY='crystal-kingdom-save-v1';
+const REGIONS=Object.freeze([
+  {id:'royal-garden',name:'Kraliyet Bahçesi',start:1,end:20,icon:'🌷',description:'Solmuş bahçeyi canlandır.'},
+  {id:'crystal-forest',name:'Kristal Ormanı',start:21,end:40,icon:'🌲',description:'Işıldayan ormanı keşfet.'},
+  {id:'cloud-castle',name:'Bulut Şatosu',start:41,end:60,icon:'🏰',description:'Gökyüzündeki şatoyu onar.'},
+  {id:'star-harbor',name:'Yıldız Limanı',start:61,end:80,icon:'⛵',description:'Yıldızların limanını yenile.'},
+  {id:'moon-kingdom',name:'Ayışığı Krallığı',start:81,end:100,icon:'🌙',description:'Ayışığı tacını yeniden parlat.'}
+]);
+const LEVELS=Object.freeze(Array.from({length:100},(_,i)=>{
+ const id=i+1,chapter=Math.floor(i/20),step=i%20+1,tier=Math.floor(i/10);
+ const type=id<=3?'lines':(['lines','score','combo','crystals','ice','locked'][i%6]);
+ const targets={lines:Math.min(18,2+Math.floor(i/6)),score:650+tier*550+step*60,combo:Math.min(5,1+Math.floor(i/18)),crystals:Math.min(6,1+Math.floor(i/22)),ice:2,locked:2};
+ const target=targets[type],labels={lines:`${target} satır temizle`,score:`${target} puan kazan`,combo:`${target} combo yap`,crystals:`${target} kristal topla`,ice:`${target} buz hücresi temizle`,locked:`${target} kilit aç`};
+ const base=700+tier*600;
+ return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?`${chapter+1}. Bölüm Finali`:`Bölüm ${id}`,
+  objective:Object.freeze({type,target,label:labels[type]}),theme:['garden','forest','castle','harbor','moon'][chapter],
+  gravityLevel:Math.min(15,1+Math.floor(i/8)),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
+  reward:Object.freeze({coins:30+tier*7+(step===20?100:0),crystals:id%10===0?1:0}),
+  tutorial:id<=5?['Yatay satırları tamamla.','Düşen taşı döndür.','Hızlı bırakmayı dene.','Birden fazla satır temizle.','Sonraki taşı ve tutmayı kullan.'][i]:null});
+}));
+const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const integer=(x,fallback=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:fallback;
+function blank(){return {version:VERSION,completed:{},unlockedLevel:1,coins:0,crystals:0,stars:0,totalScore:0,
+  regions:{'royal-garden':{stage:0}},achievements:[],daily:{day:'',progress:{},claimed:[]},
+  settings:{language:'tr',music:true,sound:true,vibration:true,reducedMotion:false,graphics:'balanced'},updatedAt:0};}
+function validate(value){
+ if(!isObject(value)||value.version!==VERSION||!isObject(value.completed))throw Error('Geçersiz veya uyumsuz kayıt.');
+ const out=blank();
+ for(const [key,item] of Object.entries(value.completed)){
+  const id=Number(key);if(!Number.isInteger(id)||id<1||id>100||!isObject(item)||!Number.isInteger(item.stars)||item.stars<1||item.stars>3||integer(item.bestScore,-1)<0)throw Error('Bozuk bölüm kaydı.');
+  out.completed[id]={stars:item.stars,bestScore:item.bestScore,plays:Math.max(1,integer(item.plays,1,1000000))};
+ }
+ out.unlockedLevel=Math.max(1,Math.min(100,integer(value.unlockedLevel,1,100)));
+ for(const k of ['coins','crystals','totalScore'])out[k]=integer(value[k]);out.stars=integer(value.stars,0,300);
+ if(isObject(value.regions)){out.regions={};for(const region of REGIONS){const stage=integer(value.regions[region.id]?.stage,0,5);if(stage||region.start===1)out.regions[region.id]={stage};}}
+ if(Array.isArray(value.achievements))out.achievements=[...new Set(value.achievements.filter(x=>typeof x==='string'&&x.length<80))].slice(0,100);
+ if(isObject(value.daily)){out.daily.day=/^\d{4}-\d{2}-\d{2}$/.test(value.daily.day||'')?value.daily.day:'';
+  if(isObject(value.daily.progress))for(const key of ['play','lines','score'])out.daily.progress[key]=integer(value.daily.progress[key],0,10000000);
+  if(Array.isArray(value.daily.claimed))out.daily.claimed=[...new Set(value.daily.claimed.filter(x=>['play','lines','score'].includes(x)))];}
+ if(isObject(value.settings)){if(['tr','en'].includes(value.settings.language))out.settings.language=value.settings.language;
+  if(['economy','balanced','high'].includes(value.settings.graphics))out.settings.graphics=value.settings.graphics;
+  for(const k of ['music','sound','vibration','reducedMotion'])if(typeof value.settings[k]==='boolean')out.settings[k]=value.settings[k];}
+ out.updatedAt=integer(value.updatedAt);return out;
+}
+class ProgressionStore{
+ constructor(options={}){this.storage=options.storage||(typeof localStorage!=='undefined'?localStorage:null);this.now=options.now||(()=>new Date());this.levels=LEVELS;this.regions=REGIONS;this.state=blank();this.loadError=null;
+  if(this.storage)try{const raw=this.storage.getItem(SAVE_KEY);if(raw)this.state=validate(JSON.parse(raw));}catch(err){this.loadError=err.message;}this._refreshDaily();}
+ getLevel(id){return LEVELS[id-1]||null;}
+ getUnlockedLevel(){return this.state.unlockedLevel;}
+ isUnlocked(id){return Number.isInteger(id)&&id>=1&&id<=this.state.unlockedLevel;}
+ getRegionInfo(){return REGIONS.map(r=>({...r,unlocked:this.isUnlocked(r.start),stage:this.state.regions[r.id]?.stage||0,completed:LEVELS.slice(r.start-1,r.end).filter(l=>this.state.completed[l.id]).length}));}
+ save(){this.state.updatedAt=Date.now();if(this.storage)this.storage.setItem(SAVE_KEY,JSON.stringify(this.state));return true;}
+ _refreshDaily(){const day=this.now().toISOString().slice(0,10);if(this.state.daily.day!==day){this.state.daily={day,progress:{play:0,lines:0,score:0},claimed:[]};this.save();}}
+ getDailyQuests(){this._refreshDaily();return [{id:'play',title:'2 bölüm tamamla',target:2,reward:50},{id:'lines',title:'10 satır temizle',target:10,reward:65},{id:'score',title:'3000 puan kazan',target:3000,reward:80}].map(q=>({...q,current:this.state.daily.progress[q.id]||0,claimed:this.state.daily.claimed.includes(q.id)}));}
+ claimDailyQuest(id){const q=this.getDailyQuests().find(q=>q.id===id);if(!q||q.claimed||q.current<q.target)return false;this.state.daily.claimed.push(id);this.state.coins+=q.reward;this.save();return true;}
+ completeLevel(id,stats={}){
+  const level=this.getLevel(id);if(!level||!this.isUnlocked(id))return {ok:false,reason:'locked'};
+  const score=integer(stats.score),lines=integer(stats.lines,0,1000),combo=integer(stats.maxCombo??stats.combo,0,1000);
+  const crystals=integer(stats.crystals,0,1000),ice=integer(stats.ice,0,1000),locked=integer(stats.locked,0,1000);
+  const current={score,lines,combo,crystals,ice,locked}[level.objective.type];
+  if(current<level.objective.target)return {ok:false,reason:'goal',current,target:level.objective.target};
+  const stars=score>=level.starScore[2]?3:score>=level.starScore[1]?2:1,old=this.state.completed[id],firstClear=!old,previousStars=old?.stars||0;
+  this.state.completed[id]={stars:Math.max(stars,previousStars),bestScore:Math.max(score,old?.bestScore||0),plays:old?old.plays+1:1};
+  this.state.stars+=Math.max(0,stars-previousStars);
+  if(firstClear){this.state.coins+=level.reward.coins;this.state.crystals+=level.reward.crystals;this.state.unlockedLevel=Math.min(100,Math.max(this.state.unlockedLevel,id+1));}
+  this.state.totalScore+=score;this._refreshDaily();this.state.daily.progress.play++;this.state.daily.progress.lines+=lines;this.state.daily.progress.score+=score;
+  const count=Object.keys(this.state.completed).length;
+  for(const [name,condition] of [['first-step',count>=1],['ten-levels',count>=10],['fifty-levels',count>=50],['kingdom-hero',count>=100],['star-collector',this.state.stars>=100]])if(condition&&!this.state.achievements.includes(name))this.state.achievements.push(name);
+  this.save();return {ok:true,stars,firstClear,reward:firstClear?level.reward:{coins:0,crystals:0},nextLevel:this.state.unlockedLevel};
+ }
+ build(regionId,upgradeId){const region=REGIONS.find(r=>r.id===regionId);if(!region||!this.isUnlocked(region.start))return {ok:false,reason:'locked'};
+  const stage=this.state.regions[regionId]?.stage||0;if(stage>=5)return {ok:false,reason:'complete'};
+  if(upgradeId!=null&&upgradeId!==stage+1)return {ok:false,reason:'order'};
+  const cost=(stage+1)*50;if(this.state.coins<cost)return {ok:false,reason:'coins',cost};
+  this.state.coins-=cost;this.state.regions[regionId]={stage:stage+1};this.save();return {ok:true,stage:stage+1,cost};}
+ setSetting(key,value){const next=validate({...this.state,settings:{...this.state.settings,[key]:value}});this.state.settings=next.settings;this.save();}
+ exportSave(){return JSON.stringify({format:'crystal-kingdom',exportedAt:new Date().toISOString(),state:this.state},null,2);}
+ importSave(json){const payload=typeof json==='string'?JSON.parse(json):json;if(!isObject(payload)||payload.format!=='crystal-kingdom')throw Error('Geçersiz yedek dosyası.');
+  const restored=validate(payload.state),prior=this.state;this.state=restored;try{this.save();}catch(err){this.state=prior;throw err;}this._refreshDaily();return true;}
+ reset(){const prior=this.state;this.state=blank();try{this._refreshDaily();this.save();}catch(err){this.state=prior;throw err;}}
+}
+return {ProgressionStore,LEVELS,REGIONS,VERSION,SAVE_KEY};
+});

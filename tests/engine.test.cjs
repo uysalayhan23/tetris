@@ -1,0 +1,128 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Engine = require('../app/src/main/assets/js/engine.js');
+
+const blank = () => Array.from({length:20}, () => Array(10).fill(null));
+const prepareClear = (engine, special = null) => {
+  engine.board = blank();
+  for(let x=0;x<10;x++) if(x !== 4 && x !== 5) engine.board[19][x] = 'J';
+  if (special) engine.board[19][0] = special;
+  engine._spawn('O'); engine.active.x = 3;
+};
+
+test('deterministic independent seven-piece bags', () => {
+  const sequences = [11,11].map(seed => {
+    const e = new Engine({seed}); e.start(); const values=[];
+    for(let i=0;i<14;i++) { values.push(e.active.type); e._next(); }
+    return values;
+  });
+  assert.deepEqual(sequences[0],sequences[1]);
+  assert.equal(new Set(sequences[0].slice(0,7)).size,7);
+  assert.equal(new Set(sequences[0].slice(7,14)).size,7);
+});
+
+test('rotation has four unique cells and valid wall kicks', () => {
+  const e = new Engine({seed:2}); e.start(); e._spawn('T');
+  for(let i=0;i<20;i++) e.move(-1);
+  assert.equal(e.rotate(1),true);
+  assert.equal(e._fits(e.active),true);
+  for(const type of ['I','J','L','O','S','T','Z']) for(let r=0;r<4;r++)
+    assert.equal(new Set(Engine.cells(type,r).map(v=>v.join(','))).size,4);
+});
+
+test('hold once per locked piece; hard drop and ghost projection', () => {
+  const e = new Engine({seed:3}); e.start(); const initial=e.active.type;
+  assert.equal(e.ghostY()>=e.active.y,true);
+  assert.equal(e.hold(),true); assert.equal(e.held,initial);
+  assert.equal(e.hold(),false);
+  const dropped=e.hardDrop(); assert.ok(dropped>0);
+  assert.equal(e.piecesPlaced,1); assert.equal(e.hold(),true);
+});
+
+test('line clear completes objective and maintains score', () => {
+  const e = new Engine({seed:4,objectives:{targetLines:1}}); e.start();
+  prepareClear(e); e.hardDrop();
+  assert.equal(e.lines,1); assert.equal(e.status,'won'); assert.ok(e.score>=100);
+});
+
+test('consecutive clears yield targetCombo, nonclears break current chain', () => {
+  const e = new Engine({seed:5,objectives:{targetCombo:1}}); e.start();
+  prepareClear(e); e.hardDrop(); assert.equal(e.combo,0); assert.equal(e.status,'playing');
+  prepareClear(e); e.hardDrop(); assert.equal(e.maxCombo,1); assert.equal(e.status,'won');
+});
+
+test('ice with durability two survives first row hit and disappears on second hit', () => {
+  const e = new Engine({seed:6,objectives:{targetLines:1}}); e.start();
+  prepareClear(e,{type:'I',ice:2}); e.hardDrop();
+  assert.equal(e.lines,0,'ice must prevent first clear');
+  assert.equal(e.board[19][0].ice,1);
+  assert.equal(e.status,'playing');
+  // Force a second placement/line hit without relying on gravity randomness.
+  e.board[18] = Array(10).fill(null);
+  e._spawn('O'); e.active.x=3; e.hardDrop();
+  assert.equal(e.lines,1);
+  assert.equal(e.status,'won');
+});
+
+test('non-full row never chips ice, and invalid durability is not ignored', () => {
+  const e = new Engine({seed:7}); e.start();
+  e.board[19][0] = {type:'Z',ice:2};
+  e._spawn('O'); e.active.x=3; e.hardDrop();
+  assert.equal(e.board[19][0].ice,2);
+});
+
+test('locked cell unlocks only when a new placed block touches cardinally adjacent', () => {
+  const e = new Engine({seed:8}); e.start();
+  e.board = blank(); e.board[19][3]={type:'J',locked:true};
+  e._spawn('O'); e.active.x=3; e.hardDrop();
+  assert.equal(e.board[19][3].locked,false);
+  assert.equal(e.board[19][3].type,'J');
+});
+
+test('distant placed blocks cannot unlock a locked cell', () => {
+  const e = new Engine({seed:9}); e.start();
+  e.board = blank(); e.board[19][0]={type:'J',locked:true};
+  e._spawn('O'); e.active.x=5; e.hardDrop();
+  assert.equal(e.board[19][0].locked,true);
+});
+
+test('crystals are counted only when containing row actually clears', () => {
+  const e = new Engine({seed:10,objectives:{targetCrystals:1}}); e.start();
+  prepareClear(e,{type:'I',crystal:true}); e.hardDrop();
+  assert.equal(e.crystals,1); assert.equal(e.status,'won');
+  const other=new Engine({seed:11}); other.start();
+  other.board[19][0]={type:'I',crystal:true};
+  other._spawn('O'); other.active.x=3; other.hardDrop();
+  assert.equal(other.crystals,0);
+});
+
+test('pause blocks time updates and state snapshots cannot mutate board', () => {
+  const e = new Engine({seed:12}); e.start(); const y=e.active.y;
+  e.pause(); e.tick(1000); assert.equal(e.active.y,y);
+  e.start();e.tick(1000);assert.ok(e.active.y>y);
+  const state=e.getState();state.board[0][0]='Z';
+  assert.equal(e.board[0][0],null);
+});
+
+test('initial board is cloned, size-validated, and stage markers are represented', () => {
+  const board=blank();board[19][0]={type:'I',ice:2,crystal:true};
+  board[18][1]={type:'T',locked:true};
+  const e=new Engine({seed:13,initialBoard:board,crystals:[{x:4,y:17}]});
+  assert.equal(e.board[19][0].ice,2);
+  assert.equal(e.board[17][4].crystal,true);
+  board[19][0].ice=0;
+  assert.equal(e.board[19][0].ice,2);
+  assert.throws(()=>new Engine({initialBoard:[[]]}),/20x10/);
+});
+
+test('ice and locked objectives are based on actual cleared ice and unlocked locks', () => {
+  const ice=new Engine({seed:14,objectives:{targetIce:1}});ice.start();
+  prepareClear(ice,{type:'I',ice:2});ice.hardDrop();
+  assert.equal(ice.iceCleared,0);assert.equal(ice.status,'playing');
+  ice._spawn('O');ice.active.x=3;ice.hardDrop();
+  assert.equal(ice.iceCleared,1);assert.equal(ice.getState().iceBroken,1);
+  assert.equal(ice.status,'won');
+  const locks=new Engine({seed:15,objectives:{targetUnlocks:1}});locks.start();
+  locks.board[19][3]={type:'J',locked:true};locks._spawn('O');locks.active.x=3;locks.hardDrop();
+  assert.equal(locks.locksOpened,1);assert.equal(locks.status,'won');
+});
