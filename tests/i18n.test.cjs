@@ -77,3 +77,27 @@ test('Moon Lantern objective has clear bilingual status and an actionable direct
   assert.match(I18n.coach(null,'en','lantern-turn'),/lantern|corner|turn/i);
   assert.equal(I18n.trialProgress([], 'en'),'');
 });
+
+test('four-seal Lantern Garden has bilingual directional coaching and readable goals',()=>{
+  assert.match(I18n.t('trial.lanternBloom','tr'),/Fener|Bahçe/i);
+  assert.match(I18n.t('trial.lanternBloom','en'),/Lantern|Garden/i);
+  assert.match(I18n.coach(null,'tr','lantern-bloom'),/filiz|zincir/i);
+  assert.match(I18n.coach(null,'en','lantern-bloom'),/sprout|chain/i);
+  const progress=MoonTrials.progress({prismsLit:1,lanternsLit:1,bloomsGrown:2,locksOpened:1},MoonTrials.make('lantern-bloom').objectives);
+  assert.match(I18n.trialProgress(progress,'en'),/Sprout 2\/2/);
+});
+
+test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
+  for(const id of [44,58,79,86]){
+    const stage=LEVELS[id-1];
+    assert.equal(stage.objective.type,'combo');
+    assert.match(I18n.coach(stage,'tr'),/seri|peş peşe|ardışık/i);
+    assert.match(I18n.coach(stage,'en'),/streak|consecutive|back.to.back/i);
+  }
+  assert.equal(LEVELS[90].objective.type,'lines');
+  assert.match(I18n.coach(LEVELS[90],'tr'),/satır/i);
+  assert.match(I18n.coach(LEVELS[90],'en'),/lines/i);
+  assert.equal(I18n.comboStatus({maxCombo:1,combo:-1},2,'tr'),'En iyi combo 1/2 · Seri 0 satır');
+  assert.equal(I18n.comboStatus({maxCombo:1,combo:1},2,'en'),'Best combo 1/2 · Clear streak 2 rows');
+  assert.equal(I18n.comboStatus({maxCombo:2,combo:2},2,'tr'),'En iyi combo 2/2 · Seri 3 satır');
+});

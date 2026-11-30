@@ -28,6 +28,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const legend={html:'',querySelector:selector=>selector==='.prism-legend'&&legend.html.includes('prism-legend')?{}:null,
     insertAdjacentHTML:(_,content)=>{legend.html+=content;}};
   const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
+  elements.get('game-canvas').getBoundingClientRect=()=>({width:200,height:400}); // Simulate a narrow Android viewport.
   const goal=elements.get('hud-progress');let announcements=0,goalText='';
   Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
   const attributes=new Map();goal.setAttribute=(key,value)=>attributes.set(key,value);
@@ -60,6 +61,12 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const touchMove=elementEvents.get('game-canvas:touchmove');
   const point=(x,y)=>({clientX:x,clientY:y});
   const state=()=>JSON.parse(storage.get('crystal-kingdom-active-v1')).checkpoint;
+  const narrowStart=state().active.x;
+  touchStart({changedTouches:[point(20,100)],touches:[point(20,100)]});
+  touchEnd({changedTouches:[point(81,103)]});
+  assert.equal(state().active.x,narrowStart+3,'61 CSS pixels on a 200px board must move three cells');
+  action('left');action('left');action('left');
+  assert.equal(state().active.x,narrowStart,'narrow-board calibration should remain reversible');
   const beforeTouch=state().active.x;
   touchStart({changedTouches:[point(50,100)],touches:[point(50,100)]});
   touchEnd({changedTouches:[point(82,100)]});
@@ -140,9 +147,12 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   expanded.unlockedLevel=61;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:expanded}));
   action('level',44);
+  assert.equal(elements.get('screen-play').dataset.goal,'combo');
   assert.match(coachElement.textContent,/ardışık|peş peşe/i,'late combo gets a contextual retry hint');
+  assert.match(elements.get('hud-progress').textContent,/En iyi combo.*Seri.*satır/i,'combo feedback must distinguish record from the live chain');
   elementEvents.get('setting-language:change')({target:{value:'en'}});
   assert.match(coachElement.textContent,/consecutive|back.to.back/i);
+  assert.match(elements.get('hud-progress').textContent,/Best combo.*Clear streak/i);
   elementEvents.get('setting-language:change')({target:{value:'tr'}});
   action('map');
   const persisted=JSON.parse(storage.get('crystal-kingdom-save-v1'));
@@ -173,4 +183,7 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/lantern-cell/,'Moon Lantern needs a visible non-color-only key');
   assert.match(css,/data-stage="5"\].*restoration-crown/s,'late kingdom restoration must stay stage-linked');
   assert.match(app,/getLightSegments\(/,'Canvas path should share engine ray tracing');
+  assert.match(app,/getBoundingClientRect\?\.\(/,'touch distances must be calibrated from the actual rendered board');
+  assert.match(css,/\.restoration-fountain:after/,'third-stage moonlight architecture needs a still, CSS-native light bridge');
+  assert.match(css,/data-goal="combo"/,'long streak text needs its own small-screen layout');
 });

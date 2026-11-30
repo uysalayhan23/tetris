@@ -203,7 +203,9 @@ test('low-skill special-puzzle model includes hesitation, wrong-way taps and gra
 // A deliberately imperfect, unaided player: two slow taps cost half a second,
 // HOLD is forgotten, and an occasional wrong-way tap must be corrected.
 // This is a stress signal, not a normative pass-rate requirement for humans.
-function playNoviceRegular(level,seed){
+function playNoviceRegular(level,seed,profile={}){
+  const tapDelayMs=profile.tapDelayMs??260,releaseDelayMs=profile.releaseDelayMs??410,wrongEvery=profile.wrongEvery??5;
+  if(![tapDelayMs,releaseDelayMs,wrongEvery].every(n=>Number.isInteger(n)&&n>0&&n<=1000))throw new RangeError('Invalid novice control timing');
   const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
   let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0;
   const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
@@ -217,24 +219,25 @@ function playNoviceRegular(level,seed){
     options.sort((a,b)=>b.quality-a.quality);
     if(!options.length)break;
     const desired=options[0];
-    if(e.piecesPlaced%5===0){
+    if(e.piecesPlaced%wrongEvery===0){
       const wrong=desired.x>=e.active.x?-1:1;
-      if(e.move(wrong)){wrongWayTaps++;actions++;wait(260);}
+      if(e.move(wrong)){wrongWayTaps++;actions++;wait(tapDelayMs);}
     }
     const rotations=desired.rotation===3?[-1]:Array(desired.rotation).fill(1);
     for(const dir of rotations){
       if(e.status!=='playing'||!e.rotate(dir))break;
-      actions++;wait(260);
+      actions++;wait(tapDelayMs);
     }
     let attempts=0;
     while(e.status==='playing'&&e.active.x!==desired.x&&attempts++<10){
       if(!e.move(Math.sign(desired.x-e.active.x)))break;
-      actions++;wait(260);
+      actions++;wait(tapDelayMs);
     }
     if(e.status!=='playing')break;
-    wait(410);e.hardDrop();actions++;
+    wait(releaseDelayMs);e.hardDrop();actions++;
   }
-  return {won:e.status==='won',status:e.status,pieces:e.piecesPlaced,actions,elapsedMs,wrongWayTaps,gravitySteps};
+  return {won:e.status==='won',status:e.status,pieces:e.piecesPlaced,actions,elapsedMs,wrongWayTaps,gravitySteps,
+    tapDelayMs,releaseDelayMs,wrongEvery};
 }
 test('hesitant regular-stage bot measures the five-region difficulty curve without rebalance shortcuts',()=>{
   const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
@@ -252,4 +255,30 @@ test('hesitant regular-stage bot measures the five-region difficulty curve witho
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('LOW_SKILL_REGULAR_REPORT '+JSON.stringify({wins:trials.filter(t=>t.won).length,trials:trials.length,
     wrongWayTaps:trials.reduce((n,t)=>n+t.wrongWayTaps,0),gravitySteps:trials.reduce((n,t)=>n+t.gravitySteps,0),byRegion,
     weakest:outcomes.map(o=>({id:o.id,wins:o.trials.filter(t=>t.won).length})).sort((a,b)=>a.wins-b.wins).slice(0,12)}));
+});
+
+test('five late-stage focus levels have distinct novice and heavy time-pressure traces',()=>{
+  const ids=[44,58,79,86,91],offsets=[11,79,137,211,269,347];
+  const stages=ids.map(id=>LEVELS[id-1]);
+  const goals=stages.map(l=>JSON.stringify(l.objective));
+  const profiles=[{name:'hesitant',tapDelayMs:260,releaseDelayMs:410,wrongEvery:5},
+    {name:'heavy',tapDelayMs:380,releaseDelayMs:540,wrongEvery:3}];
+  const outcomes=stages.flatMap(level=>profiles.map(profile=>{
+    const results=offsets.map(offset=>playNoviceRegular(level,31*level.id+offset,profile));
+    assert.ok(results.every(r=>r.tapDelayMs===profile.tapDelayMs&&r.releaseDelayMs===profile.releaseDelayMs),
+      'the time-pressure profile must change actual tick inputs');
+    assert.ok(results.some(r=>r.gravitySteps>0),'gravity must move in the stressed run');
+    return {id:level.id,goal:level.objective.type,profile:profile.name,wins:results.filter(r=>r.won).length,
+      attempts:results.length,wrongWayTaps:results.reduce((sum,r)=>sum+r.wrongWayTaps,0),
+      gravitySteps:results.reduce((sum,r)=>sum+r.gravitySteps,0),
+      meanPieces:Math.round(results.reduce((sum,r)=>sum+r.pieces,0)/results.length)};
+  }));
+  assert.deepEqual(stages.map(l=>JSON.stringify(l.objective)),goals,'stress testing must not rebalance targets');
+  assert.equal(outcomes.length,10);
+  assert.equal(outcomes.reduce((sum,r)=>sum+r.attempts,0),60);
+  assert.ok(outcomes.some(r=>r.wrongWayTaps>0));
+  assert.ok(outcomes.every(r=>r.wins>=1),`no focus stage should become completely unplayable: ${JSON.stringify(outcomes)}`);
+  assert.ok(outcomes.filter(r=>r.profile==='hesitant').reduce((n,r)=>n+r.wins,0)>=7);
+  assert.ok(outcomes.filter(r=>r.profile==='heavy').reduce((n,r)=>n+r.wins,0)>=6);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FOCUS_PRESSURE_REPORT '+JSON.stringify(outcomes));
 });

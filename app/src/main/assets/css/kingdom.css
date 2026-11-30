@@ -13,6 +13,8 @@
 .restoration-garden i:nth-child(1){left:15%;transform:scale(.85)}.restoration-garden i:nth-child(2){right:15%}.restoration-garden i:nth-child(3){right:27%;transform:scale(.6)}
 .restoration-fountain{z-index:5;left:calc(50% + 48px);bottom:33px;width:46px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#c7fdf3,#66c4cc 67%,#426b98 70%);border:3px solid #effafa;box-shadow:0 8px 10px #1d3d596e,0 0 13px #a3eeecae;transform:translateY(12px)}
 .restoration-fountain i{position:absolute;width:7px;height:35px;bottom:8px;left:calc(50% - 4px);border-radius:50% 50% 0 0;background:linear-gradient(90deg,#92e5fb,#efffff,#7ebbd7);box-shadow:0 0 11px #d7ffff}
+/* At restoration stage 3 the fountain gains an unanimated arched moon bridge. */
+.restoration-fountain:after{content:"";position:absolute;pointer-events:none;left:-40px;bottom:5px;width:30px;height:13px;border:3px solid #e4fff0;border-bottom:0;border-radius:60% 60% 0 0;background:linear-gradient(180deg,#f2ffdc70,#8fcad322);box-shadow:0 -3px 10px #dffcf799,inset 0 2px 5px #fff7;transform:perspective(60px) rotateY(-16deg)}
 .restoration-lanterns{z-index:6;inset:auto 0 57px;height:60px;transform:translateY(12px)}
 .restoration-lanterns i{position:absolute;bottom:0;width:6px;height:65px;background:linear-gradient(90deg,#917b8a,#e5cade,#765e91);border-radius:2px}
 .restoration-lanterns i:before{content:"";position:absolute;top:2px;left:-7px;width:20px;height:23px;border-radius:6px;background:radial-gradient(#fffde5,#f6deae 45%,#b3a1d0 72%);box-shadow:0 0 23px #fff3b3c2}
@@ -81,6 +83,8 @@
 #screen-play[data-mode="trial"] .target-bar{background:linear-gradient(110deg,#61709a,#506d7c);border:1px solid #b9ecdfa1;box-shadow:0 6px 18px #19284b65}
 #screen-play[data-mode="trial"] .target-bar{flex-wrap:wrap;gap:5px 9px}
 #screen-play[data-mode="trial"] #hud-progress{flex:1 0 100%;min-width:0;max-width:100%;font-size:clamp(10px,2.8vw,12px);font-weight:750;line-height:1.45;letter-spacing:.01em;white-space:normal;overflow-wrap:normal;text-align:left;color:#f5ffed}
+#screen-play[data-goal="combo"] .target-bar{flex-wrap:wrap;gap:5px 9px}
+#screen-play[data-goal="combo"] #hud-progress{flex:1 0 100%;min-width:0;max-width:100%;text-align:left;white-space:normal;font-size:clamp(10px,2.8vw,12px);line-height:1.4;color:#f5ffed}
 #screen-play[data-mode="trial"] .board-frame{box-shadow:0 0 0 2px #5d5697,0 10px 25px #1516308c,0 0 34px #b5dfff6e}
 
 /* Late restoration brings a still, featherweight lantern aura to the palace. */
@@ -94,6 +98,7 @@
 /* 320px Android portrait must preserve thumb targets and prevent label clipping. */
 @media(max-width:360px){
   #screen-play[data-mode="trial"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
+  #screen-play[data-goal="combo"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
   .game-region{gap:2px}
   .game-controls{gap:3px;margin-top:12px}
   .game-controls button{min-width:0;min-height:52px;height:52px;padding:3px 0;border-radius:11px;font-size:clamp(17px,6vw,23px)}

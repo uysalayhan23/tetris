@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('five daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn']);
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,5);
+test('six daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,6);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -14,7 +14,7 @@ test('five daily Moon Temple trials are deterministic, distinct and checkpoint-c
     const fixture=Trials.make(id);
     assert.equal(fixture.initialBoard.length,20);
     assert.ok(fixture.initialBoard.every(row=>row.length===10));
-    assert.ok(fixture.initialBoard.slice(0,id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
+    assert.ok(fixture.initialBoard.slice(0,id==='lantern-bloom'?15:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
     assert.ok(Object.keys(fixture.objectives).length>=2,'each trial combines independent goals');
     const second=Trials.make(id);
     fixture.initialBoard[19][0]=null;
@@ -113,4 +113,26 @@ test('new Moon Lantern junction withstands real novice hesitation and wrong-way 
   assert.ok(wins>=4,`a fair optional puzzle must survive at least four seeds: ${JSON.stringify(trials)}`);
   assert.ok(trials.some(v=>v.gravitySteps>0));
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('NOVICE_LANTERN_REPORT '+JSON.stringify({wins,attempts:trials.length,details:trials}));
+});
+
+test('Moon Lantern Garden completes four independent prism, lantern, bloom and lock seals',()=>{
+  const fixture=Trials.make('lantern-bloom');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetLanterns:1,targetBlooms:2,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[17][6].seed,true);
+  assert.equal(fixture.initialBoard[16][6].seed,true);
+  assert.equal(fixture.initialBoard[15][6].locked,true);
+  const e=new Engine({seed:185,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.lanternsLit,e.bloomsGrown,e.locksOpened],[1,0,0,0]);
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.lanternsLit,e.bloomsGrown,e.locksOpened],[1,1,2,1]);
+  assert.equal(e.board[19][8].locked,true,'turning beam cannot pass the decoy lock');
+  assert.equal(e.status,'won');
+});
+
+test('Moon Lantern Garden survives novice time pressure without campaign reward shortcuts',()=>{
+  const trials=[17,43,97,149,257].map(seed=>({seed,...noviceTrial('lantern-bloom',seed,320)}));
+  assert.ok(trials.filter(r=>r.won).length>=4,`new four-seal trial should be approachable: ${JSON.stringify(trials)}`);
+  assert.ok(trials.some(r=>r.gravitySteps>0));
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('NOVICE_LANTERN_GARDEN_REPORT '+JSON.stringify(trials));
 });

@@ -37,9 +37,13 @@
     'play.drop':['BIRAK','DROP'],
     'play.tip':['Ay Kayışı: uzun yukarı kaydır = TUT · Duraklatmak için Ⅱ','Moon-Slide: long upward swipe = HOLD · Tap Ⅱ to pause'],
     'assist.combo':['Ay Rehberi: ardışık iki turda satır temizle. HOLD ve sonraki taşı planla.','Moon Guide: clear lines on consecutive turns. Plan with HOLD and the next piece.'],
+    'assist.comboFocus':['Ay Rehberi: 2 combo için üç tur peş peşe satır temizle; araya boş tur girerse seri sıfırlanır. HOLD ile parçayı sakla.','Moon Guide: a 2-combo needs line clears on three consecutive turns; an empty turn resets the chain. Save a piece with HOLD.'],
+    'assist.longLines':['Ay Rehberi: 12 satır hedefinde uzun süre dengeli kal; yüksek kuleyi düşürmek için boşlukları erken temizle.','Moon Guide: for 12 lines, keep the stack low and clear holes early to avoid topping out.'],
+    'assist.comboStatus':['En iyi combo {best}/{target} · Seri {streak} satır','Best combo {best}/{target} · Clear streak {streak} rows'],
     'assist.trial':['Ay Rehberi: iki mührü birlikte uyandır. Taşı merkezdeki açıklığa indir.','Moon Guide: awaken both temple seals. Aim for the center opening.'],
     'assist.prism':['Ay Rehberi: önce orta boşluğu bir taşla köprüle, sonra prizmanın yanına yerleşerek ışık yolunu aç.','Moon Guide: bridge the center gap, then place beside the prism to complete its light path.'],
     'assist.lantern':['Ay Rehberi: orta boşluğu köprüle, sol prizmayı uyandır; Ay Feneri ışığı köşeden yukarı çevirecek.','Moon Guide: bridge the center gap and wake the left prism; the Moon Lantern turns its beam upward around the corner.'],
+    'assist.lanternBloom':['Ay Rehberi: prizma köprüsünü kur, fener ışığı yukarı çevirsin; ardışık filiz zinciri iki çiçeği uyandırsın.','Moon Guide: bridge the prism, let the lantern turn the beam upward, then awaken the two-sprout chain.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -100,6 +104,7 @@
     'trial.prism':['Prizma Çiçeği','Prism Blossom'],
     'trial.moonBridge':['Ay Prizması Köprüsü','Moon Prism Bridge'],
     'trial.lanternTurn':['Ay Feneri Kavşağı','Moon Lantern Junction'],
+    'trial.lanternBloom':['Ay Feneri Bahçesi','Moon Lantern Garden'],
     'trial.prismSeal':['Prizma','Prism'],
     'trial.lanternSeal':['Fener','Lantern'],
     'trial.canvas':['Ay Tapınağı bulmaca alanı','Moon Temple puzzle board'],
@@ -198,11 +203,19 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='lantern-bloom')return t('assist.lanternBloom',language);
     if(inTrial==='lantern-turn')return t('assist.lantern',language);
     if(inTrial==='moon-bridge')return t('assist.prism',language);
     if(inTrial)return t('assist.trial',language);
+    if([44,58,79,86].includes(level?.id)&&level.objective?.type==='combo'&&level.objective.target>1)return t('assist.comboFocus',language);
+    if(level?.id===91&&level.objective?.type==='lines')return t('assist.longLines',language);
     if(level?.id>=40&&level.objective?.type==='combo'&&level.objective.target>1)return t('assist.combo',language);
     return t('play.tip',language);
+  }
+  function comboStatus(state,target,language='tr'){
+    const best=Math.min(target,Math.max(0,state.maxCombo||0));
+    const streak=Math.max(0,(state.combo??-1)+1);
+    return t('assist.comboStatus',language,{best,target,streak});
   }
   function trialProgress(entries,language='tr'){
     const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal'};
@@ -234,5 +247,5 @@
     });
     if(doc.documentElement)doc.documentElement.lang=lang(language);
   }
-  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,trialProgress,backupError,lang,apply};
+  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,comboStatus,trialProgress,backupError,lang,apply};
 });

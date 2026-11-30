@@ -41,7 +41,7 @@
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;}
     screen('play');updateCoach();draw();persistActive();return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -116,7 +116,7 @@
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;}
     screen('play'); updateCoach();draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
@@ -133,7 +133,7 @@
     $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
     $('game-canvas')?.setAttribute('aria-label',t('trial.canvas'));
-    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';}
+    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
@@ -191,7 +191,7 @@
     if(s.active){const delta=s.ghostY-s.active.y;s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y+delta,sz,s.active.type,true));s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y,sz,s.active.type));}
     drawPreview('next-canvas',s.next[0]);drawPreview('hold-canvas',s.hold);
     $('hud-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');$('hud-lines').textContent=s.lines;$('hud-level').textContent=s.level;
-    const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
+    const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):level.objective.type==='combo'?locale.comboStatus(s,level.objective.target,store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       if(!trial)clearActive();
@@ -245,7 +245,7 @@
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
-  $('game-canvas')?.addEventListener('touchstart',e=>{const p=e.changedTouches?.[0];if(!p||modalOpen||screenName!=='play'||e.touches?.length>1){touch.cancel();return;}touch.start({x:p.clientX,y:p.clientY});},{passive:true});
+  $('game-canvas')?.addEventListener('touchstart',e=>{const p=e.changedTouches?.[0];if(!p||modalOpen||screenName!=='play'||e.touches?.length>1){touch.cancel();return;}const canvas=$('game-canvas');const width=canvas.getBoundingClientRect?.().width||canvas.clientWidth||canvas.width;touch.start({x:p.clientX,y:p.clientY},{stepPx:Math.max(18,Math.min(42,width/10))});},{passive:true});
   $('game-canvas')?.addEventListener('touchmove',e=>{if(e.touches?.length>1)touch.cancel();},{passive:true});
   $('game-canvas')?.addEventListener('touchend',e=>{const p=e.changedTouches?.[0];const actions=touch.end(p?{x:p.clientX,y:p.clientY}:null,{enabled:screenName==='play'&&!modalOpen});for(const action of actions)act(action);},{passive:true});
   $('game-canvas')?.addEventListener('touchcancel',()=>touch.cancel(),{passive:true});

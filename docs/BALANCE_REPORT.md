@@ -97,6 +97,27 @@ Başlangıç `main` SHA `386fd2d70f39a738db99ae987d44321f016461a7`, tree `8d730b
 
 Toplam **66/66 Node test** PASS; yeni pozitif/negatifler fenerin düz ışın sızdırmaması, buz ve hava engeli, komşu bloğun tek başına feneri şarj etmemesi, iki ışın yönü, bozuk checkpoint ve Android sanal DOM TR/EN erişilebilir durumlarını kapsıyor. Gerçek insan veya Android cihaz QA sertifikası değildir; SDK ve çalışan Chromium ikilisi bulunmadığından APK/görsel NOT_RUN.
 
+## Yedinci doğrulama: dört mühür ve gerçek zaman baskısı odağı
+
+Canlı başlangıç `main` SHA `752213c4464ba9695362fae71c9af88912a61b8e`, tree `252ce4a4dd76122521597069a1f0738be93e5804`, parent `386fd2d70f39a738db99ae987d44321f016461a7`. Önceki 100 bölümün normal **684/696**, özel **504/504**, temkinli zamanlı normal **168/174**, temkinli özel **126/126**, düşük beceri normal **88/116** ve düşük beceri özel **126/126** başarıları kaynak regresyonuyla değişmeden doğrulandı. 66 başlangıç testine 6 test eklendi; **72/72** tam regresyon.
+
+Altıncı çevrimdışı yan bulmaca **Ay Feneri Bahçesi** dört gerçek hedefi birlikte ister: bir prizmayı uyandır, bir feneri ışınla şarj et, dikey zincirde iki filizi çiçeklendir ve üstteki kilidi aç. Doğrudan yatay aldatıcı kilit yolu fenerde kesilir. Bitişik `O` yerleşimleri ve pozitif/negatif bağımsız mühür kontrolleriyle kazanılır. 320 ms yavaş dokunuş, HOLD, kasıtlı yanlış yön ve gerçek yerçekimi altında **5/5** seed başarı, **5 HOLD**, **1 yanlış yön**, **20 yerçekimi adımı**; ilk beş yan görev **25/25**, toplam **30/30**. Kampanya ödülü ve kayıt şeması değiştirilmedi.
+
+**Beş zor kampanya bölümü** için eski düşük beceri botunu iki ayrı gerçek `tick` profiline parametrize ettik: temkinli-yanlış dokunuş (260 ms hareket, 410 ms bırakma, beş taşta bir hata) ve ağır baskı (380 ms hareket, 540 ms bırakma, üç taşta bir hata). Her biri altı farklı taş dizisiyle sınandı; hiçbiri doğrudan tahtayı yazmadı, 100 bölüm hedefleri değiştirilmedi.
+
+| Bölüm | Gerçek hedef | Temkinli 6 seed | Ağır baskı 6 seed |
+|---:|---|---:|---:|
+| 44 | Combo 2 | 1/6 | 1/6 |
+| 58 | Combo 2 | 2/6 | 2/6 |
+| 79 | Combo 2 | 1/6 | 1/6 |
+| 86 | Combo 2 | 1/6 | 1/6 |
+| 91 | **12 satır** | 2/6 | 1/6 |
+| **Toplam** | | **7/30** | **6/30** |
+
+**13/60**, özellikle yanlış dokunuşu çok olan oyuncu için ciddi zorluk uyarısıdır; insan başarısına oran olarak çevrilmez. Önceki devir notunda 91. bölümün yanlışlıkla "combo2" diye anıldığını bu kaynak incelemesinde düzelttik: gerçek hedef **12 satır**dır. Combo2 için `maxCombo:2` gerçekten üç ardışık satır temizleyen hamle gerektirir. Yeni TR/EN Ay Rehberi bunu açık söyler; ekrandaki "en iyi combo" ile sıfırlanabilen "güncel temizleme serisi" ayrı gösterilir. 91'e uzun kule/satır yönetimi ipucu vardır; hedef azaltılmadı.
+
+Mobil jest, Canvas'ın **gerçek çizilmiş CSS genişliği/10** ile 18–42 px hücre başına yatay hareket olarak kalibre edilir (eski 28 px yalnız güvenli yedek). 200 px tahtada 61 px kaydırma gerçek oyun motorunu **üç hücre** hareket ettirir; `touchcancel`, çoklu dokunma ve kasıtlı uzun yukarı HOLD eşikleri bozulmaz. Combo hedefleri 320 px'de ayrı satıra taşınır. 2.5D krallık çeşmesine üçüncü aşamada hareketsiz sedef kemer eklendi; pahalı sürekli animasyon yoktur. Bu sanal CSS/DOM ve Node testleri gerçek Android/TalkBack, ekran görüntüsü veya APK PASS iddiası değildir.
+
 ## Tekrar üretim
 
 ```bash

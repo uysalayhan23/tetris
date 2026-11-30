@@ -29,3 +29,18 @@ test('deliberate long upward Moon-Slide stashes a piece, short upward slips do n
   assert.deepEqual(Controls.gesture({x:90,y:260},{x:125,y:98}),['hold']);
   assert.deepEqual(Controls.gesture({x:90,y:260},{x:220,y:98}),[], 'diagonal travel should not trigger a tactical hold');
 });
+test('compact screens scale sideways swipes to visible cell width without loosening hold safety',()=>{
+  const start={x:70,y:200},end={x:131,y:203};
+  assert.deepEqual(Controls.gesture(start,end),['right','right']);
+  assert.deepEqual(Controls.gesture(start,end,{stepPx:20}),['right','right','right']);
+  assert.deepEqual(Controls.gesture(start,end,{stepPx:-20}),['right','right'],'invalid calibration must fall back safely');
+  assert.deepEqual(Controls.gesture(start,end,null),['right','right'],'missing platform geometry is safe');
+  const touch=Controls.createTouchController();
+  touch.start(start,{stepPx:20});
+  assert.deepEqual(touch.end(end),['right','right','right']);
+  touch.start(start,{stepPx:20});touch.cancel();
+  assert.deepEqual(touch.end({x:70,y:360}),[],'calibration cannot revive a cancelled drop');
+  touch.start(start,null);
+  assert.deepEqual(touch.end(end),['right','right']);
+  assert.deepEqual(Controls.gesture(start,{x:75,y:20},{stepPx:20}),['hold'],'deliberate HOLD threshold stays strict');
+});

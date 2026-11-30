@@ -1,22 +1,23 @@
 /* Offline, deterministic gesture interpretation for both Android WebView and tests. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalControls=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  function gesture(start,end){
+  function gesture(start,end,options={}){
     if(!start||!end||![start.x,start.y,end.x,end.y].every(Number.isFinite))return [];
     const dx=end.x-start.x,dy=end.y-start.y;
     if(Math.abs(dx)<20&&Math.abs(dy)<20)return ['rotate'];
-    if(Math.abs(dx)>Math.abs(dy))return Array(Math.min(4,Math.max(1,Math.floor(Math.abs(dx)/28)))).fill(dx>0?'right':'left');
+    const stepPx=Number.isFinite(options?.stepPx)&&options.stepPx>=18&&options.stepPx<=42?options.stepPx:28;
+    if(Math.abs(dx)>Math.abs(dy))return Array(Math.min(4,Math.max(1,Math.floor(Math.abs(dx)/stepPx)))).fill(dx>0?'right':'left');
     // Moon-Slide: a long, mostly vertical upward drag makes a deliberate HOLD.
     // Short/upward accidental movement is inert and can never hard-drop.
     if(dy<=-150)return Math.abs(dx)<=45?['hold']:[];
     return dy<0?[]:[dy>75?'drop':'down'];
   }
   function createTouchController(){
-    let startPoint=null;
+    let startPoint=null,calibration={};
     return {
-      start(point){startPoint=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?{x:point.x,y:point.y}:null;},
-      end(point,options={}){const from=startPoint;startPoint=null;return options.enabled===false?[]:gesture(from,point);},
-      cancel(){startPoint=null;}
+      start(point,options={}){startPoint=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?{x:point.x,y:point.y}:null;calibration={stepPx:options?.stepPx};},
+      end(point,options={}){const from=startPoint,scale=calibration;startPoint=null;calibration={};return options.enabled===false?[]:gesture(from,point,scale);},
+      cancel(){startPoint=null;calibration={};}
     };
   }
   return {gesture,createTouchController};
