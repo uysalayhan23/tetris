@@ -157,3 +157,20 @@ test('ice and locked objectives are based on actual cleared ice and unlocked loc
   locks.board[19][3]={type:'J',locked:true};locks._spawn('O');locks.active.x=3;locks.hardDrop();
   assert.equal(locks.locksOpened,1);assert.equal(locks.status,'won');
 });
+test('light sprouts bloom only when a newly placed block touches a dormant seed',()=>{
+  const e=new Engine({seed:37,objectives:{targetBlooms:1}});e.start();
+  e.board=blank();e.board[19][3]={type:'S',seed:true};
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.bloomsGrown,1);assert.equal(e.board[19][3].seed,false);
+  assert.equal(e.board[19][3].bloom,true);assert.equal(e.status,'won');
+});
+test('distant seeds cannot bloom and restored checkpoints retain sprout progress',()=>{
+  const e=new Engine({seed:38,objectives:{targetBlooms:2}});e.start();
+  e.board=blank();e.board[19][0]={type:'S',seed:true};e.board[19][3]={type:'S',seed:true};
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.bloomsGrown,1);assert.equal(e.board[19][0].seed,true);
+  const restored=Engine.fromCheckpoint(e.exportCheckpoint());
+  assert.equal(restored.bloomsGrown,1);assert.equal(restored.objectiveCompleted(),false);
+  const legacy=e.exportCheckpoint();delete legacy.bloomsGrown;
+  assert.equal(Engine.fromCheckpoint(legacy).bloomsGrown,0);
+});

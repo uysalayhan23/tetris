@@ -1,15 +1,57 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {ProgressionStore,LEVELS,REGIONS}=require('../app/src/main/assets/js/progression.js');
+const {ProgressionStore,LEVELS,REGIONS,createLevelSetup}=require('../app/src/main/assets/js/progression.js');
+const Engine=require('../app/src/main/assets/js/engine.js');
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 const make=(s=storage())=>new ProgressionStore({storage:s,now:()=>new Date('2026-11-30T12:00:00Z')});
-const win=l=>({score:100000,lines:40,combo:20,maxCombo:20,crystals:20,ice:20,locked:20});
+const win=l=>({score:100000,lines:40,combo:20,maxCombo:20,crystals:20,ice:20,locked:20,blooms:20});
 
 test('100 levels in five regions with varied escalating objectives',()=>{
   assert.equal(LEVELS.length,100); assert.equal(REGIONS.length,5);
   assert.deepEqual(LEVELS.map(l=>l.id),Array.from({length:100},(_,i)=>i+1));
   for(const r of REGIONS)assert.equal(LEVELS.filter(l=>l.regionId===r.id).length,20);
-  for(const type of ['lines','score','combo','crystals','ice','locked'])assert.ok(LEVELS.some(l=>l.objective.type===type),type);
+  for(const type of ['lines','score','combo','crystals','ice','locked','bloom'])assert.ok(LEVELS.some(l=>l.objective.type===type),type);
+});
+test('new mechanics arrive in teachable chapters, not during first tutorial',()=>{
+  const first=type=>LEVELS.find(l=>l.objective.type===type)?.id;
+  assert.ok(LEVELS.slice(0,8).every(l=>['lines','score'].includes(l.objective.type)));
+  assert.equal(first('combo'),9);
+  assert.equal(first('crystals'),15);
+  assert.equal(first('locked'),25);
+  assert.equal(first('ice'),35);
+  assert.equal(first('bloom'),55);
+  for(const type of ['combo','crystals','locked','ice','bloom'])assert.match(LEVELS[first(type)-1].tutorial||'',/./);
+});
+test('all 100 goals are tied to actual bounded game fixtures',()=>{
+  for(const level of LEVELS){
+    const setup=createLevelSetup(level),o=level.objective;
+    assert.equal(setup.initialBoard.length,20);
+    assert.ok(setup.initialBoard.every(row=>row.length===10));
+    assert.ok(setup.initialBoard.slice(0,17).every(row=>row.every(x=>!x)),'spawn must remain clear');
+    const key={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[o.type];
+    assert.equal(setup.objectives[key],o.target);
+    const cells=setup.initialBoard.flat();
+    const available={crystals:setup.crystals.length,ice:cells.filter(c=>c?.ice).length,locked:cells.filter(c=>c?.locked).length,bloom:cells.filter(c=>c?.seed).length}[o.type];
+    if(available!==undefined)assert.ok(o.target<=available,`level ${level.id} missing ${o.type} targets`);
+    assert.ok(level.gravityLevel<=10,`level ${level.id} too fast for relaxed mobile gameplay`);
+  }
+});
+test('every crystal, ice, lock and sprout stage is beatable through real engine placements',()=>{
+  for(const l of LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type))){
+    const e=new Engine({seed:17,level:l.gravityLevel,...createLevelSetup(l)});
+    e.start();e._spawn('O');e.active.x=3;e.hardDrop();
+    if(l.objective.type==='ice'){
+      assert.equal(e.status,'playing',`ice ${l.id} should need a second impact`);
+      e._spawn('O');e.active.x=3;e.hardDrop();
+    }
+    assert.equal(e.status,'won',`${l.objective.type} level ${l.id} must have a real completion path`);
+  }
+});
+test('untouched special cells never award goal progress',()=>{
+  for(const l of LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type))){
+    const e=new Engine({seed:19,...createLevelSetup(l)});e.start();e._spawn('O');e.active.x=0;e.hardDrop();
+    assert.equal(e.status,'playing',`special level ${l.id} must not auto-complete`);
+  }
 });
 test('locked and unfinished levels never award currency',()=>{
   const p=make();assert.equal(p.completeLevel(2,win(LEVELS[1])).reason,'locked');

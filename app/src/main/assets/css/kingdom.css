@@ -1,0 +1,33 @@
+/* Five progressively revealed restoration layers; offline, GPU-light CSS artwork. */
+#kingdom-scene{isolation:isolate;transition:background 450ms ease,box-shadow 450ms ease}
+#kingdom-scene[data-region="crystal-forest"]{background:radial-gradient(circle at 73% 20%,#d6ffecaa,transparent 31%),linear-gradient(150deg,#4c9b91,#4b558d 75%)}
+#kingdom-scene[data-region="cloud-castle"]{background:radial-gradient(circle at 73% 20%,#fff4e4b5,transparent 31%),linear-gradient(150deg,#b9a9c7,#627faf 75%)}
+#kingdom-scene[data-region="star-harbor"]{background:radial-gradient(circle at 73% 20%,#ffd9ba9e,transparent 31%),linear-gradient(150deg,#497c99,#405b8d 75%)}
+#kingdom-scene[data-region="moon-kingdom"]{background:radial-gradient(circle at 73% 20%,#c9c5ffb8,transparent 31%),linear-gradient(150deg,#6661a4,#2b4c79 75%)}
+#kingdom-scene .kingdom-castle{z-index:3;text-shadow:0 4px 8px #ffffff40,0 16px 19px #243c4e7c;transition:filter 450ms ease;filter:grayscale(.55) brightness(.86) drop-shadow(0 15px 10px #243c4e99)}
+#kingdom-scene .kingdom-label{z-index:9;max-width:calc(100% - 30px);backdrop-filter:blur(8px)}
+#kingdom-scene .restoration-path,#kingdom-scene .restoration-garden,#kingdom-scene .restoration-fountain,#kingdom-scene .restoration-lanterns,#kingdom-scene .restoration-banner,#kingdom-scene .restoration-crown{position:absolute;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease}
+.restoration-path{z-index:2;width:88px;height:110px;left:calc(50% - 44px);bottom:-38px;border-radius:54% 54% 0 0;background:linear-gradient(90deg,#f9e7c38a,#fff9e9ed 45%,#d7b88b96);transform:perspective(130px) rotateX(55deg) scale(.7);box-shadow:0 0 22px #fff6ce9c}
+.restoration-garden{z-index:4;inset:auto 0 34px;height:78px;transform:translateY(18px)}
+.restoration-garden i{position:absolute;bottom:0;width:47px;height:41px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 25% 20%,#fff3bd 0 7%,#f7a9cf 8% 18%,#91dab0 19% 50%,#438f8e 80%);box-shadow:0 4px 10px #123d4d55,0 0 15px #8adbb680}
+.restoration-garden i:nth-child(1){left:15%;transform:scale(.85)}.restoration-garden i:nth-child(2){right:15%}.restoration-garden i:nth-child(3){right:27%;transform:scale(.6)}
+.restoration-fountain{z-index:5;left:calc(50% + 48px);bottom:33px;width:46px;height:18px;border-radius:50%;background:radial-gradient(ellipse,#c7fdf3,#66c4cc 67%,#426b98 70%);border:3px solid #effafa;box-shadow:0 8px 10px #1d3d596e,0 0 13px #a3eeecae;transform:translateY(12px)}
+.restoration-fountain i{position:absolute;width:7px;height:35px;bottom:8px;left:calc(50% - 4px);border-radius:50% 50% 0 0;background:linear-gradient(90deg,#92e5fb,#efffff,#7ebbd7);box-shadow:0 0 11px #d7ffff}
+.restoration-lanterns{z-index:6;inset:auto 0 57px;height:60px;transform:translateY(12px)}
+.restoration-lanterns i{position:absolute;bottom:0;width:6px;height:65px;background:linear-gradient(90deg,#917b8a,#e5cade,#765e91);border-radius:2px}
+.restoration-lanterns i:before{content:"";position:absolute;top:2px;left:-7px;width:20px;height:23px;border-radius:6px;background:radial-gradient(#fffde5,#f6deae 45%,#b3a1d0 72%);box-shadow:0 0 23px #fff3b3c2}
+.restoration-lanterns i:first-child{left:10%}.restoration-lanterns i:last-child{right:10%}
+.restoration-banner{z-index:5;inset:15px 0 auto;height:65px;transform:translateY(-10px)}
+.restoration-banner i{position:absolute;top:0;width:25px;height:45px;background:linear-gradient(110deg,#fce5aa,#b78ddf 68%,#7a82bf);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);filter:drop-shadow(0 4px 3px #21324c66)}
+.restoration-banner i:first-child{left:20%}.restoration-banner i:last-child{right:20%}
+.restoration-crown{z-index:7;top:9px;left:calc(50% - 26px);width:52px;height:48px;line-height:48px;text-align:center;font-size:45px;color:#fff5bf;text-shadow:0 0 10px #fff8de,0 0 25px #f8d6ff,0 0 38px #fff;transform:scale(.3)}
+#kingdom-scene:is([data-stage="1"],[data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .restoration-path{opacity:1;transform:perspective(130px) rotateX(55deg) scale(1)}
+#kingdom-scene:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .restoration-garden,#kingdom-scene:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .restoration-lanterns{opacity:1;transform:none}
+#kingdom-scene:is([data-stage="3"],[data-stage="4"],[data-stage="5"]) .restoration-fountain{opacity:1;transform:none}
+#kingdom-scene:is([data-stage="4"],[data-stage="5"]) .restoration-banner{opacity:1;transform:none}
+#kingdom-scene[data-stage="5"] .restoration-crown{opacity:1;transform:scale(1)}
+#kingdom-scene[data-stage="5"] .kingdom-castle{filter:brightness(1.13) drop-shadow(0 11px 14px #f2d8ff8c)}
+#kingdom-scene[data-stage="5"]{box-shadow:0 14px 35px #0a14266b,inset 0 0 55px #f6ecb43c}
+.upgrade-card .preview-region{flex:none;padding:0;width:52px;height:52px;color:inherit;border:1px solid #dfedff40;box-shadow:inset 0 1px #ffffff3f}
+.upgrade-card .preview-region:focus-visible{outline:3px solid #a6fad5;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){#kingdom-scene,#kingdom-scene *{transition:none!important}}

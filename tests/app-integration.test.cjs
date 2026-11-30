@@ -22,7 +22,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const noOp = () => {};
   // Simulate an older Android WebView Canvas without roundRect support.
   const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
-  const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
+  const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:noOp,setAttribute:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
   const listeners={};
   const storage=new Map();
   const context = vm.createContext({
@@ -50,4 +50,16 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('modal').hidden,true);
   action('home'); action('kingdom'); action('quests');
   assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
+});
+
+test('kingdom scene includes stage-linked restoration layers',()=>{
+  const source=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','kingdom.css'),'utf8');
+  assert.match(source,/id="kingdom-scene"/);
+  assert.match(source,/css\/kingdom\.css/);
+  assert.match(source,/class="restoration-/);
+  assert.match(app,/dataset\.stage/);
+  assert.match(app,/level\.tutorial/);
+  assert.match(css,/data-stage="5"/);
 });

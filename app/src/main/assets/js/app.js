@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const store = new ProgressionStore();
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
-  let engine, level, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, touchStart = null;
+  let engine, level, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, touchStart = null, previewRegionId=null;
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
   let lastSavedAt = 0;
   function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* local storage disabled */ } }
@@ -14,7 +14,7 @@
       const saved = JSON.parse(raw);
       if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return null;
       const stage=store.getLevel(saved.levelId), cp=saved.checkpoint;
-      const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks'}[stage.objective.type];
+      const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[stage.objective.type];
       if(!cp || Object.keys(cp.objectives||{}).length!==1 || cp.objectives[type]!==stage.objective.target)return null;
       const restored=TetrisEngine.fromCheckpoint(cp);
       return {stage,restored};
@@ -61,38 +61,35 @@
   }
   function kingdom() {
     const stats=store.getRegionInfo();
+    const scene=$('kingdom-scene'),region=stats.find(r=>r.id===previewRegionId&&r.unlocked)||stats.filter(r=>r.unlocked).at(-1)||stats[0];
+    if(scene){
+      scene.dataset.stage=String(region.stage);
+      scene.dataset.region=region.id;
+      scene.setAttribute('aria-label',`${region.name}, onarım seviyesi ${region.stage}/5`);
+      if($('kingdom-scene-name'))$('kingdom-scene-name').textContent=region.name;
+      if($('kingdom-scene-status'))$('kingdom-scene-status').textContent=['Yeniden doğmayı bekliyor','Işık yolu açıldı','Bahçeler canlandı','Ay çeşmesi akıyor','Kraliyet flamaları yükseldi','Taç ışığı tamamlandı'][region.stage];
+    }
     for (const [id,val] of [['kingdom-stars',store.state.stars],['kingdom-coins',store.state.coins],['kingdom-upgrades',stats.reduce((n,r)=>n+r.stage,0)]]) if($(id))$(id).textContent=val;
     $('kingdom-grid').innerHTML=stats.map(r=>{
       const cost=(r.stage+1)*50, locked=!r.unlocked, finished=r.stage===5;
-      return `<article class="upgrade-card"><span class="upgrade-icon">${r.icon}</span><div><strong>${html(r.name)}</strong><small>${locked?'Bölüm '+r.start+' ile açılır':`Geliştirme ${r.stage}/5 · ${r.completed}/20 bölüm`}</small></div><button data-action="build" data-region="${r.id}" ${locked||finished||store.state.coins<cost?'disabled':''}>${finished?'Tamam':'✧ '+cost}</button></article>`;
+      return `<article class="upgrade-card"><button class="upgrade-icon preview-region" data-action="preview-region" data-region="${r.id}" aria-label="${html(r.name)} görünümünü incele" ${locked?'disabled':''}>${r.icon}</button><div class="content"><strong>${html(r.name)}</strong><small>${locked?'Bölüm '+r.start+' ile açılır':`Geliştirme ${r.stage}/5 · ${r.completed}/20 bölüm`}</small></div><button data-action="build" data-region="${r.id}" ${locked||finished||store.state.coins<cost?'disabled':''}>${finished?'Tamam':'✧ '+cost}</button></article>`;
     }).join('');
     home();
   }
   function quests() {
     $('quest-list').innerHTML=store.getDailyQuests().map(q=>`<article class="quest-item"><div><strong>${html(q.title)}</strong><small>${Math.min(q.current,q.target)} / ${q.target} · ${q.reward} altın</small></div><button data-action="claim" data-id="${q.id}" ${q.claimed||q.current<q.target?'disabled':''}>${q.claimed?'Alındı':'Al'}</button></article>`).join('');
   }
-  function initialBoard(l) {
-    // Fixtures are tiny, deliberately sparse and low on the board; no hidden impossible wall.
-    const board=Array.from({length:20},()=>Array(10).fill(null));
-    if (l.objective.type==='ice') {
-      board[19][0]={type:'J',ice:2}; board[19][9]={type:'L',ice:2};
-    } else if(l.objective.type==='locked') {
-      board[19][0]={type:'T',locked:true}; board[19][9]={type:'T',locked:true};
-    }
-    return board;
-  }
   function start(id) {
     if(!store.isUnlocked(id))return;
     level=store.getLevel(id);
     const obj=level.objective;
-    const key={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks'}[obj.type]||'targetLines';
-    const crystals=obj.type==='crystals'?[[2,19],[7,19],[4,18],[8,18],[1,17],[5,17]].slice(0,obj.target):[];
-    engine=new TetrisEngine({seed:Date.now(),level:level.gravityLevel,objectives:{[key]:obj.target},crystals,initialBoard:initialBoard(level)});
+    engine=new TetrisEngine({seed:Date.now(),level:level.gravityLevel,...CrystalCampaign.createLevelSetup(level)});
     engine.start(); previousStatus='playing'; hideModal();
     $('play-level-title').textContent=level.name;
     $('hud-goal').textContent=obj.label;
     if ($('play-chapter')) $('play-chapter').textContent=store.regions.find(r=>r.id===level.regionId).name;
     screen('play'); draw();persistActive();
+    if([9,15,25,35,55].includes(level.id)&&level.tutorial)showModal('Yeni bir krallık sırrı ✦',level.tutorial,[['Hazırım','begin']]);
   }
   function showModal(title, body, actions) {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
@@ -119,7 +116,7 @@
     shape.forEach(([x,y])=>drawCell(ctx,x-minX,y-minY,size,type));ctx.restore();
   }
   function progressValue(s) {
-    const v={lines:s.lines,score:s.score,combo:s.maxCombo||0,crystals:s.crystalsCollected||0,ice:s.iceBroken||0,locked:s.locksOpened||0};
+    const v={lines:s.lines,score:s.score,combo:s.maxCombo||0,crystals:s.crystalsCollected||0,ice:s.iceBroken||0,locked:s.locksOpened||0,bloom:s.bloomsGrown||0};
     return v[level.objective.type]||0;
   }
   function draw() {
@@ -134,6 +131,7 @@
       if(typeof cell==='object'&&cell.ice){ctx.save();ctx.fillStyle='rgba(210,247,255,.38)';ctx.fillRect(x*sz+2,y*sz+2,sz-4,sz-4);ctx.strokeStyle='#ccffff';ctx.lineWidth=2;ctx.strokeRect(x*sz+4,y*sz+4,sz-8,sz-8);ctx.fillStyle='#fff';ctx.font=`bold ${sz*.4}px sans-serif`;ctx.fillText('❄',x*sz+sz*.26,y*sz+sz*.7);ctx.restore();}
       if(typeof cell==='object'&&cell.locked){ctx.save();ctx.fillStyle='rgba(38,25,70,.55)';ctx.fillRect(x*sz+2,y*sz+2,sz-4,sz-4);ctx.font=`${sz*.55}px sans-serif`;ctx.fillText('🔒',x*sz+sz*.15,y*sz+sz*.7);ctx.restore();}
       if(typeof cell==='object'&&cell.crystal){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor='#72ffe5';ctx.shadowBlur=14;ctx.fillStyle='#76ebd6';ctx.beginPath();ctx.moveTo(cx,cy-sz*.35);ctx.lineTo(cx+sz*.25,cy);ctx.lineTo(cx,cy+sz*.35);ctx.lineTo(cx-sz*.25,cy);ctx.closePath();ctx.fill();ctx.restore();}
+      if(typeof cell==='object'&&(cell.seed||cell.bloom)){ctx.save();ctx.textAlign='center';ctx.font=`bold ${sz*.53}px sans-serif`;ctx.shadowColor=cell.bloom?'#a3ffd9':'#81baa2';ctx.shadowBlur=cell.bloom?15:3;ctx.fillStyle=cell.bloom?'#d9ffca':'#b6e1af';ctx.fillText(cell.bloom?'✿':'✧',(x+.5)*sz,(y+.69)*sz);ctx.restore();}
     }));
     if(s.active){const delta=s.ghostY-s.active.y;s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y+delta,sz,s.active.type,true));s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y,sz,s.active.type));}
     drawPreview('next-canvas',s.next[0]);drawPreview('hold-canvas',s.hold);
@@ -142,7 +140,7 @@
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       clearActive();
       if(s.status==='won') {
-        const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened});
+        const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown});
         showModal(result.ok?'Bölüm tamamlandı! ✦':'Hedef doğrulanamadı',result.ok?`${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']]);
       }else showModal('Yeniden dene','Her denemede biraz daha ustalaşıyorsun.',[['Tekrar oyna','restart'],['Harita','map','secondary-button']]);
       home();
@@ -155,11 +153,13 @@
       case 'home':engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
       case 'restart':return start(level.id);case 'next':return start(Math.min(100,level.id+1,store.getUnlockedLevel()));
+      case 'begin':hideModal();return draw();
       case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal('Mola zamanı','Hazırsan devam et.',[['Devam et','resume'],['Harita','map','secondary-button']]);}return;
       case 'resume':hideModal();engine?.start();persistActive();return draw();
       case 'left':engine?.move(-1);break;case 'right':engine?.move(1);break;case 'rotate':engine?.rotate(1);break;
       case 'down':engine?.softDrop();break;case 'drop':engine?.hardDrop();break;case 'hold':engine?.hold();break;
-      case 'build':store.build(target.dataset.region);kingdom();return;
+      case 'preview-region':previewRegionId=target.dataset.region;kingdom();return;
+      case 'build':previewRegionId=target.dataset.region;store.build(target.dataset.region);kingdom();return;
       case 'claim':store.claimDailyQuest(target.dataset.id);quests();home();return;
       case 'export':return exportSave();case 'import':return $('save-file-input')?.click();
       default:return;

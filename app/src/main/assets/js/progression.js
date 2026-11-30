@@ -9,18 +9,52 @@ const REGIONS=Object.freeze([
   {id:'star-harbor',name:'Yıldız Limanı',start:61,end:80,icon:'⛵',description:'Yıldızların limanını yenile.'},
   {id:'moon-kingdom',name:'Ayışığı Krallığı',start:81,end:100,icon:'🌙',description:'Ayışığı tacını yeniden parlat.'}
 ]);
+const GOAL_KEYS=Object.freeze({lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'});
+function goalType(id){
+ if(id<=8)return id%2?'lines':'score';
+ if(id===9)return 'combo';
+ if(id<15)return ['lines','score','combo'][((id-10)%3)];
+ if(id===15)return 'crystals';
+ if(id<25)return ['lines','score','combo','crystals'][(id-16)%4];
+ if(id===25)return 'locked';
+ if(id<35)return ['lines','score','combo','crystals','locked'][(id-26)%5];
+ if(id===35)return 'ice';
+ if(id<55)return ['lines','score','combo','crystals','locked','ice'][(id-36)%6];
+ if(id===55)return 'bloom';
+ return ['lines','score','combo','crystals','locked','ice','bloom'][(id-56)%7];
+}
 const LEVELS=Object.freeze(Array.from({length:100},(_,i)=>{
  const id=i+1,chapter=Math.floor(i/20),step=i%20+1,tier=Math.floor(i/10);
- const type=id<=3?'lines':(['lines','score','combo','crystals','ice','locked'][i%6]);
- const targets={lines:Math.min(18,2+Math.floor(i/6)),score:650+tier*550+step*60,combo:Math.min(5,1+Math.floor(i/18)),crystals:Math.min(6,1+Math.floor(i/22)),ice:2,locked:2};
- const target=targets[type],labels={lines:`${target} satır temizle`,score:`${target} puan kazan`,combo:`${target} combo yap`,crystals:`${target} kristal topla`,ice:`${target} buz hücresi temizle`,locked:`${target} kilit aç`};
+ const type=goalType(id);
+ const targets={lines:Math.min(13,2+Math.floor(i/9)),score:650+tier*550+step*60,combo:Math.min(3,1+Math.floor(i/35)),crystals:Math.min(6,1+Math.floor(i/18)),ice:id<55?1:2,locked:id<45?1:2,bloom:id<75?1:2};
+ const target=targets[type],labels={lines:`${target} satır temizle`,score:`${target} puan kazan`,combo:`${target} combo yap`,crystals:`${target} kristal topla`,ice:`${target} buz hücresi temizle`,locked:`${target} kilit aç`,bloom:`${target} ışık filizi büyüt`};
  const base=700+tier*600;
  return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?`${chapter+1}. Bölüm Finali`:`Bölüm ${id}`,
   objective:Object.freeze({type,target,label:labels[type]}),theme:['garden','forest','castle','harbor','moon'][chapter],
-  gravityLevel:Math.min(15,1+Math.floor(i/8)),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
+  gravityLevel:Math.min(8,1+Math.floor(i/13)),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
   reward:Object.freeze({coins:30+tier*7+(step===20?100:0),crystals:id%10===0?1:0}),
-  tutorial:id<=5?['Yatay satırları tamamla.','Düşen taşı döndür.','Hızlı bırakmayı dene.','Birden fazla satır temizle.','Sonraki taşı ve tutmayı kullan.'][i]:null});
+  tutorial:id<=5?['Yatay satırları tamamla.','Düşen taşı döndür.','Hızlı bırakmayı dene.','Birden fazla satır temizle.','Sonraki taşı ve tutmayı kullan.'][i]:
+   ({9:'Arka arkaya iki hamlede satır temizleyerek combo yap.',15:'Kristalleri toplamak için bulundukları satırı temizle.',25:'Kilidi açmak için kilitli hücrenin yanına bir blok yerleştir.',35:'Buzlu satırı iki kez tamamla: ilk darbe buzu çatlatır.',55:'Işık Filizi uyuyor. Yanına bir taş yerleştirerek çiçeği uyandır!'}[id]||null)});
 }));
+/** A reproducible, human-readable starting puzzle shared by play UI and tests. */
+function createLevelSetup(level){
+ if(!level||!GOAL_KEYS[level.objective?.type])throw new RangeError('Unknown campaign objective');
+ const {type,target}=level.objective;
+ const initialBoard=Array.from({length:20},()=>Array(10).fill(null));
+ const crystals=[];
+ if(['crystals','ice','locked','bloom'].includes(type)){
+  // A small two-wide runway teaches the special material without blocking the spawn.
+  for(const x of [0,1,2,3,6,7,8,9])initialBoard[19][x]={type:x<4?'J':'L'};
+  if(type==='crystals'){
+   const placements=[0,9,1,8,2,7];
+   for(const x of placements.slice(0,target))crystals.push([x,19]);
+  }
+  if(type==='ice')for(const x of [0,9])initialBoard[19][x]={type:'I',ice:2};
+  if(type==='locked')for(const x of [3,6])initialBoard[19][x]={type:'T',locked:true};
+  if(type==='bloom')for(const x of [3,6])initialBoard[19][x]={type:'S',seed:true};
+ }
+ return {objectives:{[GOAL_KEYS[type]]:target},initialBoard,crystals};
+}
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const integer=(x,fallback=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:fallback;
 function blank(){return {version:VERSION,completed:{},unlockedLevel:1,coins:0,crystals:0,stars:0,totalScore:0,
@@ -59,8 +93,8 @@ class ProgressionStore{
  completeLevel(id,stats={}){
   const level=this.getLevel(id);if(!level||!this.isUnlocked(id))return {ok:false,reason:'locked'};
   const score=integer(stats.score),lines=integer(stats.lines,0,1000),combo=integer(stats.maxCombo??stats.combo,0,1000);
-  const crystals=integer(stats.crystals,0,1000),ice=integer(stats.ice,0,1000),locked=integer(stats.locked,0,1000);
-  const current={score,lines,combo,crystals,ice,locked}[level.objective.type];
+  const crystals=integer(stats.crystals,0,1000),ice=integer(stats.ice,0,1000),locked=integer(stats.locked,0,1000),bloom=integer(stats.blooms,0,1000);
+  const current={score,lines,combo,crystals,ice,locked,bloom}[level.objective.type];
   if(current<level.objective.target)return {ok:false,reason:'goal',current,target:level.objective.target};
   const stars=score>=level.starScore[2]?3:score>=level.starScore[1]?2:1,old=this.state.completed[id],firstClear=!old,previousStars=old?.stars||0;
   this.state.completed[id]={stars:Math.max(stars,previousStars),bestScore:Math.max(score,old?.bestScore||0),plays:old?old.plays+1:1};
@@ -82,5 +116,5 @@ class ProgressionStore{
   const restored=validate(payload.state),prior=this.state;this.state=restored;try{this.save();}catch(err){this.state=prior;throw err;}this._refreshDaily();return true;}
  reset(){const prior=this.state;this.state=blank();try{this._refreshDaily();this.save();}catch(err){this.state=prior;throw err;}}
 }
-return {ProgressionStore,LEVELS,REGIONS,VERSION,SAVE_KEY};
+return {ProgressionStore,LEVELS,REGIONS,createLevelSetup,VERSION,SAVE_KEY};
 });
