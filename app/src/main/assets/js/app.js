@@ -97,8 +97,9 @@
     screen('play'); draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal('Yeni bir krallık sırrı ✦',level.tutorial,[['Hazırım','begin']]);
   }
-  function showModal(title, body, actions) {
+  function showModal(title, body, actions, theme='default') {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
+    $('modal').dataset.theme=theme;
     $('modal-actions').innerHTML=actions.map(([label,action,style])=>button(label,action,style)).join('');
     $('modal').hidden=false; modalOpen=true;
   }
@@ -148,7 +149,7 @@
       if(s.status==='won') {
         const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown});
         const bloomVictory=level.objective.type==='bloom';
-        showModal(result.ok?(bloomVictory?'Işık Zinciri tamamlandı! ✿':'Bölüm tamamlandı! ✦'):'Hedef doğrulanamadı',result.ok?`${bloomVictory?s.bloomsGrown+' filiz ışıldadı · ':''}${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']]);
+        showModal(result.ok?(bloomVictory?'Işık Zinciri tamamlandı! ✿':'Bölüm tamamlandı! ✦'):'Hedef doğrulanamadı',result.ok?`${bloomVictory?s.bloomsGrown+' filiz ışıldadı · ':''}${'★'.repeat(result.stars)} · ${s.score} puan · ${result.reward.coins} altın`:'Bölüm hedefi kaydedilemedi.',[['Sonraki bölüm','next'],['Bölüm haritası','map','secondary-button']],result.ok&&bloomVictory?'bloom':'default');
       }else showModal('Yeniden dene','Her denemede biraz daha ustalaşıyorsun.',[['Tekrar oyna','restart'],['Harita','map','secondary-button']]);
       home();
     }
@@ -176,6 +177,7 @@
   window.importGameBackup=json=>{try{store.importSave(json);home();showModal('Yedek yüklendi','İlerlemen geri getirildi.',[['Ana menü','home']]);}catch(e){showModal('Yedek açılamadı',e.message,[['Kapat','settings']]);}};
   $('save-file-input')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1048576){showModal('Dosya çok büyük','En fazla 1 MB yedek yükleyebilirsin.',[['Kapat','settings']]);return;}window.importGameBackup(await f.text());e.target.value='';});
   document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item&&!item.disabled)act(item.dataset.action,item);});
+  document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
   for(const [id,key,invert] of [['setting-sound','sound',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);});}
   $('setting-language')?.addEventListener('change',e=>store.setSetting('language',e.target.value));
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));

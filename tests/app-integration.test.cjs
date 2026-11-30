@@ -56,6 +56,13 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('map');
   assert.equal(elements.get('map-region-name')?.textContent,'Kristal Ormanı');
   assert.equal(elements.get('map-region-number')?.textContent,'BÖLGE 02');
+  const persisted=JSON.parse(storage.get('crystal-kingdom-save-v1'));
+  persisted.settings.reducedMotion=true;
+  storage.set('crystal-kingdom-save-v1',JSON.stringify(persisted));
+  const bodyClasses=new Set();
+  context.document.body={classList:{toggle:(name,enabled)=>{if(enabled)bodyClasses.add(name);else bodyClasses.delete(name);}}};
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-reload.js'});
+  assert.equal(bodyClasses.has('reduce-motion'),true,'reduced-motion must be restored at app startup');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -70,4 +77,6 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/data-stage="5"/);
   assert.match(css,/data-region="moon-kingdom"/);
   assert.match(source,/class="sprout-cell"/);
+  assert.match(app,/dataset\.theme/);
+  assert.match(css,/data-theme="bloom"/);
 });

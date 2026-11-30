@@ -44,6 +44,7 @@ class TetrisEngine{
   _tSpin(){if(!this.active||this.active.type!=='T'||!this.lastRotation)return false;const cx=this.active.x+1,cy=this.active.y+1;let occupied=0;for(const dx of [-1,1])for(const dy of [-1,1]){const x=cx+dx,y=cy+dy;if(x<0||x>=WIDTH||y>=HEIGHT||(y>=0&&this.board[y][x]))occupied++;}return occupied>=3;}
   _unlockNearby(placed){
     const placedSet=new Set(placed.map(([x,y])=>`${x},${y}`)),bloomQueue=[];
+    let echoes=0;
     const nearby=(x,y)=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
     const bloom=(cell,x,y)=>{if(!cell.seed)return;cell.seed=false;cell.bloom=true;this.bloomsGrown++;bloomQueue.push([x,y]);};
     for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
@@ -57,9 +58,10 @@ class TetrisEngine{
     for(let i=0;i<bloomQueue.length;i++){
       for(const [x,y] of nearby(...bloomQueue[i])){
         const cell=this.board[y]?.[x];
-        if(cell&&typeof cell==='object'&&cell.seed)bloom(cell,x,y);
+        if(cell&&typeof cell==='object'&&cell.seed){bloom(cell,x,y);echoes++;}
       }
     }
+    return echoes;
   }
   _processRows(){
     let cleared=0,collected=0;const next=[];
@@ -89,7 +91,8 @@ class TetrisEngine{
       const x=this.active.x+dx,y=this.active.y+dy;
       if(y<0)above=true;else{this.board[y][x]=this.active.type;placed.push([x,y]);}
     }
-    this._unlockNearby(placed);
+    const echoBonus=this._unlockNearby(placed)*75;
+    this.score+=echoBonus;
     this.piecesPlaced++;
     const count=this._processRows();this.lastClear=count;this.lines+=count;
     this.level=this.startLevel+Math.floor(this.lines/10);
@@ -100,7 +103,7 @@ class TetrisEngine{
     let award=(awards[count]||0)*this.level;
     if(difficult&&this.backToBack)award=Math.floor(award*1.5);
     if(count&&this.combo>0)award+=50*this.combo*this.level;
-    this.score+=award;this.lastAward=award;if(count)this.backToBack=difficult;
+    this.score+=award;this.lastAward=award+echoBonus;if(count)this.backToBack=difficult;
     this.active=null;
     if(above)this.status='lost';
     else if(this.objectiveCompleted())this.status='won';

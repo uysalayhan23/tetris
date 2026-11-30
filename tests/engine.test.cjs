@@ -192,3 +192,19 @@ test('luminous seed chains propagate only through cardinally connected dormant s
   assert.equal(other.board[18][2].seed,true);
   assert.equal(other.board[19][0].seed,true);
 });
+test('light echo grants 75 bonus points per propagated sprout, not for direct awakening',()=>{
+  const chain=new Engine({seed:91,objectives:{targetBlooms:6}});chain.start();
+  chain.board=blank();
+  for(const x of [2,3,6,7])chain.board[19][x]={type:'S',seed:true};
+  chain.board[18][2]={type:'S',seed:true};
+  chain._spawn('O');chain.active.x=3;
+  const distance=chain.hardDrop();
+  assert.equal(chain.bloomsGrown,5);
+  assert.equal(chain.score,distance*2+3*75,'only the three propagated sprouts earn an echo bonus');
+  assert.equal(Engine.fromCheckpoint(chain.exportCheckpoint()).score,chain.score,'bonus score survives resume');
+  const single=new Engine({seed:92,objectives:{targetBlooms:3}});single.start();
+  single.board=blank();single.board[19][3]={type:'S',seed:true};
+  single._spawn('O');single.active.x=3;
+  const singleDistance=single.hardDrop();
+  assert.equal(single.score,singleDistance*2,'single directly awakened seed earns no echo bonus');
+});

@@ -30,6 +30,19 @@ Tarih: 2026-11-30. Bu belge elle oynanmış bir denge sertifikası değildir; ka
 
 **76. bölüm — Işık Zinciri:** dört komşu filiz, yeni yerleştirmeyle tetiklenen ortogonal ışık yayılımı üzerinden uyanır. Çapraz ve bağlantısız filizler yayılıma katılmaz. Motor / kontrol noktası / kayıt uyumluluğu regresyonları korunur.
 
+## İkinci, zamanlı ve temkinli oyuncu modeli
+
+Normal 58 bölüm × 3 farklı seed = **174 bağımsız deneme**. Bu model ilk botun tam kontrol yaklaşımından ayrı olarak gerçek motor `tick(ms)` ile düşüşü ilerletir; yön/döndürme için 85 ms'lik dokunuşlar, kısa bir bırakma öncesi bekleme, sınırlı hareket maliyeti ve gerektiğinde gerçek `hold()` kullanır. Yüksek maliyetli gereksiz HOLD/kısa hareket önyargısı ilk RED testinde yedi yanlış kırmızı üretti; bot politikası gözden geçirilerek düzeltilmiştir. Bölüm hedefleri sadece bu bot yüzünden değiştirilmedi.
+
+- **168 / 174 galibiyet (%96,6)**; bütün normal bölümler en az 1/3 denemede tamamlandı.
+- **270 HOLD kullanımı** ve **2.115 gözlenen yerçekimi adımı**; `tick` çağrıları sadece gösterim amaçlı değildir.
+- Ortalama deneme süresi **8.703 ms sanal oyun saati**; insanın fiziksel tepki süresi veya oyun süresi olarak yorumlanamaz.
+- Dikkat gerektiren normal bölümler: 5, 32, 65, 79, 86 ve 99 (her biri 2/3).
+
+İki oyuncu politikasının başarı oranları doğrudan insan oyunu yüzdesi değildir. Özellikle HOLD kararları ve hareket değerleri modelin becerisini etkiler.
+
+**Yeni özgün ödül kuralı — Işık Yankısı:** Zincirleme yayılarak uyanan her filiz ekstra 75 puan kazandırır; yeni bloğa doğrudan temas eden ilk filizlere bu bonus verilmez. Puan, mevcut kontrol noktasında aynen saklanır; ay ışığı tonlu hafif kazanç penceresi görünür.
+
 ## Tekrar üretim
 
 ```bash

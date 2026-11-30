@@ -55,6 +55,47 @@ function play(level,seed,maxPieces=100){
   }
   return {won:e.status==='won',pieces:e.piecesPlaced,lines:e.lines,score:e.score,combo:e.maxCombo};
 }
+// Second independent control policy: prefers reachable short movements, may HOLD
+// a poor piece, and advances real gravity by 85 ms after each simulated tap.
+function playTimed(level,seed,maxPieces=100){
+  const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
+  let elapsedMs=0,actionCount=0,holdCount=0,gravityMoves=0;
+  const wait=ms=>{const prior=e.active?.y;e.tick(ms);if(e.active?.y>prior)gravityMoves++;elapsedMs+=ms;};
+  const options=type=>{
+    const choices=[];
+    for(let r=0;r<4;r++)for(let x=-2;x<10;x++){
+      const p=candidate(e.board,type,r,x,e.combo);
+      if(!p)continue;
+      const taps=Math.min(r,4-r)+Math.abs(x-3);
+      choices.push({...p,quality:p.quality-taps*.25});
+    }
+    return choices.sort((a,b)=>b.quality-a.quality);
+  };
+  e.start();
+  while(e.status==='playing'&&e.piecesPlaced<maxPieces){
+    let selected=options(e.active.type);
+    const held=e.held||e.queue[0];
+    if(e.getState().canHold&&held){
+      const alternate=options(held);
+      if(alternate.length&&(selected.length===0||alternate[0].quality>selected[0].quality+12)){
+        if(e.hold()){actionCount++;holdCount++;wait(85);selected=options(e.active.type);}
+      }
+    }
+    if(!selected.length)break;
+    const target=selected[0];
+    const moves=target.rotation===3?[-1]:Array(target.rotation).fill(1);
+    for(const dir of moves){if(e.status!=='playing'||!e.rotate(dir))break;actionCount++;wait(85);}
+    while(e.status==='playing'&&e.active&&e.active.x!==target.x){
+      if(!e.move(Math.sign(target.x-e.active.x)))break;
+      actionCount++;wait(85);
+    }
+    if(e.status!=='playing')break;
+    wait(140);
+    e.hardDrop();actionCount++;
+  }
+  return {won:e.status==='won',pieces:e.piecesPlaced,score:e.score,lines:e.lines,
+    elapsedMs,actionCount,holdCount,gravityMoves};
+}
 test('all 100 campaign stages have measured real-control baseline playability',()=>{
   const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
   const results=regular.map(l=>({id:l.id,type:l.objective.type,target:l.objective.target,...play(l,31*l.id+7)}));
@@ -84,4 +125,23 @@ test('regular campaign difficulty remains robust across twelve piece-bag seeds',
   }
   const fragile=outcomes.filter(item=>item.wins<9);
   assert.deepEqual(fragile,[],`fragile regular stages: ${JSON.stringify(fragile.slice(0,15))}`);
+});
+test('timed cautious player can use gravity, touch-sized steps and hold across the campaign',()=>{
+  const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
+  let totalWins=0,totalTrials=0,holdActions=0,gravitySteps=0,totalDuration=0;
+  const results=regular.map(level=>{
+    const trials=[17,43,97].map(offset=>playTimed(level,31*level.id+offset));
+    assert.ok(trials.every(r=>r.elapsedMs>0&&r.actionCount>0));
+    const wins=trials.filter(r=>r.won).length;
+    totalWins+=wins;totalTrials+=trials.length;
+    holdActions+=trials.reduce((s,r)=>s+r.holdCount,0);
+    gravitySteps+=trials.reduce((s,r)=>s+r.gravityMoves,0);
+    totalDuration+=trials.reduce((s,r)=>s+r.elapsedMs,0);
+    return {id:level.id,goal:level.objective.type,wins};
+  });
+  assert.deepEqual(results.filter(r=>r.wins===0),[],`cautious policy unable to finish: ${JSON.stringify(results.filter(r=>r.wins===0))}`);
+  assert.ok(holdActions>0&&gravitySteps>0,'HOLD and actual gravity must both be exercised');
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TIMED_BOT_REPORT '+JSON.stringify({totalWins,totalTrials,
+    winRate:+(100*totalWins/totalTrials).toFixed(1),holdActions,gravitySteps,
+    meanElapsedMs:Math.round(totalDuration/totalTrials),lowest:results.slice().sort((a,b)=>a.wins-b.wins).slice(0,10)}));
 });

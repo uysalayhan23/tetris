@@ -43,3 +43,8 @@
 #screen-map[data-region="moon-kingdom"] .chapter-banner{background:linear-gradient(115deg,#775d9a,#3b4f84)}
 #screen-map[data-region="moon-kingdom"] .map-panel{background:radial-gradient(ellipse at 35% 7%,#d2c8ff69,transparent 50%),linear-gradient(145deg,#685f9b,#374977 58%,#47547e)}
 .block-legend .sprout-cell{background:linear-gradient(140deg,#e8ffd3,#78bea6 65%,#538f91);border:1px solid #baffda;color:#356f71;text-shadow:0 1px #fff8;font-size:15px}
+
+/* A mint moonbeam celebration after a chain puzzle, respectful of motion settings. */
+#modal[data-theme="bloom"] .modal-card{background:radial-gradient(circle at 50% 0%,#98dfc35c,transparent 59%),linear-gradient(150deg,#627a92,#394d76);border-color:#cefce59c;box-shadow:0 25px 50px #04081bcb,0 0 32px #95f4d36b,inset 0 2px #ffffff5c}
+#modal[data-theme="bloom"] .modal-emblem{position:relative;color:#377e6c;background:linear-gradient(140deg,#f0f8d3,#9ce5bc);border-color:#eaffde;box-shadow:0 9px 20px #152a4e82,0 0 30px #b6ffde91}
+#modal[data-theme="bloom"] .modal-emblem:after{content:"✿";position:absolute;top:-6px;right:-6px;color:#dffff0;font-size:24px;text-shadow:0 0 12px #fff}
