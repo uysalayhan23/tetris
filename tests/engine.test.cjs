@@ -208,3 +208,45 @@ test('light echo grants 75 bonus points per propagated sprout, not for direct aw
   const singleDistance=single.hardDrop();
   assert.equal(single.score,singleDistance*2,'single directly awakened seed earns no echo bonus');
 });
+test('Moon Prism beams require a continuous bridge and keep shining after early activation',()=>{
+  const board=blank();
+  for(const x of [0,1,2,3,6,7,8,9])board[19][x]={type:x<4?'J':'L'};
+  board[19][0]={type:'I',prism:true};board[19][8]={type:'T',locked:true};
+  const e=new Engine({seed:151,initialBoard:board,objectives:{targetPrisms:1,targetUnlocks:1}});e.start();
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.prismsLit,1,'prism must awaken from an adjacent placement');
+  assert.equal(e.locksOpened,0,'empty column gap must block the beam');
+  assert.equal(e.board[19][8].locked,true);
+  assert.equal(e.status,'playing');
+  const restored=Engine.fromCheckpoint(e.exportCheckpoint());
+  assert.equal(restored.prismsLit,1);
+  assert.equal(restored.board[19][0].lit,true);
+  restored._spawn('O');restored.active.x=3;restored.hardDrop();
+  assert.equal(restored.locksOpened,1,'bridge completion reroutes light from a pre-lit prism');
+  assert.equal(restored.status,'won','two independent seals must both open');
+});
+test('Moon Prism never bridges air, ice or diagonal space; malformed markers cannot load',()=>{
+  const e=new Engine({seed:152,objectives:{targetPrisms:1,targetUnlocks:1}});e.start();
+  e.board=blank();e.board[19][0]={type:'I',prism:true};e.board[19][1]={type:'I',ice:2};e.board[19][2]={type:'T',locked:true};
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.prismsLit,1);assert.equal(e.locksOpened,0,'ice blocks the ray');
+  const diagonal=new Engine({seed:153,objectives:{targetPrisms:1}});diagonal.start();
+  diagonal.board=blank();diagonal.board[19][0]={type:'I',prism:true};
+  diagonal._spawn('O');diagonal.active.x=1;diagonal.hardDrop();
+  assert.equal(diagonal.prismsLit,0,'a distant placement cannot activate a prism');
+  const bad=e.exportCheckpoint();bad.board[19][0]={type:'I',lit:true};
+  assert.throws(()=>Engine.fromCheckpoint(bad),/checkpoint/i);
+  const legacy=diagonal.exportCheckpoint();delete legacy.prismsLit;
+  assert.equal(Engine.fromCheckpoint(legacy).prismsLit,0,'old v1 checkpoint remains readable');
+});
+test('Moon Prism beam awakens reachable sprouts but never jumps an empty tile',()=>{
+  const e=new Engine({seed:154,objectives:{targetPrisms:1,targetBlooms:2}});e.start();
+  e.board=blank();e.board[19][0]={type:'I',prism:true};e.board[19][1]={type:'J'};
+  e.board[19][2]={type:'S',seed:true};e.board[19][3]={type:'S',seed:true};
+  e.board[19][5]={type:'S',seed:true};
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.prismsLit,1);assert.equal(e.bloomsGrown,2);
+  assert.equal(e.board[19][5].seed,true,'air gap at x4 blocks propagation');
+  assert.equal(e.status,'won');
+  e.reset();assert.equal(e.prismsLit,0,'restarts clear the new counter');
+});

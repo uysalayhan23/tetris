@@ -38,6 +38,7 @@
     'play.tip':['Ay Kayışı: uzun yukarı kaydır = TUT · Duraklatmak için Ⅱ','Moon-Slide: long upward swipe = HOLD · Tap Ⅱ to pause'],
     'assist.combo':['Ay Rehberi: ardışık iki turda satır temizle. HOLD ve sonraki taşı planla.','Moon Guide: clear lines on consecutive turns. Plan with HOLD and the next piece.'],
     'assist.trial':['Ay Rehberi: iki mührü birlikte uyandır. Taşı merkezdeki açıklığa indir.','Moon Guide: awaken both temple seals. Aim for the center opening.'],
+    'assist.prism':['Ay Rehberi: önce orta boşluğu bir taşla köprüle, sonra prizmanın yanına yerleşerek ışık yolunu aç.','Moon Guide: bridge the center gap, then place beside the prism to complete its light path.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -90,12 +91,15 @@
     'quests.claimed':['Alındı','Claimed'],
     'trial.name':['AY TAPINAĞI','MOON TEMPLE'],
     'trial.today':['Günün Ay Bulmacası','Today’s Moon Puzzle'],
-    'trial.hint':['Buz, kilit ve filizleri tek hamle planında birleştir.','Combine ice, locks and sprouts in one plan.'],
+    'trial.hint':['Buz, kilit, filiz ve prizma yollarını birleştir.','Link ice, locks, sprouts and prism paths.'],
     'trial.play':['BULMACAYI OYNA','PLAY PUZZLE'],
     'trial.noRewards':['Çevrimdışı · İlerlemeni değiştirmez','Offline · Campaign progress stays safe'],
     'trial.frost':['Buz Kapısının Anahtarı','Key to the Frost Gate'],
     'trial.aurora':['Kutup Işığı Bahçesi','Aurora Garden'],
     'trial.prism':['Prizma Çiçeği','Prism Blossom'],
+    'trial.moonBridge':['Ay Prizması Köprüsü','Moon Prism Bridge'],
+    'trial.prismSeal':['Prizma','Prism'],
+    'trial.canvas':['Ay Tapınağı bulmaca alanı','Moon Temple puzzle board'],
     'trial.ice':['Buz','Ice'],
     'trial.lock':['Kilit','Lock'],
     'trial.bloom':['Filiz','Sprout'],
@@ -191,6 +195,7 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='moon-bridge')return t('assist.prism',language);
     if(inTrial)return t('assist.trial',language);
     if(level?.id>=40&&level.objective?.type==='combo'&&level.objective.target>1)return t('assist.combo',language);
     return t('play.tip',language);

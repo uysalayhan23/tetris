@@ -60,3 +60,10 @@ test('English backup errors are understandable without changing legacy Turkish s
   assert.equal(I18n.backupError('Bozuk bölüm kaydı.','tr'),'Bozuk bölüm kaydı.');
   assert.match(I18n.backupError('Unexpected token','en'),/backup|file/i);
 });
+test('Moon Prism trial and both objective labels have TR/EN voice-friendly names',()=>{
+  for(const lang of ['tr','en']){
+    assert.match(I18n.t('trial.moonBridge',lang),lang==='tr'?/Ay|Prizma/i:/moon|prism/i);
+    assert.match(I18n.t('trial.prismSeal',lang),lang==='tr'?/Prizma/i:/prism/i);
+    assert.match(I18n.t('trial.canvas',lang),lang==='tr'?/Ay Tapınağı/i:/Moon Temple/i);
+  }
+});

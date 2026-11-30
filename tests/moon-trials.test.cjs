@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('three daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom']);
-  const days=['2026-11-30','2026-12-01','2026-12-02'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,3);
+test('four daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,4);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -72,4 +72,17 @@ test('negative: distant placements cannot auto-complete combined Moon Temple goa
     assert.equal(e.status,'playing',`${id} must not award completion for off-target pieces`);
     assert.equal(e.objectiveCompleted(),false);
   }
+});
+test('moon-bridge trial requires two seals and a visible two-wide light bridge',()=>{
+  const fixture=Trials.make('moon-bridge');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[19][0].prism,true);
+  assert.equal(fixture.initialBoard[19][8].locked,true);
+  assert.equal(fixture.initialBoard[19][4],null);
+  assert.equal(fixture.initialBoard[19][5],null);
+  const e=new Engine({seed:45,...fixture});e.start();
+  e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.status,'playing','bridge alone cannot light the prism');
+  e._spawn('O');e.active.x=-1;e.hardDrop();
+  assert.equal(e.status,'won','second placement lights an uninterrupted ray');
 });

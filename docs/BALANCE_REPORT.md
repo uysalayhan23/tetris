@@ -72,6 +72,18 @@ Oyun hedefleri ve mevcut puan/ödül ekonomisi, yeni bot uğruna değiştirilmed
 
 Yeni politikaların başarı yüzdeleri beceri dağılımı tahmini değildir. Yavaş parmak ve kasıtlı yanlış dokunuşlar kontrol edilen sentetik koşullardır; telefon ekranında dokunuş isabeti, kare süresi ve parmak yorgunluğu gerçek cihazda ayrıca ölçülmelidir.
 
+## Beşinci doğrulama: Ay Prizması ve yeniden kurulan ışık yolu
+
+Eski 100 bölümün **684/696 normal**, **504/504 özel**, **168/174 temkinli normal**, **126/126 temkinli özel**, **88/116 düşük beceri normal** ve **126/126 düşük beceri özel** ölçümleri değişmeden yeniden çalıştırıldı. Eski üç Ay Tapınağı bulmacasının **15/15** sonucu da korundu. Ayrı dördüncü bulmaca **Ay Prizması Köprüsü**, yalnız yan oyunda kullanılabilen yeni bir `targetPrisms` mekanizması getirir:
+
+- Prizma ancak yeni yerleştirilen taşın kenar komşuluğuyla aydınlanır. Işık, her taş kilitlendiğinde dört dik yönde dolu hücrelerden yayılır; boşluk veya buz ışını durdurur. Işık kilitleri açabilir, komşu filiz zincirini tetikleyebilir; köprü sonradan kurulduğunda önceden aydınlanmış prizma yeniden çalışır. Çapraz ve uzak yerleşimler yanlış başarı vermez.
+- Dördüncü bulmacanın orta iki hücresi başlangıçta boştur. İlk taşı bu açıklığa yerleştirip ışığın yolunu tamamlamak, sonra prizmanın yanına taş düşürmek iki farklı planlama adımıdır. Ters sırada denenen yol da oynanamaz duruma düşmez; dinamik ışık yeniden hesaplanır.
+- **4 yan bulmaca × 5 seed = 19/20**, dördüncü **4/5**; bütün denemelerde toplam **20 HOLD, 8 yanlış yön hamlesi, 75 yerçekimi adımı**. Bir başarısızlık, zorluk farkının ölçülen işaretidir; insan başarı yüzdesi değildir.
+- Pozitif/negatif motor testleri devam eden ışık yolu, kesilen yol, buz engeli, uzak/çapraz yerleşim, filiz uyandırma, bozuk `lit` işaretli checkpoint reddi ve eski v1 checkpoint'te eksik `prismsLit` değerinin sıfırla okunmasını kapsar.
+- Oyuncu tahtasında sabit çizilen ay-yeşili ışık hatları, renk dışında `◇` sembolü, TR/EN Ay Rehberi ve erişilebilir oyun alanı adları eklenmiştir. Çoklu parmak hareketi tek-parmak jestini iptal eder; iptalden sonra hayalet `DROP` oluşmaz.
+
+`targetPrisms`, kayıt/ilerleme şemasına veya kampanyadaki 100 bölümün hedeflerine eklenmedi. Yeni motor kontrol noktası alanı `prismsLit` isteğe bağlı okunur; önceki `version:1` oyun kontrol noktaları kabul edilir. Android cihaz görsel/touch QA hâlâ **NOT_RUN**.
+
 **Yeni özgün ödül kuralı — Işık Yankısı:** Zincirleme yayılarak uyanan her filiz ekstra 75 puan kazandırır; yeni bloğa doğrudan temas eden ilk filizlere bu bonus verilmez. Puan, mevcut kontrol noktasında aynen saklanır; ay ışığı tonlu hafif kazanç penceresi görünür.
 
 ## Tekrar üretim

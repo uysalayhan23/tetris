@@ -25,6 +25,9 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const elementEvents=new Map();
   const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:(name,cb)=>elementEvents.set(`${id}:${name}`,cb),setAttribute:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
   const coachElement={textContent:''};
+  const legend={html:'',querySelector:selector=>selector==='.prism-legend'&&legend.html.includes('prism-legend')?{}:null,
+    insertAdjacentHTML:(_,content)=>{legend.html+=content;}};
+  const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
   const goal=elements.get('hud-progress');let announcements=0,goalText='';
   Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
   const attributes=new Map();goal.setAttribute=(key,value)=>attributes.set(key,value);
@@ -33,7 +36,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const context = vm.createContext({
     console, Date, Math, JSON, Number, String, Array, Object, Set, Map,
     localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
-    document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],querySelector:selector=>selector==='.control-tip'?coachElement:null,addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
+    document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],querySelector:selector=>selector==='.control-tip'?coachElement:selector==='.block-legend'?legend:null,addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
     scrollTo:noOp,requestAnimationFrame:noOp,setTimeout:noOp,
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
@@ -45,6 +48,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   }
   action('start');
   assert.match(elements.get('play-level-title').textContent,/Bölüm 1/);
+  assert.match(boardAttrs.get('aria-label'),/Tetris|oyun alanı/i);
   assert.match(coachElement.textContent,/Ay Kayışı/);
   assert.equal(attributes.get('aria-live'),'polite');
   const initialAnnouncements=announcements;
@@ -53,12 +57,18 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const touchStart=elementEvents.get('game-canvas:touchstart');
   const touchEnd=elementEvents.get('game-canvas:touchend');
   const touchCancel=elementEvents.get('game-canvas:touchcancel');
+  const touchMove=elementEvents.get('game-canvas:touchmove');
   const point=(x,y)=>({clientX:x,clientY:y});
   const state=()=>JSON.parse(storage.get('crystal-kingdom-active-v1')).checkpoint;
   const beforeTouch=state().active.x;
   touchStart({changedTouches:[point(50,100)],touches:[point(50,100)]});
   touchEnd({changedTouches:[point(82,100)]});
   assert.equal(state().active.x,beforeTouch+1,'gesture must move active engine piece');
+  const beforeMultitouch=state().active.x;
+  touchStart({changedTouches:[point(50,100)],touches:[point(50,100)]});
+  touchMove({touches:[point(50,100),point(80,100)]});
+  touchEnd({changedTouches:[point(150,100)]});
+  assert.equal(state().active.x,beforeMultitouch,'second finger must cancel a pending gesture');
   touchStart({changedTouches:[point(60,210)],touches:[point(60,210)]});
   touchCancel();
   touchEnd({changedTouches:[point(60,350)]});
@@ -86,6 +96,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const savedProgress=storage.get('crystal-kingdom-save-v1');
   action('trial');
   assert.equal(elements.get('screen-play').dataset.region,'moon-kingdom');
+  assert.match(boardAttrs.get('aria-label'),/Ay Tapınağı|Moon Temple/i);
+  assert.match(legend.html,/prism-legend/,'new mechanics need a visible, translated legend');
   assert.match(elements.get('hud-goal').textContent,/\S/);
   assert.match(elements.get('hud-progress').textContent,/\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/);
   action('left');action('drop');action('pause');action('resume');action('home');
