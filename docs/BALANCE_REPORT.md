@@ -52,6 +52,26 @@ Normal 58 bölüm × 3 farklı seed = **174 bağımsız deneme**. Bu model ilk b
 
 Oyun hedefleri ve mevcut puan/ödül ekonomisi, yeni bot uğruna değiştirilmedi. `CRYSTAL_BALANCE_REPORT=1` komutu `TIMED_SPECIAL_REPORT` satırını da yazdırır.
 
+## Dördüncü doğrulama: düşük beceri, yanlış dokunuş ve yeni Ay Tapınağı
+
+Önceki normal **684/696**, özel **504/504**, zamanlı normal **168/174** ve zamanlı özel **126/126** ölçümleri aynen korundu. Ayrı bir stres politikasında oyuncunun `HOLD` kullanmayı unutması, 260 ms'lik yavaş hareketler, her beşinci taşta yanlış yön hamlesi ve 410 ms bırakma tereddüdü modellenir. Gerçek motorun `tick`, `move`, `rotate`, `hardDrop` arayüzleri kullanılır.
+
+| Bölge | Düşük beceri normal deneme | Başarı |
+|---|---:|---:|
+| Kraliyet Bahçesi | 31 / 36 | %86,1 |
+| Kristal Ormanı | 21 / 24 | %87,5 |
+| Bulut Şatosu | 14 / 20 | %70,0 |
+| Yıldız Limanı | 13 / 18 | %72,2 |
+| Ayışığı Krallığı | 9 / 18 | %50,0 |
+| **Toplam** | **88 / 116** | **%75,9** |
+
+- Normal modelde **647 gerçek hatalı yön dokunuşu** ve **6.420 gözlenen yerçekimi adımı** var. 44, 79, 86 ve 91. bölümler bu modelin iki taş dizisinde de kazanılmadı. Bunlar hedef düşürme gerekçesi olarak kullanılmadı; 40. bölümden sonraki iki-combo görevlerine bağlamsal, TR/EN **Ay Rehberi** ipucu eklendi.
+- 42 özel bölüm × 3 seed üzerine 320 ms dokunuş/tereddüt ve yanlış yön basışı eklendi: **126 / 126**, **168 yanlış dokunuş**, **1.105 yerçekimi adımı**. Orta koridorlu öğretici özel bölümler bu stratejiyle çok kolay kalıyor; insan dengesi kanıtı değildir.
+- **Yeni çevrimdışı Ay Tapınağı:** Buz Kapısının Anahtarı (buz+kilit), Kutup Işığı Bahçesi (filiz+kilit), Prizma Çiçeği (kristal+filiz). Her bulmaca iki bağımsız motor hedefinin **birlikte** gerçekleşmesini zorunlu kılar; başarısız uzak yerleşimlerle kazanılamaz. Günlere göre deterministik dönüşür. 3 bulmaca × 5 seed, yanlış dokunuş ve gerçek `tick` ile **15 / 15**; **15 HOLD, 4 yanlış dokunuş, 48 yerçekimi adımı**. 100 bölümlük kampanya dışında, ödül/ilerleme/checkpoint şemasından tamamen ayrı tutulur.
+- `hud-progress` erişilebilir durum metni, yalnız değeri değişince yenilenir; ekran okuyucunun her çizim karesinde tekrar tekrar konuşması önlenir. 320 px portre kontrol boyutları için ayrı CSS eşiği ve odak halkaları korunur.
+
+Yeni politikaların başarı yüzdeleri beceri dağılımı tahmini değildir. Yavaş parmak ve kasıtlı yanlış dokunuşlar kontrol edilen sentetik koşullardır; telefon ekranında dokunuş isabeti, kare süresi ve parmak yorgunluğu gerçek cihazda ayrıca ölçülmelidir.
+
 **Yeni özgün ödül kuralı — Işık Yankısı:** Zincirleme yayılarak uyanan her filiz ekstra 75 puan kazandırır; yeni bloğa doğrudan temas eden ilk filizlere bu bonus verilmez. Puan, mevcut kontrol noktasında aynen saklanır; ay ışığı tonlu hafif kazanç penceresi görünür.
 
 ## Tekrar üretim

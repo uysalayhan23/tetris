@@ -9,6 +9,7 @@
 - Gerçek blok mekanikleri: dolu satırlarda iki aşamada kırılan buz; bitişik yeni blokla açılan kilit; satır temizleyerek toplanan kristal; komşu yerleştirmeyle uyanan **Işık Filizi** ve 76. bölümden itibaren ortogonal olarak yayılan özgün **Işık Zinciri**. Zincirle yayılan her filiz **75 puan Işık Yankısı bonusu** verir.
 - Krallığın her bölgesinde beş aşamalı çevrimdışı CSS restorasyon sahnesi (yol, bahçe/fenerler, çeşme, flama, taç ışığı), bölge önizlemesi, ilerledikçe renk ve başlık değiştiren bölüm haritası, bölgeye özgü hafif prizmatik oyun çerçevesi, Işık Zinciri başarı penceresi ve kayıttan geri yüklenen hareketi azaltma desteği.
 - Altı mobil ekran: ana menü, harita, oyun, krallık, görevler, ayarlar. Çevrimdışı TR/EN metinler, seviyeye göre çevrilmiş hedef/öğreticiler, erişilebilir etiketler ve değişmeyen yerel kayıt sürümü. **Ay Kayışı** uzun yukarı kaydırmayla stratejik HOLD; kısa ve iptal edilmiş jestler güvenle yoksayılır. Çevrimdışı JSON yedek aktarımı.
+- **Ay Tapınağı:** Görevler ekranından açılan, her gün çevrimdışı dönüşümlü seçilen üç yeni çift-hedefli bulmaca. Buz+kilit, filiz+kilit ve kristal+filiz birlikte çözülecek şekilde düzenlendi. İlerleme/yedek şemasına ve krallık ödüllerine dokunmaz. TR/EN **Ay Rehberi**, küçük ekran uyumlu sedef kartı ve geç bölümlerde yıldızlı restorasyon göğü.
 - Aktif oyunun parçalar, skor, Hold ve rastgele sıra durumu dahil yerel kontrol noktası; uygulama yeniden açılınca kaldığı yerden devam.
 - İnternet izni olmayan Kotlin Android WebView kapsayıcı ve Android SAF yedekleme köprüsü.
 
@@ -18,13 +19,13 @@
 node --test tests/*.cjs
 ```
 
-Mevcut ortamda 49/49 Node testi başarılı: 100 bölümün şema/kurulum/hedef tutarlılığı, tüm özel-bulmaca bölümlerinde **12 farklı 7-bag seed** ile gerçek kontrol hamleleri ve negatif regresyon, satır/puan/combo bölümlerinin her birinde en az **9/12 bot galibiyeti**, ikinci zamanlı/HOLD botunda **168/174**, özel bölümlerin üçüncü zamanlı botunda **126/126** galibiyet, TR/EN dil geçişi, Ay Kayışı dokunmatik davranışı, kayıt/geri yükleme, sanal DOM ve eski WebView Canvas uyumluluğu. Ayrıntılı ölçüm [docs/BALANCE_REPORT.md](docs/BALANCE_REPORT.md) içinde. **Bu, tüm 100 bölümün gerçek oyuncular tarafından dengeli oynanabileceğinin veya Android cihaz ve tarayıcı görsel QA'nın kanıtı değildir.** Android SDK/Gradle bulunmadığından APK henüz derlenemedi. Derleme için [ANDROID_BUILD.md](ANDROID_BUILD.md) belgesini takip edin.
+Mevcut ortamda 56/56 Node testi başarılı: 100 bölümün şema/kurulum/hedef tutarlılığı, tüm özel-bulmaca bölümlerinde **12 farklı 7-bag seed** ile gerçek kontrol hamleleri ve negatif regresyon, satır/puan/combo bölümlerinin her birinde en az **9/12 bot galibiyeti**, ikinci zamanlı/HOLD botunda **168/174**, özel bölümlerin üçüncü zamanlı botunda **126/126** galibiyet, ayrıca düşük beceri normal botunda **88/116** ve Ay Tapınağı'nda **15/15**. TR/EN dil ve yedek hata geçişi, Ay Kayışı, kayıt/geri yükleme, kampanya kaydından izole yan bulmaca, sanal DOM ve eski WebView Canvas uyumluluğu kapsanıyor. Ayrıntılı ölçüm [docs/BALANCE_REPORT.md](docs/BALANCE_REPORT.md) içinde. **Bunlar insan oyuncu dengesi veya Android cihazda görsel QA kanıtı değildir.** Android SDK/Gradle bulunmadığından APK henüz derlenemedi. Derleme için [ANDROID_BUILD.md](ANDROID_BUILD.md) belgesini takip edin.
 
 ## Bilinen açık işler
 
 - 100 bölümün tamamı elle tasarlanmış veya gerçek oyuncularla dengelenmiş değildir; görev hedefleri parametriktir.
 - 100 bölüm × 12 sabit 7-bag taş dizisiyle motor üzerinden sınanır. Farklı beceri düzeyleri, gerçek parmak hareketleri ve insan oynanışı için QA hâlâ gereklidir.
-- TR/EN ana ekran, hedef, görev, krallık ve ayar metinleri çevrimdışı çevrilir; cihazda küçük ekran yerleşimleri ve ikincil hata metinleri henüz doğrulanmadı.
+- TR/EN ana ekran, hedef, görev, krallık, Ay Tapınağı, bağlamsal ipuçları ve yedek hata metinleri çevrimdışı çevrilir; küçük ekran yerleşimleri ve TalkBack cihazda henüz doğrulanmadı.
 - Gerçek Android APK, cihaz performansı, sesler ve haftalık etkinlikler henüz doğrulanmadı. Aktif oturum devamı kod ve sanal testlerde vardır; Android cihaz üzerinde doğrulanmalıdır.
 
 ## Geliştirme ve telif

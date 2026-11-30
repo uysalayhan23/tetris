@@ -36,6 +36,8 @@
     'play.level':['SEVİYE','LEVEL'],
     'play.drop':['BIRAK','DROP'],
     'play.tip':['Ay Kayışı: uzun yukarı kaydır = TUT · Duraklatmak için Ⅱ','Moon-Slide: long upward swipe = HOLD · Tap Ⅱ to pause'],
+    'assist.combo':['Ay Rehberi: ardışık iki turda satır temizle. HOLD ve sonraki taşı planla.','Moon Guide: clear lines on consecutive turns. Plan with HOLD and the next piece.'],
+    'assist.trial':['Ay Rehberi: iki mührü birlikte uyandır. Taşı merkezdeki açıklığa indir.','Moon Guide: awaken both temple seals. Aim for the center opening.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -86,6 +88,24 @@
     'quests.gold':['{n} altın','{n} gold'],
     'quests.claim':['Al','Claim'],
     'quests.claimed':['Alındı','Claimed'],
+    'trial.name':['AY TAPINAĞI','MOON TEMPLE'],
+    'trial.today':['Günün Ay Bulmacası','Today’s Moon Puzzle'],
+    'trial.hint':['Buz, kilit ve filizleri tek hamle planında birleştir.','Combine ice, locks and sprouts in one plan.'],
+    'trial.play':['BULMACAYI OYNA','PLAY PUZZLE'],
+    'trial.noRewards':['Çevrimdışı · İlerlemeni değiştirmez','Offline · Campaign progress stays safe'],
+    'trial.frost':['Buz Kapısının Anahtarı','Key to the Frost Gate'],
+    'trial.aurora':['Kutup Işığı Bahçesi','Aurora Garden'],
+    'trial.prism':['Prizma Çiçeği','Prism Blossom'],
+    'trial.ice':['Buz','Ice'],
+    'trial.lock':['Kilit','Lock'],
+    'trial.bloom':['Filiz','Sprout'],
+    'trial.crystal':['Kristal','Crystal'],
+    'trial.complete':['Ay Tapınağı ışıldıyor! ✦','The Moon Temple shines! ✦'],
+    'trial.completeHint':['İki mührü de uyandırdın. Krallık kaydın aynen korundu.','Both seals awakened. Your campaign save is untouched.'],
+    'trial.tryAgain':['Tapınak yeniden denemeni bekliyor','The temple awaits another try'],
+    'trial.tryAgainHint':['Mühürler birlikte açılmalı.','Both seals must be unlocked.'],
+    'trial.retry':['Yeniden dene','Try again'],
+    'trial.return':['Görevlere dön','Back to quests'],
     'settings.eyebrow':['OYUN SENİN, KURALLAR SENİN','YOUR GAME, YOUR RULES'],
     'settings.title':['Ayarlar','Settings'],
     'settings.description':['Rahat bir macera için ince ayarlar.','Fine-tune your relaxing adventure.'],
@@ -130,6 +150,9 @@
     'modal.largeHint':['En fazla 1 MB yedek yükleyebilirsin.','Maximum backup size is 1 MB.'],
     'modal.saveWarning':['Kayıt uyarısı','Save warning'],
     'modal.saveWarningHint':['Önceki kayıt okunamadı; veri silinmedi. ','Previous save could not be read; data was not deleted. '],
+    'modal.saveInvalid':['Geçersiz veya hasarlı yedek dosyası.','Invalid or damaged backup file.'],
+    'modal.corruptLevel':['Bozuk bölüm kaydı.','Corrupted level record.'],
+    'modal.incompatible':['Geçersiz veya uyumsuz kayıt.','Invalid or incompatible save.'],
   };
   const dictionaries={tr:{},en:{}};
   for(const [key,[tr,en]] of Object.entries(pairs)){dictionaries.tr[key]=tr;dictionaries.en[key]=en;}
@@ -167,6 +190,17 @@
     return `Level ${level.id}`;
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
+  function coach(level,language='tr',inTrial=false){
+    if(inTrial)return t('assist.trial',language);
+    if(level?.id>=40&&level.objective?.type==='combo'&&level.objective.target>1)return t('assist.combo',language);
+    return t('play.tip',language);
+  }
+  function backupError(message,language='tr'){
+    if(lang(language)==='tr')return String(message);
+    const matching={'Geçersiz yedek dosyası.':'modal.saveInvalid','Bozuk bölüm kaydı.':'modal.corruptLevel',
+      'Geçersiz veya uyumsuz kayıt.':'modal.incompatible'};
+    return t(matching[message]||'modal.saveInvalid','en');
+  }
   const lookup={};
   for(const [key,value] of Object.entries(pairs))for(const text of value){
     // Identical bilingual labels are harmless. Longer labels remain exact matches.
@@ -187,5 +221,5 @@
     });
     if(doc.documentElement)doc.documentElement.lang=lang(language);
   }
-  return {dictionaries,t,goal,regionName,levelName,tutorial,lang,apply};
+  return {dictionaries,t,goal,regionName,levelName,tutorial,coach,backupError,lang,apply};
 });

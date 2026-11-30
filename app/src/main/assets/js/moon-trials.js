@@ -1,0 +1,41 @@
+/* Ay Tapınağı: three offline mixed-material puzzles, separate from campaign saves. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalMoonTrials=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom']);
+  const DEFS=Object.freeze({
+    'frost-gate':{title:'trial.frost',objectives:{targetIce:1,targetUnlocks:1}},
+    'aurora-garden':{title:'trial.aurora',objectives:{targetBlooms:2,targetUnlocks:1}},
+    'prism-bloom':{title:'trial.prism',objectives:{targetCrystals:1,targetBlooms:2}}
+  });
+  const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown'};
+  function make(id){
+    const def=DEFS[id];if(!def)throw new RangeError('Unknown Moon Temple trial');
+    const initialBoard=Array.from({length:20},()=>Array(10).fill(null));
+    for(const x of [0,1,2,3,6,7,8,9])initialBoard[19][x]={type:x<4?'J':'L'};
+    if(id==='frost-gate'){
+      initialBoard[19][0]={type:'I',ice:2};
+      initialBoard[19][3]={type:'T',locked:true};
+    }else if(id==='aurora-garden'){
+      initialBoard[19][2]={type:'S',seed:true};
+      initialBoard[19][3]={type:'S',seed:true};
+      initialBoard[19][6]={type:'T',locked:true};
+    }else{
+      initialBoard[19][0]={type:'I',crystal:true};
+      initialBoard[19][2]={type:'S',seed:true};
+      initialBoard[19][3]={type:'S',seed:true};
+      initialBoard[19][9]={type:'I',ice:1};
+    }
+    return {id,titleKey:def.title,objectives:{...def.objectives},initialBoard,crystals:[]};
+  }
+  function forDay(day){
+    if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw new RangeError('Invalid trial date');
+    const time=Date.parse(day+'T00:00:00Z');
+    if(!Number.isFinite(time)||new Date(time).toISOString().slice(0,10)!==day)throw new RangeError('Invalid trial date');
+    const offset=Math.floor((time-Date.UTC(2026,10,30))/86400000);
+    return make(IDS[((offset%IDS.length)+IDS.length)%IDS.length]);
+  }
+  function progress(state,objectives){
+    return Object.entries(objectives).map(([key,target])=>({key,target,current:Math.min(target,state[SCORE_FIELDS[key]]||0)}));
+  }
+  return {IDS,make,forDay,progress};
+});

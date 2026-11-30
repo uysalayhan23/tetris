@@ -8,7 +8,7 @@
   const goalName = stage => locale.goal(stage,store.state.settings.language);
   const touch = CrystalControls.createTouchController();
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
-  let engine, level, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, previewRegionId=null;
+  let engine, level, trial=null, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, previewRegionId=null;
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
   let lastSavedAt = 0;
   function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* local storage disabled */ } }
@@ -26,7 +26,7 @@
     }catch(_){return null;}
   }
   function persistActive() {
-    if(!engine||!level)return;
+    if(!engine||!level||trial)return; // A Moon Temple session never touches campaign checkpoints.
     const status=engine.getState().status;
     if(status==='won'||status==='lost'){clearActive();return;}
     if(!['playing','paused'].includes(status))return;
@@ -35,16 +35,20 @@
   }
   function resumeSaved() {
     const saved=readActive();if(!saved)return false;
-    level=saved.stage;engine=saved.restored;
+    trial=null;level=saved.stage;engine=saved.restored;
     if(engine.getState().status==='paused')engine.start();
     previousStatus='playing';hideModal();
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
-    if($('screen-play'))$('screen-play').dataset.region=level.regionId;
-    screen('play');draw();persistActive();return true;
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';}
+    screen('play');updateCoach();draw();persistActive();return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const button = (label, action, extra='') => `<button class="${extra||'primary-button'}" data-action="${action}">${html(label)}</button>`;
+  function updateCoach(){
+    const element=document.querySelector?.('.control-tip');
+    if(element&&level)element.textContent=locale.coach(level,store.state.settings.language,!!trial);
+  }
   function screen(name) {
     touch.cancel();
     screenName = name;
@@ -91,10 +95,13 @@
     home();
   }
   function quests() {
-    $('quest-list').innerHTML=store.getDailyQuests().map(q=>`<article class="quest-item"><div><strong>${html(t('quests.'+q.id))}</strong><small>${Math.min(q.current,q.target)} / ${q.target} · ${t('quests.gold',{n:q.reward})}</small></div><button data-action="claim" data-id="${q.id}" ${q.claimed||q.current<q.target?'disabled':''}>${q.claimed?t('quests.claimed'):t('quests.claim')}</button></article>`).join('');
+    const daily=store.getDailyQuests(),today=CrystalMoonTrials.forDay(store.state.daily.day||new Date().toISOString().slice(0,10));
+    $('quest-list').innerHTML=daily.map(q=>`<article class="quest-item"><div><strong>${html(t('quests.'+q.id))}</strong><small>${Math.min(q.current,q.target)} / ${q.target} · ${t('quests.gold',{n:q.reward})}</small></div><button data-action="claim" data-id="${q.id}" ${q.claimed||q.current<q.target?'disabled':''}>${q.claimed?t('quests.claimed'):t('quests.claim')}</button></article>`).join('')+
+      `<article class="moon-trial-card"><div class="trial-orb" aria-hidden="true">☽<span>✧</span></div><div class="trial-copy"><small>${html(t('trial.name'))}</small><strong>${html(t(today.titleKey))}</strong><p>${html(t('trial.hint'))}</p><small>${html(t('trial.noRewards'))}</small></div><button class="primary-button" data-action="trial" aria-label="${html(t('trial.play'))}">${html(t('trial.play'))}</button></article>`;
   }
   function start(id) {
     if(!store.isUnlocked(id))return;
+    trial=null;
     level=store.getLevel(id);
     const obj=level.objective;
     engine=new TetrisEngine({seed:Date.now(),level:level.gravityLevel,...CrystalCampaign.createLevelSetup(level)});
@@ -102,9 +109,24 @@
     $('play-level-title').textContent=levelName(level);
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
-    if($('screen-play'))$('screen-play').dataset.region=level.regionId;
-    screen('play'); draw();persistActive();
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';}
+    screen('play'); updateCoach();draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
+  }
+  function trialLabel(){
+    const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom'};
+    return Object.keys(trial.objectives).map(key=>t(keys[key])).join(' + ');
+  }
+  function startTrial(id){
+    if(!trial&&engine)persistActive();
+    trial=id?CrystalMoonTrials.make(id):CrystalMoonTrials.forDay(store.state.daily.day||new Date().toISOString().slice(0,10));
+    level={id:0,regionId:'moon-kingdom',objective:{type:'trial',target:1}};
+    engine=new TetrisEngine({seed:Date.now(),level:3,...trial});engine.start();
+    previousStatus='playing';hideModal();
+    $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
+    if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
+    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';}
+    screen('play');updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
     $('modal-title').textContent=title; $('modal-body').textContent=body;
@@ -152,10 +174,13 @@
     if(s.active){const delta=s.ghostY-s.active.y;s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y+delta,sz,s.active.type,true));s.activeCells.forEach(([x,y])=>drawCell(ctx,x,y,sz,s.active.type));}
     drawPreview('next-canvas',s.next[0]);drawPreview('hold-canvas',s.hold);
     $('hud-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');$('hud-lines').textContent=s.lines;$('hud-level').textContent=s.level;
-    $('hud-progress').textContent=`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
+    const progressText=trial?CrystalMoonTrials.progress(s,trial.objectives).map(p=>`${p.current}/${p.target}`).join(' · '):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
+    if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
-      clearActive();
-      if(s.status==='won') {
+      if(!trial)clearActive();
+      if(trial){
+        showModal(t(s.status==='won'?'trial.complete':'trial.tryAgain'),t(s.status==='won'?'trial.completeHint':'trial.tryAgainHint'),[[t('trial.retry'),'restart'],[t('trial.return'),'trial-quests','secondary-button']],s.status==='won'?'bloom':'default');
+      }else if(s.status==='won') {
         const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown});
         const bloomVictory=level.objective.type==='bloom';
         showModal(result.ok?t(bloomVictory?'modal.bloomWin':'modal.win'):t('modal.goalFail'),result.ok?t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}):t('modal.goalError'),[[t('modal.next'),'next'],[t('modal.map'),'map','secondary-button']],result.ok&&bloomVictory?'bloom':'default');
@@ -167,9 +192,10 @@
   function act(action,target={dataset:{}}) {
     switch(action){
       case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
+      case 'trial':return startTrial();case 'trial-quests':hideModal();return screen('quests');
       case 'home':engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
-      case 'restart':return start(level.id);case 'next':return start(Math.min(100,level.id+1,store.getUnlockedLevel()));
+      case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
       case 'begin':hideModal();return draw();
       case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal(t('modal.pause'),t('modal.pauseHint'),[[t('modal.resume'),'resume'],[t('modal.map'),'map','secondary-button']]);}return;
       case 'resume':hideModal();engine?.start();persistActive();return draw();
@@ -183,9 +209,12 @@
     }draw();persistActive();
   }
   function exportSave(){const json=store.exportSave();if(window.AndroidGame?.exportBackup)return window.AndroidGame.exportBackup(json);const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kristal-kralligi-yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  window.importGameBackup=json=>{try{store.importSave(json);refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);}catch(e){showModal(t('modal.saveError'),e.message,[[t('modal.close'),'settings']]);}};
+  window.importGameBackup=json=>{try{store.importSave(json);refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);}catch(e){showModal(t('modal.saveError'),locale.backupError(e.message,store.state.settings.language),[[t('modal.close'),'settings']]);}};
   $('save-file-input')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1048576){showModal(t('modal.large'),t('modal.largeHint'),[[t('modal.close'),'settings']]);return;}window.importGameBackup(await f.text());e.target.value='';});
   document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item&&!item.disabled)act(item.dataset.action,item);});
+  $('hud-progress')?.setAttribute('role','status');
+  $('hud-progress')?.setAttribute('aria-live','polite');
+  $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
   for(const [id,key,invert] of [['setting-sound','sound',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);});}
   function refreshLanguage(){
@@ -195,7 +224,7 @@
     if(screenName==='map')map();
     if(screenName==='kingdom')kingdom();
     if(screenName==='quests')quests();
-    if(screenName==='play'&&level){$('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);}
+    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);updateCoach();}
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
@@ -206,5 +235,5 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){touch.cancel();if(engine?.getState().status==='playing')act('pause');}});
   window.gameBack=()=>{if(modalOpen){hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else screen('home');};
   function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
-  if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+store.loadError,[[t('modal.close'),'home']]);
+  if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();

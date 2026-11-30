@@ -45,3 +45,18 @@ test('live DOM texts, screen-reader labels and language metadata toggle in both 
   assert.equal(aria.value,'Duraklat');
   assert.equal(doc.documentElement.lang,'tr');
 });
+test('late combo retry coaching is bilingual and does not change actual campaign goals',()=>{
+  const difficult=LEVELS[43]; // 44: an observed novice-bot trouble spot.
+  const before=JSON.stringify(difficult.objective);
+  assert.match(I18n.coach(difficult,'tr'),/ardışık|peş peşe/i);
+  assert.match(I18n.coach(difficult,'en'),/consecutive|back.to.back/i);
+  assert.match(I18n.coach(LEVELS[0],'tr'),/Ay Kayışı/);
+  assert.match(I18n.coach(difficult,'en',true),/seal|temple/i);
+  assert.equal(JSON.stringify(difficult.objective),before);
+});
+test('English backup errors are understandable without changing legacy Turkish save validation',()=>{
+  assert.match(I18n.backupError('Geçersiz yedek dosyası.','en'),/invalid|backup/i);
+  assert.match(I18n.backupError('Bozuk bölüm kaydı.','en'),/corrupt|damaged/i);
+  assert.equal(I18n.backupError('Bozuk bölüm kaydı.','tr'),'Bozuk bölüm kaydı.');
+  assert.match(I18n.backupError('Unexpected token','en'),/backup|file/i);
+});

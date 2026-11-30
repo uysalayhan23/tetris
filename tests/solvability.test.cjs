@@ -148,24 +148,28 @@ test('timed cautious player can use gravity, touch-sized steps and hold across t
 // Independent special-stage policy: keep the two-wide central runway free until
 // the correct O piece arrives. Unlike the legacy instant-drop proof, this uses
 // tick() after individual taps and HOLD strategically for early O access.
-function playTimedSpecial(level,seed){
+function playTimedSpecial(level,seed,options={}){
   const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
-  let elapsedMs=0,gravitySteps=0,holdActions=0,actions=0;
+  let elapsedMs=0,gravitySteps=0,holdActions=0,actions=0,mistakes=0;
+  const stepDelay=options.delay||100;
   const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
   e.start();
   while(e.status==='playing'&&e.piecesPlaced<12){
     if(e.active.type!=='O'&&e.getState().canHold&&(e.held==='O'||!e.held)){
-      if(e.hold()){holdActions++;actions++;wait(90);}
+      if(e.hold()){holdActions++;actions++;wait(options.delay?stepDelay:90);}
     }
     const target=e.active.type==='O'?3:0;
+    if(options.mistakes&&e.piecesPlaced%3===0&&e.status==='playing'&&e.move(1)){
+      mistakes++;actions++;wait(stepDelay);
+    }
     while(e.status==='playing'&&e.active.x!==target){
       if(!e.move(Math.sign(target-e.active.x)))break;
-      actions++;wait(100);
+      actions++;wait(stepDelay);
     }
     if(e.status!=='playing')break;
-    wait(160);e.hardDrop();actions++;
+    wait(options.delay?stepDelay+60:160);e.hardDrop();actions++;
   }
-  return {won:e.status==='won',elapsedMs,gravitySteps,holdActions,actions,pieces:e.piecesPlaced};
+  return {won:e.status==='won',elapsedMs,gravitySteps,holdActions,actions,mistakes,pieces:e.piecesPlaced};
 }
 test('timed cautious special-puzzle player completes ice, locks, crystals and light-chain goals',()=>{
   const specials=LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type));
@@ -179,4 +183,73 @@ test('timed cautious special-puzzle player completes ice, locks, crystals and li
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TIMED_SPECIAL_REPORT '+JSON.stringify({stages:specials.length,totalWins,trials:trials.length,
     winRate:+(100*totalWins/trials.length).toFixed(1),holdActions:trials.reduce((s,t)=>s+t.holdActions,0),
     gravitySteps:trials.reduce((s,t)=>s+t.gravitySteps,0),lowest:outcomes.slice().sort((a,b)=>a.trials.filter(t=>t.won).length-b.trials.filter(t=>t.won).length).slice(0,8).map(o=>({id:o.id,wins:o.trials.filter(t=>t.won).length}))}));
+});
+test('low-skill special-puzzle model includes hesitation, wrong-way taps and gravity pressure',()=>{
+  const specials=LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type));
+  const outcomes=specials.map(l=>({id:l.id,region:l.chapter,
+    runs:[17,43,97].map(offset=>playTimedSpecial(l,31*l.id+offset,{delay:320,mistakes:true}))}));
+  const all=outcomes.flatMap(r=>r.runs);
+  assert.ok(all.some(r=>r.mistakes>0),'the model must execute real wrong-way control actions');
+  assert.ok(all.some(r=>r.gravitySteps>0),'gravity needs to advance under hesitation');
+  assert.ok(all.every(r=>r.elapsedMs>0&&r.actions>0));
+  const byRegion=[1,2,3,4,5].map(region=>{
+    const attempts=outcomes.filter(o=>o.region===region).flatMap(o=>o.runs);
+    return {region,wins:attempts.filter(r=>r.won).length,attempts:attempts.length};
+  });
+  assert.ok(byRegion.every(r=>r.wins>0),`entire region blocked for a hesitant player: ${JSON.stringify(byRegion)}`);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('LOW_SKILL_SPECIAL_REPORT '+JSON.stringify({wins:all.filter(r=>r.won).length,trials:all.length,
+    wrongWayTaps:all.reduce((n,r)=>n+r.mistakes,0),gravitySteps:all.reduce((n,r)=>n+r.gravitySteps,0),byRegion}));
+});
+// A deliberately imperfect, unaided player: two slow taps cost half a second,
+// HOLD is forgotten, and an occasional wrong-way tap must be corrected.
+// This is a stress signal, not a normative pass-rate requirement for humans.
+function playNoviceRegular(level,seed){
+  const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
+  let elapsedMs=0,actions=0,wrongWayTaps=0,gravitySteps=0;
+  const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
+  e.start();
+  while(e.status==='playing'&&e.piecesPlaced<95){
+    const options=[];
+    for(let rot=0;rot<4;rot++)for(let x=-2;x<10;x++){
+      const choice=candidate(e.board,e.active.type,rot,x,e.combo);
+      if(choice)options.push({...choice,quality:choice.quality-(Math.min(rot,4-rot)+Math.abs(x-3))*.42});
+    }
+    options.sort((a,b)=>b.quality-a.quality);
+    if(!options.length)break;
+    const desired=options[0];
+    if(e.piecesPlaced%5===0){
+      const wrong=desired.x>=e.active.x?-1:1;
+      if(e.move(wrong)){wrongWayTaps++;actions++;wait(260);}
+    }
+    const rotations=desired.rotation===3?[-1]:Array(desired.rotation).fill(1);
+    for(const dir of rotations){
+      if(e.status!=='playing'||!e.rotate(dir))break;
+      actions++;wait(260);
+    }
+    let attempts=0;
+    while(e.status==='playing'&&e.active.x!==desired.x&&attempts++<10){
+      if(!e.move(Math.sign(desired.x-e.active.x)))break;
+      actions++;wait(260);
+    }
+    if(e.status!=='playing')break;
+    wait(410);e.hardDrop();actions++;
+  }
+  return {won:e.status==='won',status:e.status,pieces:e.piecesPlaced,actions,elapsedMs,wrongWayTaps,gravitySteps};
+}
+test('hesitant regular-stage bot measures the five-region difficulty curve without rebalance shortcuts',()=>{
+  const regular=LEVELS.filter(l=>['lines','score','combo'].includes(l.objective.type));
+  const outcomes=regular.map(l=>({id:l.id,region:l.chapter,type:l.objective.type,
+    trials:[11,79].map(offset=>playNoviceRegular(l,31*l.id+offset))}));
+  const trials=outcomes.flatMap(o=>o.trials);
+  assert.ok(trials.every(t=>t.elapsedMs>0&&t.actions>0));
+  assert.ok(trials.some(t=>t.wrongWayTaps>0));
+  assert.ok(trials.some(t=>t.gravitySteps>0));
+  const byRegion=[1,2,3,4,5].map(region=>{
+    const runs=outcomes.filter(o=>o.region===region).flatMap(o=>o.trials);
+    return {region,wins:runs.filter(t=>t.won).length,attempts:runs.length};
+  });
+  assert.ok(byRegion.every(r=>r.wins>0),`novice unable to finish anything in a region: ${JSON.stringify(byRegion)}`);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('LOW_SKILL_REGULAR_REPORT '+JSON.stringify({wins:trials.filter(t=>t.won).length,trials:trials.length,
+    wrongWayTaps:trials.reduce((n,t)=>n+t.wrongWayTaps,0),gravitySteps:trials.reduce((n,t)=>n+t.gravitySteps,0),byRegion,
+    weakest:outcomes.map(o=>({id:o.id,wins:o.trials.filter(t=>t.won).length})).sort((a,b)=>a.wins-b.wins).slice(0,12)}));
 });

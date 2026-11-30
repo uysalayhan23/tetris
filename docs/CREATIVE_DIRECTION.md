@@ -9,3 +9,5 @@ Kendine özgü, bütünüyle çevrimdışı Android blok-bulmaca macerası. Gard
 **Oyun omurgası:** 7-bag/SRS/hold/ghost, kısa bölümler, adil yıldız/ödül sistemi, altınla bölge onarma, yerel günlük görevler, çevrimdışı yedek. Buz iki satır temizleme darbesiyle kırılır; kilitler bitişik blok yerleşimiyle açılır. Bunlar fizik kurallarıdır, dekoratif metin değildir.
 
 **Etik:** Hesap, reklam, ödeme, enerji beklemesi veya internet izni yok. 100 bölüm parametrik bir temel; gerçek cihazda oynanabilirlik/dengesi ayrıca test edilmelidir.
+
+**Ay Tapınağı (günlük yan macera):** Alaca ay küresi ve yumuşak sedef gölgeleri taşıyan, günlere göre dönen üç özgün karma-mekanik bulmaca. Buz+kilit, filiz+kilit veya kristal+filiz aynı oyun içinde birlikte tamamlanır. Bu oyun modu kampanya kaydını değiştirmez; tüketilebilir bilet, reklam, çevrimiçi saat veya ödeme gerektirmez. 40. bölümden sonra zor iki-combo bulmacaları için kısa **Ay Rehberi** bağlamsal ipuçları görünür. Dördüncü ve beşinci restorasyon kademelerinde gökyüzüne hareketsiz küçük yıldız izleri eklenir; 320px ekranlarda kontrol alanı önceliklidir.

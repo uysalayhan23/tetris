@@ -8,7 +8,7 @@ const assets = path.resolve(__dirname, '../app/src/main/assets');
 test('all offline UI assets and six screens are bundled locally', () => {
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
   for (const screen of ['home','map','play','kingdom','quests','settings']) assert.match(html, new RegExp(`id="screen-${screen}"`));
-  for (const js of ['engine','progression','i18n','controls','app']) {
+  for (const js of ['engine','progression','i18n','controls','moon-trials','app']) {
     assert.match(html, new RegExp(`src="js/${js}\\.js"`));
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
@@ -24,23 +24,32 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
   const elementEvents=new Map();
   const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:(name,cb)=>elementEvents.set(`${id}:${name}`,cb),setAttribute:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
+  const coachElement={textContent:''};
+  const goal=elements.get('hud-progress');let announcements=0,goalText='';
+  Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
+  const attributes=new Map();goal.setAttribute=(key,value)=>attributes.set(key,value);
   const listeners={};
   const storage=new Map();
   const context = vm.createContext({
     console, Date, Math, JSON, Number, String, Array, Object, Set, Map,
     localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
-    document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
+    document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],querySelector:selector=>selector==='.control-tip'?coachElement:null,addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
     scrollTo:noOp,requestAnimationFrame:noOp,setTimeout:noOp,
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
   context.window=context;
-  for(const name of ['engine','progression','i18n','controls','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  for(const name of ['engine','progression','i18n','controls','moon-trials','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
   function action(name,id) {
     const target={disabled:false,dataset:{action:name,id},closest:()=>target};
     listeners.click({target});
   }
   action('start');
   assert.match(elements.get('play-level-title').textContent,/Bölüm 1/);
+  assert.match(coachElement.textContent,/Ay Kayışı/);
+  assert.equal(attributes.get('aria-live'),'polite');
+  const initialAnnouncements=announcements;
+  action('right');
+  assert.equal(announcements,initialAnnouncements,'screen reader must not repeat an unchanged goal every frame');
   const touchStart=elementEvents.get('game-canvas:touchstart');
   const touchEnd=elementEvents.get('game-canvas:touchend');
   const touchCancel=elementEvents.get('game-canvas:touchcancel');
@@ -72,6 +81,23 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('modal').hidden,true);
   action('home'); action('kingdom'); action('quests');
   assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
+  assert.match(elements.get('quest-list').innerHTML,/data-action="trial"/,'offline Moon Temple must be discoverable');
+  const savedCampaign=storage.get('crystal-kingdom-active-v1');
+  const savedProgress=storage.get('crystal-kingdom-save-v1');
+  action('trial');
+  assert.equal(elements.get('screen-play').dataset.region,'moon-kingdom');
+  assert.match(elements.get('hud-goal').textContent,/\S/);
+  assert.match(elements.get('hud-progress').textContent,/\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/);
+  action('left');action('drop');action('pause');action('resume');action('home');
+  assert.equal(storage.get('crystal-kingdom-active-v1'),savedCampaign,'optional trial must not overwrite an existing campaign checkpoint');
+  assert.equal(storage.get('crystal-kingdom-save-v1'),savedProgress,'trial must not mint campaign currency or corrupt the saved state');
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  action('quests');
+  assert.match(elements.get('quest-list').innerHTML,/MOON TEMPLE/);
+  action('trial');
+  assert.match(elements.get('play-chapter').textContent,/MOON TEMPLE/);
+  action('quests');
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
   const save=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   save.unlockedLevel=21;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:save}));
@@ -83,11 +109,25 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('map-region-number')?.textContent,'REGION 02');
   assert.match(elements.get('map-progress')?.textContent,/region.*overall/);
   assert.equal(JSON.parse(storage.get('crystal-kingdom-save-v1')).settings.language,'en');
+  const safeBackup=storage.get('crystal-kingdom-save-v1');
+  context.window.importGameBackup('not-json');
+  assert.match(elements.get('modal-body').textContent,/invalid|backup/i);
+  assert.equal(storage.get('crystal-kingdom-save-v1'),safeBackup,'invalid English import must not replace valid save');
+  action('map');
   elementEvents.get('setting-language:change')({target:{value:'tr'}});
   assert.equal(elements.get('map-region-name')?.textContent,'Kristal Ormanı');
   action('level',21);
   assert.match(elements.get('hud-goal').textContent,/satır|puan|combo|kristal|kilit|buz|filizi/);
   assert.equal(elements.get('screen-play').dataset.region,'crystal-forest');
+  action('map');
+  const expanded=JSON.parse(storage.get('crystal-kingdom-save-v1'));
+  expanded.unlockedLevel=61;
+  context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:expanded}));
+  action('level',44);
+  assert.match(coachElement.textContent,/ardışık|peş peşe/i,'late combo gets a contextual retry hint');
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  assert.match(coachElement.textContent,/consecutive|back.to.back/i);
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
   action('map');
   const persisted=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   persisted.settings.reducedMotion=true;
@@ -112,4 +152,6 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(source,/class="sprout-cell"/);
   assert.match(app,/dataset\.theme/);
   assert.match(css,/data-theme="bloom"/);
+  assert.match(css,/\.moon-trial-card/);
+  assert.match(css,/@media\s*\(max-width:\s*360px\)/,'320px Android screens require an explicit compact control mode');
 });
