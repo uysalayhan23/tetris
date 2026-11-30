@@ -145,3 +145,38 @@ test('timed cautious player can use gravity, touch-sized steps and hold across t
     winRate:+(100*totalWins/totalTrials).toFixed(1),holdActions,gravitySteps,
     meanElapsedMs:Math.round(totalDuration/totalTrials),lowest:results.slice().sort((a,b)=>a.wins-b.wins).slice(0,10)}));
 });
+// Independent special-stage policy: keep the two-wide central runway free until
+// the correct O piece arrives. Unlike the legacy instant-drop proof, this uses
+// tick() after individual taps and HOLD strategically for early O access.
+function playTimedSpecial(level,seed){
+  const e=new Engine({seed,level:level.gravityLevel,...createLevelSetup(level)});
+  let elapsedMs=0,gravitySteps=0,holdActions=0,actions=0;
+  const wait=ms=>{const before=e.active?.y;e.tick(ms);elapsedMs+=ms;if(e.active?.y>before)gravitySteps++;};
+  e.start();
+  while(e.status==='playing'&&e.piecesPlaced<12){
+    if(e.active.type!=='O'&&e.getState().canHold&&(e.held==='O'||!e.held)){
+      if(e.hold()){holdActions++;actions++;wait(90);}
+    }
+    const target=e.active.type==='O'?3:0;
+    while(e.status==='playing'&&e.active.x!==target){
+      if(!e.move(Math.sign(target-e.active.x)))break;
+      actions++;wait(100);
+    }
+    if(e.status!=='playing')break;
+    wait(160);e.hardDrop();actions++;
+  }
+  return {won:e.status==='won',elapsedMs,gravitySteps,holdActions,actions,pieces:e.piecesPlaced};
+}
+test('timed cautious special-puzzle player completes ice, locks, crystals and light-chain goals',()=>{
+  const specials=LEVELS.filter(l=>['crystals','ice','locked','bloom'].includes(l.objective.type));
+  const outcomes=specials.map(l=>({id:l.id,type:l.objective.type,trials:[17,43,97].map(offset=>playTimedSpecial(l,31*l.id+offset))}));
+  const missing=outcomes.filter(o=>o.trials.every(r=>!r.won));
+  assert.deepEqual(missing.map(o=>o.id),[],'no special level should be unreachable under timed control');
+  const trials=outcomes.flatMap(o=>o.trials);
+  assert.ok(trials.every(r=>r.elapsedMs>0&&r.actions>0));
+  assert.ok(trials.some(r=>r.gravitySteps>0)&&trials.some(r=>r.holdActions>0));
+  const totalWins=trials.filter(t=>t.won).length;
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TIMED_SPECIAL_REPORT '+JSON.stringify({stages:specials.length,totalWins,trials:trials.length,
+    winRate:+(100*totalWins/trials.length).toFixed(1),holdActions:trials.reduce((s,t)=>s+t.holdActions,0),
+    gravitySteps:trials.reduce((s,t)=>s+t.gravitySteps,0),lowest:outcomes.slice().sort((a,b)=>a.trials.filter(t=>t.won).length-b.trials.filter(t=>t.won).length).slice(0,8).map(o=>({id:o.id,wins:o.trials.filter(t=>t.won).length}))}));
+});

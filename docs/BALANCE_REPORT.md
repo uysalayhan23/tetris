@@ -41,6 +41,17 @@ Normal 58 bölüm × 3 farklı seed = **174 bağımsız deneme**. Bu model ilk b
 
 İki oyuncu politikasının başarı oranları doğrudan insan oyunu yüzdesi değildir. Özellikle HOLD kararları ve hareket değerleri modelin becerisini etkiler.
 
+## Üçüncü doğrulama: zamanlı özel bulmaca oyuncusu
+
+Önceki **1.200 motor denemesi** ve normal bölüm zamanlı botunun **168/174** sonucu değiştirilmedi. Ayrı bir testte **42 özel bölüm × 3 yeni 7-bag dizisi = 126 zamanlı deneme** yapıldı. Bu politika `tick(ms)` ile oyunu gerçekten ilerletir; dokunmatik boyutta yön hamleleri arasında 100 ms, iniş öncesinde 160 ms bekler, uygun olduğunda `HOLD` kullanır. Buz, kilit, kristal ve ışık zinciri hedefleri gerçek `move/hold/hardDrop` üzerinden kontrol edilir; doğrudan test için parça üretme/tahtayı düzenleme yapılmaz.
+
+- **126/126 galibiyet (%100)**; 42 özel bölümün her biri 3/3 tamamlandı.
+- **107 HOLD kullanımı**, **193 gözlenen düşüş adımı**; tüm denemeler zamanlıdır.
+- Bu kontrollü görevlerde iki blok genişliğinde öğretici bir koridor bulunur. Bot stratejisi bu koridoru kullanabildiğinden başarı, zorlaşan rastgele düzenler veya insan başarısı için genelleştirilemez.
+- Yeni güvenli mobil **Ay Kayışı**: kasıtlı, uzun dikey yukarı kaydırma `HOLD` yapar; kısa yukarı, iptal edilen ve kayıp dokunuşlar yanlışlıkla `hardDrop` yaratmaz. Bu davranış saf jest testleri ve gerçek uygulama kontrol entegrasyonuyla pozitif/negatif doğrulandı.
+
+Oyun hedefleri ve mevcut puan/ödül ekonomisi, yeni bot uğruna değiştirilmedi. `CRYSTAL_BALANCE_REPORT=1` komutu `TIMED_SPECIAL_REPORT` satırını da yazdırır.
+
 **Yeni özgün ödül kuralı — Işık Yankısı:** Zincirleme yayılarak uyanan her filiz ekstra 75 puan kazandırır; yeni bloğa doğrudan temas eden ilk filizlere bu bonus verilmez. Puan, mevcut kontrol noktasında aynen saklanır; ay ışığı tonlu hafif kazanç penceresi görünür.
 
 ## Tekrar üretim
@@ -52,4 +63,4 @@ CRYSTAL_BALANCE_REPORT=1 node --test tests/solvability.test.cjs
 
 ## Sınırlar ve devam
 
-Bot tüm kararları duraklatılmış mantıksal tahtada verir ve hızlı bırakır; parmak kaydırma, refleks süresi, yerçekimi baskısı, cihaz ergonomisi, renk/animasyon performansı ve insan hata olasılığı ölçülmez. Bunlar PASS olarak sunulamaz. Sonraki aşamada farklı beceri politikaları, dokunmatik Android cihazlar ve zamanlı oyunlarla bölge bazlı denge yeniden doğrulanmalı. APK derlemesi ve gerçek cihaz QA henüz **NOT_RUN**.
+Bot kararları sanal oyun durumuna dayanır ve insanın fiziksel tepki süresi, gerçek dokunmatik donanım, ergonomi, renk/animasyon performansı ve hata olasılığı ölçülmez. Üçüncü botta gerçek `tick` çağrıları bulunması bu sınırı değiştirmez. Bunlar PASS olarak sunulamaz. Sonraki aşamada farklı beceri politikaları, dokunmatik Android cihazlar ve zamanlı oyunlarla bölge bazlı denge yeniden doğrulanmalı. APK derlemesi ve gerçek cihaz QA henüz **NOT_RUN**.

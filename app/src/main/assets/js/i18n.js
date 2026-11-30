@@ -1,0 +1,191 @@
+/* Bilingual, network-free UI vocabulary; save format stays language-neutral. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalI18n=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const pairs={
+    'brand':['KRİSTAL KRALLIĞI','CRYSTAL KINGDOM'],
+    'brand.part1':['KRİSTAL','CRYSTAL'],
+    'brand.part2':['KRALLIĞI','KINGDOM'],
+    'back':['Ana menü','Main menu'],
+    'home.eyebrow':['BÜYÜLÜ BİR BULMACA MACERASI','A MAGICAL PUZZLE ADVENTURE'],
+    'home.title':['Her blokla','With every block'],
+    'home.title2':['bir dünya kur.','build a new world.'],
+    'home.description':['Parçaları yerleştir, yıldızları topla ve kayıp krallığa yeniden hayat ver.','Place pieces, gather stars and bring a lost kingdom back to life.'],
+    'home.continue':['MACERAYA DEVAM ET','CONTINUE ADVENTURE'],
+    'home.levels':['Bölümler','Levels'],
+    'home.levelsHint':['Macera yolu','Adventure trail'],
+    'home.kingdom':['Krallığım','My Kingdom'],
+    'home.kingdomHint':['Yeni bir dünya','A new world'],
+    'home.quests':['Görevler','Quests'],
+    'home.questsHint':['Ödüller seni bekler','Rewards await'],
+    'home.settings':['Ayarlar','Settings'],
+    'home.settingsHint':['Keyfine göre oyna','Make it yours'],
+    'home.offline':['✦ İnternet gerektirmez · Reklamsız macera','✦ Fully offline · No ads'],
+    'home.waiting':['Bölüm {n} seni bekliyor','Level {n} awaits'],
+    'home.resume':['Kaldığın oyundan devam et','Resume your saved game'],
+    'map.eyebrow':['MACERA HARİTASI','ADVENTURE MAP'],
+    'map.title':['Yıldız Yolu','Starlit Path'],
+    'map.description':['Her bölümde krallığa biraz daha ışık getir.','Bring more light to the kingdom with every level.'],
+    'map.region':['BÖLGE {n}','REGION {n}'],
+    'map.progress':['{done}/20 bölge · {total}/100 toplam','{done}/20 region · {total}/100 overall'],
+    'common.back':['← Ana menüye dön','← Back to menu'],
+    'play.goal':['GÖREVİN','YOUR GOAL'],
+    'play.hold':['TUT','HOLD'],
+    'play.score':['PUAN','SCORE'],
+    'play.next':['SONRAKİ','NEXT'],
+    'play.lines':['SATIR','LINES'],
+    'play.level':['SEVİYE','LEVEL'],
+    'play.drop':['BIRAK','DROP'],
+    'play.tip':['Ay Kayışı: uzun yukarı kaydır = TUT · Duraklatmak için Ⅱ','Moon-Slide: long upward swipe = HOLD · Tap Ⅱ to pause'],
+    'play.ice':['Buz','Ice'],
+    'play.locked':['Kilitli','Locked'],
+    'play.crystal':['Kristal','Crystal'],
+    'play.bloom':['Işık Filizi','Light Sprout'],
+    'play.pause':['Duraklat','Pause'],
+    'play.board':['Tetris alanı','Puzzle board'],
+    'play.controlHold':['Tut','Hold piece'],
+    'play.controlLeft':['Sol','Move left'],
+    'play.controlRight':['Sağ','Move right'],
+    'play.controlRotate':['Döndür','Rotate'],
+    'play.controlDown':['Aşağı','Soft drop'],
+    'play.controlDrop':['Bırak','Hard drop'],
+    'kingdom.eyebrow':['SENİN DÜNYAN','YOUR WORLD'],
+    'kingdom.title':['Krallığım','My Kingdom'],
+    'kingdom.description':['Topladığın yıldızlarla büyüyen bir masal.','A fairy tale growing with the stars you collect.'],
+    'kingdom.stars':['Yıldız','Stars'],
+    'kingdom.coins':['Altın','Gold'],
+    'kingdom.upgrades':['Geliştirme','Upgrades'],
+    'kingdom.projects':['Yenileme projeleri','Restoration projects'],
+    'kingdom.dream':['Hayalini inşa et','Build your dream'],
+    'kingdom.status0':['Yeniden doğmayı bekliyor','Waiting to awaken'],
+    'kingdom.status1':['Işık yolu açıldı','The path of light opens'],
+    'kingdom.status2':['Bahçeler canlandı','The gardens bloom'],
+    'kingdom.status3':['Ay çeşmesi akıyor','The moon fountain flows'],
+    'kingdom.status4':['Kraliyet flamaları yükseldi','Royal banners rise'],
+    'kingdom.status5':['Taç ışığı tamamlandı','The crown shines again'],
+    'kingdom.inspect':['{name} görünümünü incele','Preview {name}'],
+    'kingdom.unlock':['Bölüm {n} ile açılır','Unlocks at level {n}'],
+    'kingdom.progress':['Geliştirme {stage}/5 · {done}/20 bölüm','Upgrade {stage}/5 · {done}/20 levels'],
+    'kingdom.done':['Tamam','Done'],
+    'quests.eyebrow':['HER GÜN YENİ BİR IŞIK','NEW LIGHT EVERY DAY'],
+    'quests.title':['Görevler','Quests'],
+    'quests.description':['Küçük başarılar, büyük maceralar.','Small victories, grand adventures.'],
+    'quests.event':['GÜNLÜK MACERA','DAILY ADVENTURE'],
+    'quests.gift':['Bugünün hediyesi','Today’s gift'],
+    'quests.giftHint':['Görevlerini tamamla, krallığına yeni hazineler taşı.','Complete quests and bring treasures home.'],
+    'quests.offline':['● Çevrimdışı etkinlik','● Offline event'],
+    'quests.goals':['Günlük hedefler','Daily goals'],
+    'quests.reset':['Her gün yenilenir','Refreshes daily'],
+    'quests.achievements':['Başarıların','Achievements'],
+    'quests.collection':['Özel koleksiyon','Special collection'],
+    'quests.first':['İlk Adım','First Step'],
+    'quests.master':['Kristal Ustası','Crystal Master'],
+    'quests.hero':['Krallık Kahramanı','Kingdom Hero'],
+    'quests.play':['2 bölüm tamamla','Complete 2 levels'],
+    'quests.lines':['10 satır temizle','Clear 10 lines'],
+    'quests.score':['3000 puan kazan','Earn 3000 points'],
+    'quests.gold':['{n} altın','{n} gold'],
+    'quests.claim':['Al','Claim'],
+    'quests.claimed':['Alındı','Claimed'],
+    'settings.eyebrow':['OYUN SENİN, KURALLAR SENİN','YOUR GAME, YOUR RULES'],
+    'settings.title':['Ayarlar','Settings'],
+    'settings.description':['Rahat bir macera için ince ayarlar.','Fine-tune your relaxing adventure.'],
+    'settings.sound':['Ses efektleri','Sound effects'],
+    'settings.soundHint':['Bloklar ve ödüller','Blocks and rewards'],
+    'settings.motion':['Animasyonlar','Animations'],
+    'settings.motionHint':['Hareket ve parıltı','Motion and glow'],
+    'settings.vibration':['Titreşim','Haptics'],
+    'settings.vibrationHint':['Dokunsal geri bildirim','Touch feedback'],
+    'settings.dark':['Koyu görünüm','Dark theme'],
+    'settings.darkHint':['Gece mavisi arayüz','Night-blue interface'],
+    'settings.language':['Dil','Language'],
+    'settings.languageHint':['Oyun arayüzü','Game interface'],
+    'settings.backup':['Yedek oluştur','Create backup'],
+    'settings.backupHint':['İlerlemeyi dosyaya kaydet','Save progress to a file'],
+    'settings.export':['Dışa aktar','Export'],
+    'settings.restore':['Yedeği geri yükle','Restore backup'],
+    'settings.restoreHint':['Kaydedilmiş ilerlemeyi aç','Open saved progress'],
+    'settings.import':['Dosya seç','Choose file'],
+    'settings.note':['İlerlemen bu cihazda saklanır. Hesap veya internet gerekmez.','Your progress stays on this device. No account or internet required.'],
+    'modal.tutorialTitle':['Yeni bir krallık sırrı ✦','A new kingdom secret ✦'],
+    'modal.ready':['Hazırım','I’m ready'],
+    'modal.win':['Bölüm tamamlandı! ✦','Level complete! ✦'],
+    'modal.bloomWin':['Işık Zinciri tamamlandı! ✿','Light Chain complete! ✿'],
+    'modal.goalFail':['Hedef doğrulanamadı','Goal not verified'],
+    'modal.goalError':['Bölüm hedefi kaydedilemedi.','Level goal could not be saved.'],
+    'modal.winDetails':['{prefix}{stars} · {score} puan · {coins} altın','{prefix}{stars} · {score} points · {coins} gold'],
+    'modal.bloomDetails':['{n} filiz ışıldadı · ','{n} sprouts illuminated · '],
+    'modal.next':['Sonraki bölüm','Next level'],
+    'modal.map':['Bölüm haritası','Level map'],
+    'modal.retry':['Yeniden dene','Try again'],
+    'modal.retryHint':['Her denemede biraz daha ustalaşıyorsun.','Every attempt makes you stronger.'],
+    'modal.replay':['Tekrar oyna','Play again'],
+    'modal.pause':['Mola zamanı','Take a breather'],
+    'modal.pauseHint':['Hazırsan devam et.','Continue when you’re ready.'],
+    'modal.resume':['Devam et','Continue'],
+    'modal.saveLoaded':['Yedek yüklendi','Backup restored'],
+    'modal.saveLoadedHint':['İlerlemen geri getirildi.','Your progress has been restored.'],
+    'modal.saveError':['Yedek açılamadı','Cannot open backup'],
+    'modal.close':['Kapat','Close'],
+    'modal.large':['Dosya çok büyük','File too large'],
+    'modal.largeHint':['En fazla 1 MB yedek yükleyebilirsin.','Maximum backup size is 1 MB.'],
+    'modal.saveWarning':['Kayıt uyarısı','Save warning'],
+    'modal.saveWarningHint':['Önceki kayıt okunamadı; veri silinmedi. ','Previous save could not be read; data was not deleted. '],
+  };
+  const dictionaries={tr:{},en:{}};
+  for(const [key,[tr,en]] of Object.entries(pairs)){dictionaries.tr[key]=tr;dictionaries.en[key]=en;}
+  const names={
+    'royal-garden':['Kraliyet Bahçesi','Royal Garden'],
+    'crystal-forest':['Kristal Ormanı','Crystal Forest'],
+    'cloud-castle':['Bulut Şatosu','Cloud Castle'],
+    'star-harbor':['Yıldız Limanı','Star Harbor'],
+    'moon-kingdom':['Ayışığı Krallığı','Moonlit Kingdom']
+  };
+  const finales=['The Flowers’ Vow','Crystal Beneath the Roots','Cloud Throne','Course of the Stars','Moonlight Crown'];
+  const goals={
+    lines:'Clear {n} lines',score:'Earn {n} points',combo:'Make {n} combos',crystals:'Collect {n} crystals',
+    ice:'Break {n} ice cells',locked:'Unlock {n} cells',bloom:'Grow {n} light sprouts'
+  };
+  const tutorials={
+    1:'Complete a horizontal line.',2:'Rotate a falling piece.',3:'Try a hard drop.',4:'Clear several lines.',
+    5:'Use the next-piece preview and HOLD.',9:'Clear lines on consecutive turns to build a combo.',
+    15:'Clear the line holding a crystal to collect it.',25:'Place a block beside a locked cell to open it.',
+    35:'Clear the icy row twice: the first hit cracks the ice.',55:'Wake a sleeping Light Sprout by placing a block beside it.',
+    76:'Light Chain: awaken one sprout to spread light through adjacent sprouts.'
+  };
+  function lang(value){return value==='en'?'en':'tr';}
+  function substitute(value,vars){return String(value).replace(/\{(\w+)\}/g,(_,key)=>Object.hasOwn(vars,key)?String(vars[key]):'{'+key+'}');}
+  function t(key,language='tr',vars={}){return substitute(dictionaries[lang(language)][key]||dictionaries.tr[key]||key,vars);}
+  function goal(level,language='tr'){
+    if(lang(language)==='tr')return level.objective.label;
+    return substitute(goals[level.objective.type]||'',{n:level.objective.target});
+  }
+  function regionName(id,language='tr'){const pair=names[id];return pair?pair[lang(language)==='en'?1:0]:id;}
+  function levelName(level,language='tr'){
+    if(lang(language)==='tr')return level.name;
+    if(level.id===76)return 'Light Chain';
+    if(level.id%20===0)return finales[level.id/20-1];
+    return `Level ${level.id}`;
+  }
+  function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
+  const lookup={};
+  for(const [key,value] of Object.entries(pairs))for(const text of value){
+    // Identical bilingual labels are harmless. Longer labels remain exact matches.
+    if(!lookup[text])lookup[text]=key;
+  }
+  lookup['Kaydırarak da oynayabilirsin · Duraklatmak için Ⅱ']='play.tip';
+  function apply(doc,language){
+    if(!doc||!doc.createTreeWalker||!doc.body)return;
+    const walker=doc.createTreeWalker(doc.body,4); // NodeFilter.SHOW_TEXT
+    let node;
+    while((node=walker.nextNode())){
+      const value=node.nodeValue,trimmed=value?.trim(),key=lookup[trimmed];
+      if(key)node.nodeValue=value.replace(trimmed,t(key,language));
+    }
+    if(doc.querySelectorAll)doc.querySelectorAll('[aria-label]').forEach(el=>{
+      const key=lookup[el.getAttribute('aria-label')];
+      if(key)el.setAttribute('aria-label',t(key,language));
+    });
+    if(doc.documentElement)doc.documentElement.lang=lang(language);
+  }
+  return {dictionaries,t,goal,regionName,levelName,tutorial,lang,apply};
+});

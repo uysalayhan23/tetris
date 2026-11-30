@@ -1,0 +1,47 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const I18n=require('../app/src/main/assets/js/i18n.js');
+const {LEVELS}=require('../app/src/main/assets/js/progression.js');
+
+test('TR/EN interface dictionaries have parity and safe fallback for invalid language',()=>{
+  const keys=Object.keys(I18n.dictionaries.tr);
+  assert.ok(keys.length>=35,'core six-screen interface should be translated');
+  assert.deepEqual(Object.keys(I18n.dictionaries.en).sort(),keys.sort());
+  for(const key of keys)assert.ok(I18n.t(key,'en').trim(),`missing ${key}`);
+  assert.equal(I18n.t('home.continue','en'),'CONTINUE ADVENTURE');
+  assert.equal(I18n.t('home.continue','other'),I18n.t('home.continue','tr'));
+  assert.equal(I18n.t('__unknown__','en'),'__unknown__');
+});
+test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
+  for(const level of LEVELS){
+    const goal=I18n.goal(level,'en');
+    assert.match(goal,new RegExp(String(level.objective.target)));
+    assert.notEqual(goal,level.objective.label);
+    assert.match(I18n.levelName(level,'en'),/\S/);
+  }
+  assert.equal(I18n.levelName(LEVELS[0],'en'),'Level 1');
+  assert.equal(I18n.levelName(LEVELS[99],'tr'),LEVELS[99].name);
+  assert.equal(I18n.regionName('crystal-forest','en'),'Crystal Forest');
+  assert.equal(I18n.regionName('nonexistent','en'),'nonexistent');
+  assert.match(I18n.tutorial(LEVELS[75],'en'),/chain/i);
+});
+test('live DOM texts, screen-reader labels and language metadata toggle in both directions',()=>{
+  const values=['BÜYÜLÜ BİR BULMACA MACERASI','Bölümler','Kaydırarak da oynayabilirsin · Duraklatmak için Ⅱ'];
+  const nodes=values.map(nodeValue=>({nodeValue}));
+  const aria={value:'Duraklat',getAttribute(){return this.value;},setAttribute(_,value){this.value=value;}};
+  const doc={body:{},documentElement:{lang:'tr'},
+    createTreeWalker:()=>{let index=0;return {nextNode:()=>nodes[index++]||null};},
+    querySelectorAll:()=>[aria]};
+  I18n.apply(doc,'en');
+  assert.equal(nodes[0].nodeValue,'A MAGICAL PUZZLE ADVENTURE');
+  assert.equal(nodes[1].nodeValue,'Levels');
+  assert.match(nodes[2].nodeValue,/Moon-Slide/);
+  assert.equal(aria.value,'Pause');
+  assert.equal(doc.documentElement.lang,'en');
+  I18n.apply(doc,'tr');
+  assert.equal(nodes[0].nodeValue,values[0]);
+  assert.equal(nodes[1].nodeValue,values[1]);
+  assert.match(nodes[2].nodeValue,/Ay Kayışı/);
+  assert.equal(aria.value,'Duraklat');
+  assert.equal(doc.documentElement.lang,'tr');
+});

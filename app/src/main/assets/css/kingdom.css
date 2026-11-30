@@ -48,3 +48,18 @@
 #modal[data-theme="bloom"] .modal-card{background:radial-gradient(circle at 50% 0%,#98dfc35c,transparent 59%),linear-gradient(150deg,#627a92,#394d76);border-color:#cefce59c;box-shadow:0 25px 50px #04081bcb,0 0 32px #95f4d36b,inset 0 2px #ffffff5c}
 #modal[data-theme="bloom"] .modal-emblem{position:relative;color:#377e6c;background:linear-gradient(140deg,#f0f8d3,#9ce5bc);border-color:#eaffde;box-shadow:0 9px 20px #152a4e82,0 0 30px #b6ffde91}
 #modal[data-theme="bloom"] .modal-emblem:after{content:"✿";position:absolute;top:-6px;right:-6px;color:#dffff0;font-size:24px;text-shadow:0 0 12px #fff}
+
+/* Moon-Slide is a deliberate hold gesture; the board must not scroll the page. */
+#game-canvas{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.game-controls button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.game-controls button:focus-visible{outline:3px solid #c6ffe6;outline-offset:3px}
+@media(pointer:coarse){.game-controls{gap:clamp(4px,1.5vw,9px)}.game-controls button{min-height:54px}}
+
+/* Five calm, canvas-free prismatic board halos follow campaign progression. */
+#screen-play .board-frame{transition:box-shadow .35s ease,border-color .35s ease}
+#screen-play[data-region="crystal-forest"] .board-frame{border-color:#73bfae;box-shadow:0 0 0 2px #265b53,0 10px 25px #0425288c,0 0 28px #8de4bf38}
+#screen-play[data-region="cloud-castle"] .board-frame{border-color:#b7a6dc;box-shadow:0 0 0 2px #4a4977,0 10px 25px #1417328c,0 0 28px #d7c6ff42}
+#screen-play[data-region="star-harbor"] .board-frame{border-color:#79c1cd;box-shadow:0 0 0 2px #305879,0 10px 25px #0626388c,0 0 28px #a7e8e945}
+#screen-play[data-region="moon-kingdom"] .board-frame{border-color:#d3bce9;box-shadow:0 0 0 2px #5f4c93,0 10px 25px #1b17348c,0 0 28px #e2caff5a}
+@media(prefers-reduced-motion:reduce){#screen-play .board-frame{transition:none}}
+.reduce-motion #screen-play .board-frame{transition:none}
