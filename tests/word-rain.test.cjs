@@ -391,7 +391,8 @@ test('a real prism rescue charges a short letter-based echo window; only a corre
   assert.equal(game.getState().active.axis,'cross');
   place(game,7);
   assert.equal(game.getState().prismEcho,3,'three correct-letter opportunities after an earned prism');
-  game.queue=['A','T']; // Deterministic next two valid letters after a rescued C.
+  assert.equal(game.getState().active.value,'T','the honest post-Prism sequence starts bottom-up for an optional vertical puzzle');
+  game.queue=['A','C']; // The same target letters still support the horizontal route.
   const current=game.getState().active.value;
   place(game,[...'CAT'].indexOf(current));
   assert.equal(game.getState().prismEcho,2);
@@ -402,6 +403,44 @@ test('a real prism rescue charges a short letter-based echo window; only a corre
   assert.equal(restored.getState().score,380,'the bonus is small and requires the real dictionary word');
   assert.equal(restored.getState().prismEcho,0,'one word cannot cash in the echo twice');
   assert.equal(game.getState().score,0,'restoring never aliases the original board');
+});
+
+test('Prism Moon Weave rewards an actual vertical spelling after a earned cross blast without forcing a horizontal player',()=>{
+  const cp=Words.create({language:'en',stage:1}).toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const rescued=Words.fromCheckpoint(cp);
+  for(const lane of [0,1,2,3,4,5,6])place(rescued,lane);
+  assert.equal(rescued.getState().active.axis,'cross');
+  place(rescued,7);
+  assert.equal(rescued.getState().prismEcho,3);
+  const puzzle=rescued.toCheckpoint();
+  assert.equal(rescued.getState().active.value,'T','a real blast should provide a playable vertical letter sequence');
+  assert.deepEqual([rescued.getState().active.value,...puzzle.queue.slice(0,2)],['T','A','C']);
+  const vertical=Words.fromCheckpoint(puzzle);
+  place(vertical,3);place(vertical,3);
+  const interrupted=Words.fromCheckpoint(JSON.parse(JSON.stringify(vertical.toCheckpoint())));
+  assert.equal(interrupted.getState().prismEcho,1,'vertical word construction survives offline restart');
+  const result=place(interrupted,3);
+  assert.equal(result.type,'word');assert.equal(result.word,'CAT');
+  assert.equal(result.echoBonus,80);assert.equal(result.weaveBonus,40);
+  assert.equal(result.orientation,'vertical');
+  assert.equal(interrupted.getState().score,420,'extra weave credits only real vertical spelling');
+  assert.equal(interrupted.getState().prismEcho,0);
+  const horizontal=Words.fromCheckpoint(puzzle);
+  for(const lane of [2,1,0])place(horizontal,lane);
+  assert.equal(horizontal.getState().lastEvent.echoBonus,80);
+  assert.equal(horizontal.getState().lastEvent.weaveBonus,0,'horizontal spelling still earns the original +80');
+  assert.equal(horizontal.getState().score,380);
+});
+
+test('negative: a vertical word without earned Prism Echo is not a Moon Weave or a learning shortcut',()=>{
+  const game=Words.create({language:'en',stage:1,queue:['T','A','C']});
+  for(let i=0;i<3;i++)place(game,3);
+  const event=game.getState().lastEvent;
+  assert.equal(event.word,'CAT');assert.equal(event.orientation,'vertical');
+  assert.equal(event.weaveBonus,0);assert.equal(event.echoBonus,0);
+  assert.equal(game.getState().score,300);
+  assert.equal(game.getState().wordsSolved,1);
 });
 
 test('negative: an unearned echo or an expired prism pulse cannot create fake mastery/points',()=>{

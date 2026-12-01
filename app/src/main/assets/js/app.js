@@ -215,6 +215,7 @@
     if($('word-game-region'))$('word-game-region').dataset.practice=String(Boolean(wordPractice));
     if($('word-game-region'))$('word-game-region').dataset.prism=String(s.active?.axis==='cross');
     if($('word-game-region'))$('word-game-region').dataset.echo=String(s.prismEcho>0);
+    if($('word-game-region'))$('word-game-region').dataset.weave=String(Boolean(s.lastEvent?.weaveBonus));
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
       if(s.prismEcho>0){const message=t('words.prismEcho',{n:s.prismEcho});if($('word-prism-echo').textContent!==message)$('word-prism-echo').textContent=message;}
@@ -225,7 +226,8 @@
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
     $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
-    if(s.status==='won')feedback=t('words.finished');
+    if(s.lastEvent?.weaveBonus)feedback=t('words.foundWeave',{word:s.lastEvent.word,meaning:s.lastEvent.translation,echo:s.lastEvent.echoBonus,weave:s.lastEvent.weaveBonus});
+    else if(s.status==='won')feedback=t('words.finished');
     else if(s.status==='lost')feedback=t('words.lost');
     else if(s.active?.kind==='bomb')feedback=`${bombName(s.active.axis)} · ${t('words.bombSwitch')}`;
     else if(s.reviewing)feedback=t('words.reviewing');
@@ -233,6 +235,7 @@
     else if(s.lastEvent?.type==='bomb')feedback=s.lastEvent.axis==='cross'?t('words.bombPrismUsed',{row:s.lastEvent.row+1,column:s.lastEvent.column+1}):s.lastEvent.axis==='column'?t('words.bombColumnUsed',{n:s.lastEvent.column+1}):t('words.bombUsed',{n:s.lastEvent.row+1});
     if($('word-feedback')&&$('word-feedback').textContent!==feedback)$('word-feedback').textContent=feedback;
     if($('word-feedback'))$('word-feedback').dataset.prism=String(s.lastEvent?.type==='bomb'&&s.lastEvent.axis==='cross');
+    if($('word-feedback'))$('word-feedback').dataset.weave=String(Boolean(s.lastEvent?.weaveBonus));
     if($('word-next-stage'))$('word-next-stage').hidden=Boolean(wordPractice)||s.status!=='won'||s.stage>=CrystalWordRain.MAX_STAGE;
     if($('word-review-return')){$('word-review-return').hidden=!wordPractice;$('word-review-return').textContent=t('words.reviewReturn');}
     if($('word-pronounce')){$('word-pronounce').textContent=t('words.pronounce');$('word-pronounce').disabled=!s.target;}
@@ -252,7 +255,7 @@
       $('word-mastery-toggle').textContent=t(wordMastery.enabled?'words.masteryToggleOn':'words.masteryToggleOff');
     }
     const mastery=wordMastery.getSummary(s.language,Date.now());
-    if($('word-mastery-panel'))$('word-mastery-panel').dataset.growth=String(mastery.learned>=6?3:mastery.learned>=3?2:mastery.learned>=1?1:0);
+    if($('word-mastery-panel'))$('word-mastery-panel').dataset.growth=String(mastery.mastered>=3?4:mastery.learned>=6?3:mastery.learned>=3?2:mastery.learned>=1?1:0);
     const masteryText=t('words.masteryStatus',mastery)+(wordMastery.enabled?'':` · ${t('words.masteryDisabled')}`);
     if($('word-mastery-summary')&&$('word-mastery-summary').textContent!==masteryText)$('word-mastery-summary').textContent=masteryText;
     const nextReview=wordMastery.getNextReview(s.language,Date.now());
@@ -523,7 +526,7 @@
       });
       if(window.AndroidGame?.exportWordBackup)return window.AndroidGame.exportWordBackup(json);
       const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');
-      a.href=url;a.download='kristal-kralligi-kelimeler-v1.json';a.click();
+      a.href=url;a.download='kristal-kralligi-kelimeler-v2.json';a.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(_){showModal(t('words.backupSaveError'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
   }

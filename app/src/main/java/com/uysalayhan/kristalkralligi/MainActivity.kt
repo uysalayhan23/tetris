@@ -88,7 +88,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun exportWordBackup(json: String) {
             if (json.length > 60_000 || !json.startsWith("{\"format\":\"crystal-word-learning\"")) return
-            requestExport(json, "kristal-kralligi-kelimeler-v1.json")
+            requestExport(json, "kristal-kralligi-kelimeler-v2.json")
         }
 
         private fun requestExport(json: String, filename: String) {

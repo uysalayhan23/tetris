@@ -7,7 +7,7 @@
   if(root)root.CrystalWordLearningBackup=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Words,Mastery){
   'use strict';
-  const FORMAT='crystal-word-learning',VERSION=1,MAX_LENGTH=60000;
+  const FORMAT='crystal-word-learning',VERSION=2,MAX_LENGTH=60000;
   const KEYS=['crystal-word-rain-v1','crystal-word-mastery-v1','crystal-word-review-v1'];
   const JOURNAL='crystal-word-import-journal-v1';
   const bad=()=>{throw new RangeError('Invalid Word Learning backup');};
@@ -15,6 +15,14 @@
   const exact=(value,keys)=>object(value)&&Object.keys(value).sort().join(',')===keys.slice().sort().join(',');
   const number=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
   const language=x=>x==='en'||x==='tr';
+
+  // Non-cryptographic corruption detection for independently saved JSON files.
+  // It catches accidental edits/truncation, not malicious tampering or theft.
+  function integrity(learning){
+    const raw=JSON.stringify(learning);let hash=0x811c9dc5;
+    for(let i=0;i<raw.length;i++)hash=Math.imul((hash^raw.charCodeAt(i))>>>0,0x01000193)>>>0;
+    return 'fnv1a32:'+hash.toString(16).padStart(8,'0');
+  }
 
   function normalize(learning){
     if(!exact(learning,['progress','mastery','review']))bad();
@@ -53,7 +61,8 @@
     }catch(_){bad();}
   }
   function create(learning){
-    const data={format:FORMAT,version:VERSION,learning:normalize(learning)};
+    const clean=normalize(learning);
+    const data={format:FORMAT,version:VERSION,learning:clean,integrity:integrity(clean)};
     const result=JSON.stringify(data);
     if(result.length>MAX_LENGTH)bad();
     return result;
@@ -61,8 +70,12 @@
   function parse(raw){
     if(typeof raw!=='string'||raw.length<20||raw.length>MAX_LENGTH)bad();
     let data;try{data=JSON.parse(raw);}catch(_){bad();}
-    if(!exact(data,['format','version','learning'])||data.format!==FORMAT||data.version!==VERSION)bad();
-    return normalize(data.learning);
+    if(!object(data)||data.format!==FORMAT||
+      !(data.version===1&&exact(data,['format','version','learning'])||
+        data.version===VERSION&&exact(data,['format','version','learning','integrity'])))bad();
+    const clean=normalize(data.learning);
+    if(data.version===VERSION&&data.integrity!==integrity(clean))bad();
+    return clean;
   }
   function validateStorage(storage){
     if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function'||

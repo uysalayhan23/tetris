@@ -92,7 +92,7 @@
         for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
           for(const [dx,dy] of [[1,0],[0,1]]){
             if(x+dx*(letters.length-1)>=WIDTH||y+dy*(letters.length-1)>=HEIGHT)continue;
-            if(letters.every((c,i)=>this.board[y+dy*i][x+dx*i]===c))candidates.push({entry,coords:letters.map((_,i)=>[x+dx*i,y+dy*i])});
+            if(letters.every((c,i)=>this.board[y+dy*i][x+dx*i]===c))candidates.push({entry,coords:letters.map((_,i)=>[x+dx*i,y+dy*i]),orientation:dy?'vertical':'horizontal'});
           }
         }
       }
@@ -110,7 +110,7 @@
       let first=null;
       for(let n=0;n<HEIGHT*WIDTH;n++){
         const found=this._findMatch();if(!found)break;
-        const {entry,coords}=found;
+        const {entry,coords,orientation}=found;
         const target=entry.word===this._target()?.word;
         coords.forEach(([x,y])=>{this.board[y][x]=null;});
         this._settle();
@@ -119,14 +119,17 @@
         }else this.combo=0;
         const comboBonus=target?50*(this.combo-1):0;
         const echoBonus=target&&echoEligible&&n===0?80:0;
-        const points=coords.length*(target?100:30)+comboBonus+echoBonus;
+        // A true vertical word after a genuine two-axis Prism blast is a distinct
+        // optional optical spelling puzzle. Horizontal remains fully playable.
+        const weaveBonus=echoBonus&&orientation==='vertical'?40:0;
+        const points=coords.length*(target?100:30)+comboBonus+echoBonus+weaveBonus;
         this.score+=points;
         if(target){
           if(this.wordsSolved<this.targets.length)this.wordsSolved++;
           else this.reviewDue.shift();
           this.queue=[];
         }
-        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,points,comboBonus,echoBonus,combo:this.combo};
+        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,orientation,points,comboBonus,echoBonus,weaveBonus,combo:this.combo};
         if(this.wordsSolved===this.targets.length&&!this.reviewDue.length){this.status='won';break;}
       }
       return first;
@@ -143,7 +146,13 @@
         if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
         event=axis==='row'?{type:'bomb',axis,row}:axis==='column'?{type:'bomb',axis,column}:{type:'bomb',axis,row,column};
         this._resolve();
-        if(axis==='cross'&&this.status==='playing'&&this._target())this.prismEcho=Math.min(7,[...this._target().word].length);
+        if(axis==='cross'&&this.status==='playing'&&this._target()){
+          this.prismEcho=Math.min(7,[...this._target().word].length);
+          // The Prism deliberately reflects the next honest target bottom-up,
+          // so a novice can actually attempt a vertical Moon Weave instead of
+          // needing a lucky random letter order. Horizontal play still works.
+          this.queue=[...this._target().word].reverse();
+        }
       }else{
         this.board[this.active.y][this.active.x]=this.active.value;
         event=this._resolve(this.prismEcho>0);

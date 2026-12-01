@@ -29,7 +29,8 @@ test('separate versioned Word Rain backup round-trips lessons, SRS and a real pa
   const original=sample();
   const json=Backup.create(original);
   const data=JSON.parse(json);
-  assert.equal(data.format,'crystal-word-learning');assert.equal(data.version,1);
+  assert.equal(data.format,'crystal-word-learning');assert.equal(data.version,2);
+  assert.match(data.integrity,/^fnv1a32:[0-9a-f]{8}$/);
   assert.ok(json.length<Backup.MAX_LENGTH);
   assert.deepEqual(Backup.parse(json),original);
   const copy=Backup.parse(json);
@@ -42,7 +43,7 @@ test('negative: invalid format, foreign campaign data, extra fields and forged w
   const fixture=sample(),good=JSON.parse(Backup.create(fixture));
   for(const broken of [
     {...good,format:'crystal-kingdom'},
-    {...good,version:2},
+    {...good,version:3},
     {...good,extra:{coins:9000}},
     {...good,learning:{...good.learning,coins:200}},
     {...good,learning:{...good.learning,progress:{...fixture.progress,unlocked:{en:6,tr:1}}}},
@@ -54,6 +55,26 @@ test('negative: invalid format, foreign campaign data, extra fields and forged w
   ])assert.throws(()=>Backup.parse(JSON.stringify(broken)),/backup/i);
   assert.throws(()=>Backup.parse('x'.repeat(Backup.MAX_LENGTH+1)),/backup/i);
   assert.throws(()=>Backup.parse(JSON.stringify({format:'crystal-kingdom',state:{version:1}})),/backup/i);
+});
+
+test('v2 integrity rejects silent valid-looking edits while still accepting every supported v1 learning archive',()=>{
+  const old=sample();
+  const legacy=JSON.stringify({format:'crystal-word-learning',version:1,learning:old});
+  assert.deepEqual(Backup.parse(legacy),old,'v1 SAF files created before this update must remain readable');
+  const upgraded=JSON.parse(Backup.create(Backup.parse(legacy)));
+  assert.equal(upgraded.version,2);
+  assert.match(upgraded.integrity,/^fnv1a32:[0-9a-f]{8}$/);
+  assert.deepEqual(Backup.parse(JSON.stringify(upgraded)),old);
+  const altered=clone(upgraded);altered.learning.progress.language='tr';
+  assert.throws(()=>Backup.parse(JSON.stringify(altered)),/backup/i,'a syntactically valid edit must fail integrity');
+  for(const invalid of [
+    {...upgraded,integrity:'fnv1a32:00000000'},
+    {...upgraded,integrity:'none'},
+    {...upgraded,integrity:undefined},
+    {...upgraded,version:1},
+    {...upgraded,version:99}
+  ])assert.throws(()=>Backup.parse(JSON.stringify(invalid)),/backup/i);
+  assert.equal(Backup.VERSION,2);
 });
 
 test('negative: mastery belonging to an unplayed locked stage cannot be imported',()=>{

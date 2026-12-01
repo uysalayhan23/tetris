@@ -65,6 +65,9 @@
 .word-mastery-panel[data-growth="1"]{background:radial-gradient(ellipse at 14% 4%,#b9edc02d,transparent 55%),linear-gradient(140deg,#3b526d,#293e61)}
 .word-mastery-panel[data-growth="2"]{border-color:#c6e7bd95;background:radial-gradient(ellipse at 36% 0,#e8e7b740,transparent 63%),linear-gradient(140deg,#465a77,#2c4566)}
 .word-mastery-panel[data-growth="3"]{border-color:#f2e0b4ad;background:radial-gradient(ellipse at 48% -8%,#f6dfa858,transparent 72%),linear-gradient(140deg,#546783,#355579);box-shadow:inset 0 2px #fffbcc66,0 8px 19px #10162d6e}
+.word-mastery-panel[data-growth="4"]{border-color:#e8e9badd;background:radial-gradient(circle at 50% 0,#f9f4cf6e,transparent 42%),radial-gradient(ellipse at 100% 85%,#99f8de3a,transparent 58%),linear-gradient(140deg,#60748d,#345b70);box-shadow:inset 0 2px #fffce5a6,0 7px 0 #2c455f,0 16px 23px #0e1b3659}
+.word-game-region[data-weave="true"] .word-board-frame{border-color:#f5ebba;box-shadow:0 0 0 2px #c0d7a0,0 9px 0 #415771,0 16px 22px #09162ab3,inset 0 0 19px #eeffe258}
+.word-feedback[data-weave="true"]{background:linear-gradient(130deg,#556f79,#5a6583);border-color:#fff0b2;color:#fff6d1;font-weight:850;overflow-wrap:anywhere}
 .word-next-review{margin:0 0 11px;padding:9px 10px;border:1px solid #d4e8b17c;border-radius:10px;background:linear-gradient(115deg,#465f7e,#36496a);color:#f2f4d7;font-size:11px;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
 .word-backup-panel{max-width:460px;margin:11px auto 17px;padding:12px;border:1px solid #bde9d78c;border-radius:16px;background:radial-gradient(ellipse at 90% 0,#c0eed52a,transparent 66%),linear-gradient(145deg,#435b79,#334568);box-shadow:inset 0 2px #e1fff42d,0 5px 12px #111c3657}
 .word-backup-panel h3{margin:0 0 6px;color:#f3f2cd;font-size:13px;line-height:1.4}
@@ -80,4 +83,5 @@
 .word-recap-item strong{font-size:12px;letter-spacing:.3px;color:#fff0bc}.word-recap-item span{font-size:10px;color:#f2fff1}.word-recap-item small{font-size:10px;color:#cceae9}
 @media(max-width:360px){.word-daily-quests{gap:5px}.word-daily-quest{padding:7px;min-height:70px}.word-garden-badges{gap:5px}.word-garden-badge{padding:7px 5px;font-size:10px}.word-guide{padding:9px 10px}}
 @media(max-width:360px){.word-lesson-recap{padding:10px 8px}.word-recap-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.word-recap-item{min-height:64px;padding:8px 3px}}
+@media(max-width:360px){.word-feedback[data-weave="true"]{font-size:11px;line-height:1.7;min-height:44px;padding:10px 7px;white-space:normal;overflow-wrap:anywhere}}
 @media(max-width:360px){.word-backup-panel{padding:10px 9px}.word-backup-actions{grid-template-columns:1fr}.word-backup-action{min-height:50px;font-size:12px}}

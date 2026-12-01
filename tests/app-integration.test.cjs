@@ -214,6 +214,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   context.window.AndroidGame={exportWordBackup:json=>{exportedLearning=json;}};
   action('word-backup-export');
   assert.match(exportedLearning,/"format":"crystal-word-learning"/,'Android SAF should receive only a learning-specific JSON document');
+  assert.equal(JSON.parse(exportedLearning).version,2,'new Android backups need versioned corruption detection');
   assert.doesNotMatch(exportedLearning,/"format":"crystal-kingdom"|"coins":/,'word backup must not collect campaign coins');
   const wordState=JSON.parse(storage.get('crystal-word-rain-v1'));
   assert.equal(wordState.sessions.en.language,'en');
@@ -366,6 +367,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('words');
   assert.equal(elements.get('word-prism-echo').hidden,false,'active echo should use a visible screen-reader status');
   assert.match(elements.get('word-prism-echo').textContent,/Ay Prizması Yankısı.*2 harf/);
+  assert.match(elements.get('word-prism-echo').textContent,/dikey.*120/i,'the bilingual clue must explain the real vertical Moon Weave alternative');
   assert.equal(elements.get('word-game-region').dataset.echo,'true','active pulse restores a calm still 2.5D rim');
   action('word-drop');
   assert.match(elements.get('word-prism-echo').textContent,/1 harf/,'a real unmatched letter must consume one chance');
@@ -399,6 +401,23 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).enabled,true,'confirmed import also restores consented learning history');
   assert.equal(storage.has('crystal-word-import-journal-v1'),false,'successful import cleans up crash-recovery journal');
   assert.equal(storage.get('crystal-kingdom-active-v1'),campaignBeforeCorrupt,'restoring learning must not touch the campaign');
+  const legacyLearning=JSON.parse(exportedLearning);legacyLearning.version=1;delete legacyLearning.integrity;
+  context.window.importWordLearningBackup(JSON.stringify(legacyLearning));
+  assert.match(elements.get('modal-actions').innerHTML,/word-backup-confirm/,'an old v1 archive must open with the same explicit consent');
+  action('word-backup-confirm');
+  assert.equal(storage.get('crystal-kingdom-active-v1'),campaignBeforeCorrupt,'v1 restore must remain campaign-isolated');
+  const masteryFour=context.CrystalWordMastery.create();masteryFour.setEnabled(true);
+  const today=Date.now(),DAY=86400000;
+  for(const word of ['CAT','SUN','DOG']){
+    assert.equal(masteryFour.study('en',word,today-5*DAY),true);
+    assert.equal(masteryFour.review('en',word,today-4*DAY),true);
+    assert.equal(masteryFour.review('en',word,today),true);
+  }
+  storage.set('crystal-word-mastery-v1',JSON.stringify(masteryFour.toCheckpoint()));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-master-garden.js'});
+  action('words');
+  assert.equal(elements.get('word-mastery-panel').dataset.growth,'4','three truly mastered words should reveal the final still moonstone garden tier');
+  assert.match(elements.get('word-garden-badges').innerHTML,/data-badge="masterStage" data-unlocked="true"/,'fourth learning badge stays tied to actual SRS history');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -414,10 +433,13 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(wordCss, /word-backup-action\{[^}]*min-height:48px/s,'small screen backup buttons must offer a thumb-sized hit target');
   const android=fs.readFileSync(path.resolve(assets,'../java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
   assert.match(android,/fun exportWordBackup\(json: String\)/,'native SAF must expose a separately named learning export');
-  assert.match(android,/kristal-kralligi-kelimeler-v1\.json/,'the word export must not overwrite the campaign filename');
+  assert.match(android,/kristal-kralligi-kelimeler-v2\.json/,'the v2 word export must not overwrite the campaign filename');
   assert.match(wordCss,/@media\(max-width:360px\).*word-daily-quest/s,'daily goals must wrap below a 320px phone');
   assert.match(source,/id="word-prism-echo"[^>]*aria-live="polite"/,'the temporary prism echo must be readable without color perception');
   assert.match(wordCss,/word-mastery-panel\[data-growth="3"\]/,'learning should visibly restore the word garden through a third still tier');
+  assert.match(wordCss,/word-mastery-panel\[data-growth="4"\]/,'a mastered stage should reveal an extra static restoration tier');
+  assert.match(wordCss,/word-feedback\[data-weave="true"\]/,'an earned Moon Weave needs a distinct high-contrast and text-led announcement');
+  assert.match(wordCss,/@media\(max-width:360px\).*word-feedback\[data-weave/s,'320px echo confirmation must wrap rather than truncate');
   assert.match(source,/id="kingdom-scene"/);
   assert.match(source,/css\/kingdom\.css/);
   assert.match(source,/class="restoration-/);
