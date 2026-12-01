@@ -2,6 +2,8 @@
 
 Sürüm: 2026-12-01, `main`. Kampanyadan bağımsız, reklamsız, ağ izni gerektirmeyen isteğe bağlı öğrenme yan modu.
 
+**Ay Feneri — isteğe bağlı üç basamaklı ipucu:** Kelime gizliyken 1. dokunuş yalnız ilk harfi, 2. dokunuş ilk ve son harfleri, 3. dokunuş sözcüğün tamamını gösterir; 4. dokunuş gizler. Her hedef, yeniden başlatma, dil ve tekrar geçişinde ipucu sıfırlanır. İngilizce/Türkçe kod noktaları bozulmaz (`İ`, `Ü`, `Ğ` dahil); ekran okuyucu 0/3–3/3 durumunu iki dilde anlatır. İpucu, mevcut çözülen sözcük/puan, SRS ve kampanya ödüllerine müdahale etmez; v1/v2 JSON yedek biçimine **yeni alan eklenmez**. Küçük ekranda 50px düğme, üç sabit sedef ışığı, görünür odak ve hareket gerektirmeyen stil bulunur. Henüz fiziksel cihazda/pedagojik kullanıcı çalışmasında doğrulanmadı.
+
 ## Açık kullanıcı rızası ve gerçek zaman
 
 - **Günlük tekrarı aç** düğmesi başlangıçta kapalıdır. Açılmadığında sözcük çalışma geçmişi tutulmaz. Kapatıldığında geçmiş silinmez ama yeni başarı/tekrar yazılmaz. Ayrı `crystal-word-mastery-v1` JSON alanında `version:1`, `enabled`, `records.en/tr` tutulur. Eski `crystal-word-rain-v1` ana ders kaydı ve kampanya yedekleme şeması değişmez.

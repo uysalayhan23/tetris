@@ -11,6 +11,25 @@ function place(game,column){
   return game.hardDrop();
 }
 
+test('Moon Lantern teaches with three graduated Unicode-safe hints, never touching a game checkpoint',()=>{
+  for(const [word,first,ends] of [
+    ['CAT','C ▢ ▢','C ▢ T'],
+    ['GÜL','G ▢ ▢','G ▢ L'],
+    ['KELEBEK','K ▢ ▢ ▢ ▢ ▢ ▢','K ▢ ▢ ▢ ▢ ▢ K'],
+    ['İĞNE','İ ▢ ▢ ▢','İ ▢ ▢ E']
+  ]){
+    assert.equal(Words.hintPattern(word,0),[...word].map(()=>'▢').join(' '));
+    assert.equal(Words.hintPattern(word,1),first);
+    assert.equal(Words.hintPattern(word,2),ends);
+    assert.equal(Words.hintPattern(word,3),word);
+  }
+  for(const invalid of [-1,4,NaN,1.1])assert.throws(()=>Words.hintPattern('CAT',invalid),/hint/i);
+  assert.throws(()=>Words.hintPattern('',2),/hint/i);
+  const game=Words.create({language:'tr',stage:1}),before=JSON.stringify(game.toCheckpoint());
+  Words.hintPattern(game.getState().target.word,3);
+  assert.equal(JSON.stringify(game.toCheckpoint()),before,'hint UI must not persist any learning or answer field');
+});
+
 test('English and Turkish have three offline learning stages with exact native-character clues',()=>{
   for(const language of ['en','tr']){
     for(const stage of [1,2,3]){

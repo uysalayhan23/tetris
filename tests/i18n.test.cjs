@@ -39,6 +39,18 @@ test('Moon Trace announces the predicted blast lane in Turkish and English witho
     assert.doesNotMatch(I18n.t(key,'en',args),/CAT|SUN|DOG/,'blast guidance must not leak the hidden answer');
   }
 });
+test('Moon Lantern explains each optional hint step in both languages without giving an answer',()=>{
+  for(const [key,tr,en] of [
+    ['words.hintOff',/[İi]lk harf/,/first letter/i],
+    ['words.hintOne',/ilk harf/i,/first letter/i],
+    ['words.hintTwo',/ilk.*son/i,/first.*last/i],
+    ['words.hintThree',/tam.*gizle/i,/full.*hide/i]
+  ]){
+    assert.match(I18n.t(key,'tr'),tr);
+    assert.match(I18n.t(key,'en'),en);
+    assert.doesNotMatch(I18n.t(key,'en'),/CAT|DOG|SUN/,'screen-reader hints must not leak any target');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

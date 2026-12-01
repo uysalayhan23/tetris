@@ -1,5 +1,7 @@
 # Kristal Krallığı — Android Offline Puzzle Adventure
 
+**Güncel geliştirme (2026-12-01, 25. tur):** Kelime Yağmuru'nun **Ay Feneri** artık tek dokunuşta cevabı göstermek yerine isteğe bağlı **ilk harf → ilk+son harf → tam kelime → gizle** öğrenme akışını kullanıyor. Türkçe `İ/Ü/Ğ` ve İngilizce harfleri doğru ayırır; TR/EN ekran okuyucu etiketleri, 320px'de 50px dokunmatik düğme ve sakin üç kademeli 2.5D sedef vurgu sunar. Önceki 24. turda eklenen **Ay İzi** ise üç bomba türü için gerçek patlama hattını ve temizlenecek harf sayısını gösterir. Kayıt/ödül/SRS biçimleri, 100 bölüm ve 11 Ay Tapınağı aynı; **159/159 Node PASS**. Son APK bu iki yeni özelliği henüz içermez, fiziksel cihaz QA **NOT_RUN**. **Ayhan yeni onay verene kadar GitHub Actions kullanılamaz; mevcut workflow'a dokunulmadı.**
+
 **En yeni geliştirme (2026-12-01, 23. tur):** Özgün **Ay Dokuması Üçlü Kapı**, gerçek ✣ Prizma sonrası sırayla **dikey +120 → yatay röle +60 → dikey +30** kelime zincirini ödüllendirir; sadece doğru düşen harflerle, tek seferlik ve kampanya altını/SRS kısayolu olmadan çalışır. Türkçe `Ü` ve İngilizce hedefler, yarım kalmış kapı için eski v1/v2 yedekle uyumlu devam, 320px TR/EN `aria-live` ipucu ve sabit premium sedef 2.5D kenar desteklenir. Eski röle +60 geri bildirimi de artık doğru duyurulur. İçe aktarma öncesi kurtarılamayacak kadar büyük eski yerel kayıtların güvenle reddedilmesi, iki günlük görev/dört rozet, 30 kaynaklı kelime, 100 bölüm, 11 Ay Tapınağı ve eski denge kayıtları korunarak test edildi. Tam Node regresyon **152/152 PASS**; gerçek Android/SAF/TalkBack/APK henüz **NOT_RUN**.
 
 Özgün, reklam ve hesap gerektirmeyen, Android 8+ için 2.5D CGI hissi veren Tetris tabanlı macera oyununun **kaynak geliştirme sürümü**.
@@ -47,4 +49,4 @@ Bu turda **148/148 Node testi PASS**: 100 bölümün şema/kurulum/hedef tutarl�
 
 ## Geliştirme ve telif
 
-Sabit konsept [docs/CREATIVE_DIRECTION.md](docs/CREATIVE_DIRECTION.md), genişletme promptu [docs/MASTER_PROMPT_TR.md](docs/MASTER_PROMPT_TR.md), sonraki adımlar [docs/NEXT_TASK.md](docs/NEXT_TASK.md). Ticari bulmaca oyunlarının tasarım varlıkları kullanılmadı. GitHub Actions veya workflow tanımı içermez.
+Sabit konsept [docs/CREATIVE_DIRECTION.md](docs/CREATIVE_DIRECTION.md), genişletme promptu [docs/MASTER_PROMPT_TR.md](docs/MASTER_PROMPT_TR.md), sonraki adımlar [docs/NEXT_TASK.md](docs/NEXT_TASK.md). Ticari bulmaca oyunlarının tasarım varlıkları kullanılmadı. Android deneme APK'sı için mevcut bir GitHub Actions workflow'u vardır; yeni açık kullanıcı onayı gelene dek çalıştırılmayacak veya değiştirilmeyecektir.

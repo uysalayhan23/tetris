@@ -25,6 +25,14 @@
     for(const letter of entry.word)ALPHABETS[language].add(letter);
   }
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+  // Graded hints are a presentation-only learning aid, never saved as a game move.
+  // A spread preserves Turkish dotted İ/Ğ/Ü as distinct, correctly ordered letters.
+  function hintPattern(word,step){
+    if(typeof word!=='string'||![...word].length||!integer(step,0,3))throw new RangeError('Invalid Moon Lantern hint');
+    const letters=[...word];
+    if(step===3)return word;
+    return letters.map((letter,i)=>step>=1&&i===0||step===2&&i===letters.length-1?letter:'▢').join(' ');
+  }
   function parameters({language='en',stage=1,seed=1,queue,practiceWord=null}={}){
     if(language!=='en'&&language!=='tr')throw new RangeError('Invalid word language');
     if(!integer(stage,1,MAX_STAGE))throw new RangeError('Invalid word stage');
@@ -271,5 +279,5 @@
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }
-  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,create:opts=>new FallingWords(opts),fromCheckpoint};
+  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,hintPattern,create:opts=>new FallingWords(opts),fromCheckpoint};
 });

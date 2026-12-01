@@ -26,6 +26,16 @@ test('Moon Trace has a 320px-ready accessible row/column/prism preview without d
   assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-bomb-preview/s,'the voice-friendly text must fit 320px handsets');
 });
 
+test('Moon Lantern is a real thumb-sized, screen-reader-aware progressive hint control',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(html,/id="word-hint-button"[^>]*data-action="word-hint"[^>]*aria-pressed="false"/);
+  assert.match(css,/word-hint-button:focus-visible/,'keyboard and TalkBack focus should be visible');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*word-hint-button/s,'320px must retain a thumb-sized hint control');
+  assert.match(css,/#word-slots\[data-hint="1"\]/,'a soft moonstone visual should indicate the first learned letter');
+  assert.match(css,/#word-slots\[data-hint="3"\]/,'full reveal should have a distinct still state, not a bright animation');
+});
+
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
@@ -40,6 +50,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
   const wordCanvasAttrs=new Map();elements.get('word-canvas').setAttribute=(key,value)=>wordCanvasAttrs.set(key,value);
   const masteryAttrs=new Map();elements.get('word-mastery-toggle').setAttribute=(key,value)=>masteryAttrs.set(key,value);
+  const hintAttrs=new Map();elements.get('word-hint-button').setAttribute=(key,value)=>hintAttrs.set(key,value);
   elements.get('game-canvas').getBoundingClientRect=()=>({width:200,height:400}); // Simulate a narrow Android viewport.
   const goal=elements.get('hud-progress');let announcements=0,goalText='';
   Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
@@ -218,7 +229,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   wordEnd({changedTouches:[point(130,100)]});
   assert.equal(wordPos(),firstWordX+1,'two fingers must cancel accidental word shifts');
   action('word-hint');
-  assert.match(elements.get('word-slots').textContent,/CAT/,'optional hint reveals correct spelling');
+  assert.equal(elements.get('word-slots').textContent,'C ▢ ▢','first voluntary hint should show just one letter');
+  assert.equal(elements.get('word-slots').dataset.hint,'1','visual teaching state must be derived from actual hint level');
+  assert.equal(hintAttrs.get('aria-pressed'),'true');
+  assert.match(hintAttrs.get('aria-label'),/ilk harf.*sonraki/i,'TalkBack should announce the current learning step and next action');
+  action('word-hint');
+  assert.equal(elements.get('word-slots').textContent,'C ▢ T','second hint should teach both ends');
+  action('word-hint');
+  assert.equal(elements.get('word-slots').textContent,'CAT','third voluntary hint should reveal full spelling');
+  action('word-hint');
+  assert.equal(elements.get('word-slots').textContent,'▢ ▢ ▢','fourth click hides the word without changing progress');
+  assert.equal(hintAttrs.get('aria-pressed'),'false','hiding the full word must restore the accessible toggle state');
   action('word-drop');
   assert.ok(storage.has('crystal-word-rain-v1'),'word puzzle must checkpoint separately');
   let exportedLearning='';

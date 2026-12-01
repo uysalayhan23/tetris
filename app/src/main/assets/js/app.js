@@ -15,7 +15,7 @@
   const MASTERY_KEY = 'crystal-word-mastery-v1';
   const REVIEW_KEY = 'crystal-word-review-v1';
   let lastSavedAt = 0;
-  let wordGame=null,wordShowHint=false,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
+  let wordGame=null,wordHintLevel=0,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false;
   let reviewMemoKey='',reviewMemoGame=null;
   let pendingWordImport=null;
@@ -142,7 +142,7 @@
     if(screenName==='play')persistActive();
     if(wordGame)saveWordProgress();
     wordPractice=null;wordMapLast='';wordPronShown=false;
-    wordLanguage=lang;wordStage=wanted;wordShowHint=false;
+    wordLanguage=lang;wordStage=wanted;wordHintLevel=0;
     const checkpoint=wordSessions[lang];
     wordGame=!reset&&checkpoint?.stage===wanted?CrystalWordRain.fromCheckpoint(checkpoint):CrystalWordRain.create({language:lang,stage:wanted,seed:Date.now()>>>0});
     if(wordGame.getState().status==='paused')wordGame.resume();
@@ -156,7 +156,7 @@
     saveWordProgress();
     wordPractice={language:wordLanguage,word:due.word,stage:due.stage,credited:false};
     wordGame=readWordReview(wordLanguage,due.word,due.stage)||CrystalWordRain.create({language:wordLanguage,stage:due.stage,practiceWord:due.word,seed:Date.now()>>>0});
-    wordObservedScore=wordGame.getState().score;wordShowHint=false;wordPronShown=false;renderWords();saveWordProgress();
+    wordObservedScore=wordGame.getState().score;wordHintLevel=0;wordPronShown=false;renderWords();saveWordProgress();
   }
   function returnToWordLesson(){
     if(!wordPractice)return;
@@ -214,7 +214,16 @@
     }
     if($('word-title'))$('word-title').textContent=t('words.title');
     if($('word-clue'))$('word-clue').textContent=s.target?.translation||'✦';
-    if($('word-slots'))$('word-slots').textContent=s.target?(wordShowHint?s.target.word:[...s.target.word].map(()=>'▢').join(' ')):'✦';
+    if($('word-slots')){
+      $('word-slots').textContent=s.target?CrystalWordRain.hintPattern(s.target.word,wordHintLevel):'✦';
+      $('word-slots').dataset.hint=String(s.target?wordHintLevel:0);
+    }
+    if($('word-hint-button')){
+      const hint=$('word-hint-button');
+      hint.textContent=t('words.hint')+(wordHintLevel?` ${wordHintLevel}/3`:'');
+      hint.setAttribute('aria-pressed',String(wordHintLevel>0));
+      hint.setAttribute('aria-label',t(['words.hintOff','words.hintOne','words.hintTwo','words.hintThree'][wordHintLevel]));
+    }
     if($('word-progress'))$('word-progress').textContent=t('words.progress',{n:s.wordsSolved,total:s.targets.length});
     const comboText=t('words.combo',{n:s.combo,best:s.bestCombo});
     if($('word-combo')&&$('word-combo').textContent!==comboText)$('word-combo').textContent=comboText;
@@ -328,7 +337,7 @@
   function wordAction(action){
     if(!wordGame)return;
     const before=wordGame.getState().target?.word;
-    if(action==='word-hint')wordShowHint=!wordShowHint;
+    if(action==='word-hint'&&wordGame.getState().target)wordHintLevel=(wordHintLevel+1)%4;
     if(action==='word-left')wordGame.move(-1);
     if(action==='word-right')wordGame.move(1);
     if(action==='word-down')wordGame.softDrop();
@@ -336,7 +345,7 @@
     if(action==='word-bomb-switch')wordGame.switchBomb();
     observeWordLearning();
     const after=wordGame.getState();
-    if(after.target?.word!==before){wordShowHint=false;wordPronShown=false;}
+    if(after.target?.word!==before){wordHintLevel=0;wordPronShown=false;}
     if(!wordPractice&&after.status==='won')wordUnlocked[wordLanguage]=Math.max(wordUnlocked[wordLanguage],Math.min(CrystalWordRain.MAX_STAGE,wordStage+1));
     renderWords();saveWordProgress();
   }
@@ -515,7 +524,7 @@
       case 'words':return enterWords();
       case 'word-lang':return enterWords(target.dataset.id);
       case 'word-stage':return enterWords(wordLanguage,Number(target.dataset.id));
-      case 'word-restart':if(wordPractice){wordGame=CrystalWordRain.create({language:wordPractice.language,stage:wordPractice.stage,practiceWord:wordPractice.word,seed:Date.now()>>>0});wordObservedScore=0;wordPronShown=false;wordShowHint=false;renderWords();return saveWordProgress();}return enterWords(wordLanguage,wordStage,true);
+      case 'word-restart':if(wordPractice){wordGame=CrystalWordRain.create({language:wordPractice.language,stage:wordPractice.stage,practiceWord:wordPractice.word,seed:Date.now()>>>0});wordObservedScore=0;wordPronShown=false;wordHintLevel=0;renderWords();return saveWordProgress();}return enterWords(wordLanguage,wordStage,true);
       case 'word-next-stage':if(wordGame?.getState().status==='won')return enterWords(wordLanguage,Math.min(CrystalWordRain.MAX_STAGE,wordStage+1),true);return;
       case 'word-hint':case 'word-left':case 'word-right':case 'word-down':case 'word-drop':case 'word-bomb-switch':return wordAction(action);
       case 'word-mastery-toggle':wordMastery.setEnabled(!wordMastery.enabled);if(!wordMastery.enabled)clearWordReview();saveWordMastery();return renderWords();

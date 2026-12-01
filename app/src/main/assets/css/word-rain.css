@@ -95,3 +95,13 @@
 .word-bomb-preview{box-sizing:border-box;max-width:460px;min-height:44px;margin:0 auto 10px;padding:10px 12px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.5;font-size:11px;font-weight:850;letter-spacing:.1px;color:#fff3d0;border:1px solid #f6dfb69c;border-radius:12px;background:linear-gradient(115deg,#655f7f,#3c657a);box-shadow:inset 0 1px #fff5d84d,0 3px 0 #25384f;overflow-wrap:anywhere}
 .word-bomb-preview[hidden]{display:none!important}
 @media(max-width:360px){.word-bomb-preview{min-height:48px;padding:10px 8px;font-size:11px;line-height:1.65;white-space:normal;overflow-wrap:anywhere}}
+/* Moon Lantern hints are a three-step learning aid, not a paid power-up. */
+.word-options #word-hint-button{border-color:#e5e1b4;background:linear-gradient(150deg,#79888c,#48677c);color:#fff6d3;min-height:48px;overflow-wrap:anywhere}
+.word-options #word-hint-button[aria-pressed="true"]{background:linear-gradient(150deg,#7b718f,#4b6680);box-shadow:inset 0 1px #ffeac455}
+.word-options #word-hint-button:focus-visible{outline:3px solid #ffe8aa;outline-offset:3px}
+@media(max-width:360px){.word-options #word-hint-button{min-height:50px;font-size:11px;line-height:1.45;white-space:normal}}
+/* Each reveal is a quiet pearl inlay, visible without motion or color alone. */
+#word-slots{border-radius:7px;padding:3px 5px;transition:none}
+#word-slots[data-hint="1"]{background:#b4e6d61b;box-shadow:inset 0 -2px #9fd9c16b}
+#word-slots[data-hint="2"]{background:#f4e7ae24;box-shadow:inset 0 -2px #e5d59c90}
+#word-slots[data-hint="3"]{background:linear-gradient(115deg,#eee0b435,#b8e7d333);box-shadow:inset 0 -2px #f7ecbeb0}
