@@ -13,6 +13,16 @@ test('TR/EN interface dictionaries have parity and safe fallback for invalid lan
   assert.equal(I18n.t('home.continue','other'),I18n.t('home.continue','tr'));
   assert.equal(I18n.t('__unknown__','en'),'__unknown__');
 });
+test('Word Rain is fully bilingual, with named bomb, clue, letter, and accessible control guidance',()=>{
+  for(const key of ['words.title','words.home','words.eyebrow','words.subtitle','words.english','words.turkish','words.clue','words.next','words.progress','words.score','words.hint','words.hidden','words.bomb','words.bombReady','words.bombUsed','words.found','words.finished','words.lost','words.restart','words.nextStage','words.left','words.right','words.down','words.drop','words.board','words.column','words.practice']){
+    assert.notEqual(I18n.t(key,'tr'),key);
+    assert.notEqual(I18n.t(key,'en'),key);
+    assert.ok(I18n.t(key,'en').trim());
+  }
+  assert.match(I18n.t('words.bombReady','tr'),/bomba|bombası/i);
+  assert.match(I18n.t('words.bombReady','en'),/bomb/i);
+  assert.match(I18n.t('words.found','en',{word:'CAT',meaning:'cat'}),/CAT.*cat/);
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

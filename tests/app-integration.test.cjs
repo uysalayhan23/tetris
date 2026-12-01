@@ -5,10 +5,10 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assets = path.resolve(__dirname, '../app/src/main/assets');
 
-test('all offline UI assets and six screens are bundled locally', () => {
+test('all offline UI assets and seven screens are bundled locally', () => {
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
-  for (const screen of ['home','map','play','kingdom','quests','settings']) assert.match(html, new RegExp(`id="screen-${screen}"`));
-  for (const js of ['engine','progression','i18n','controls','moon-trials','app']) {
+  for (const screen of ['home','map','play','kingdom','quests','settings','words']) assert.match(html, new RegExp(`id="screen-${screen}"`));
+  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','app']) {
     assert.match(html, new RegExp(`src="js/${js}\\.js"`));
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
@@ -28,6 +28,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const legend={html:'',querySelector:selector=>selector==='.prism-legend'&&legend.html.includes('prism-legend')?{}:null,
     insertAdjacentHTML:(_,content)=>{legend.html+=content;}};
   const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
+  const wordCanvasAttrs=new Map();elements.get('word-canvas').setAttribute=(key,value)=>wordCanvasAttrs.set(key,value);
   elements.get('game-canvas').getBoundingClientRect=()=>({width:200,height:400}); // Simulate a narrow Android viewport.
   const goal=elements.get('hud-progress');let announcements=0,goalText='';
   Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
@@ -42,7 +43,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
   context.window=context;
-  for(const name of ['engine','progression','i18n','controls','moon-trials','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
   function action(name,id) {
     const target={disabled:false,dataset:{action:name,id},closest:()=>target};
     listeners.click({target});
@@ -162,6 +163,43 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('play-chapter').textContent,/MOON TEMPLE/);
   action('quests');
   elementEvents.get('setting-language:change')({target:{value:'tr'}});
+  const priorCampaign=storage.get('crystal-kingdom-active-v1');
+  const priorProgress=storage.get('crystal-kingdom-save-v1');
+  action('words');
+  assert.match(elements.get('word-clue').textContent,/KEDİ/,'English learning starts with a Turkish meaning');
+  assert.match(elements.get('word-progress').textContent,/0\s*\/\s*3/);
+  assert.match(elements.get('word-active').textContent,/[A-Z]/);
+  assert.match(elements.get('word-board-status').textContent,/İngilizce|English/i);
+  assert.match(wordCanvasAttrs.get('aria-label'),/Sütun\s+\d/i,'screen readers need current falling letter column, not only a canvas title');
+  elements.get('word-canvas').getBoundingClientRect=()=>({width:216,height:324}); // 320px handset: 27px actual letter cells.
+  const wordPos=()=>JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.active.x;
+  const wordStart=elementEvents.get('word-canvas:touchstart'),wordEnd=elementEvents.get('word-canvas:touchend'),wordMove=elementEvents.get('word-canvas:touchmove');
+  const firstWordX=wordPos();
+  wordStart({changedTouches:[point(60,100)],touches:[point(60,100)]});
+  wordEnd({changedTouches:[point(87,102)]});
+  assert.equal(wordPos(),firstWordX+1,'27 CSS px on 320px phone should move one letter');
+  wordStart({changedTouches:[point(60,100)],touches:[point(60,100)]});
+  wordMove({touches:[point(60,100),point(80,100)]});
+  wordEnd({changedTouches:[point(130,100)]});
+  assert.equal(wordPos(),firstWordX+1,'two fingers must cancel accidental word shifts');
+  action('word-hint');
+  assert.match(elements.get('word-slots').textContent,/CAT/,'optional hint reveals correct spelling');
+  action('word-drop');
+  assert.ok(storage.has('crystal-word-rain-v1'),'word puzzle must checkpoint separately');
+  const wordState=JSON.parse(storage.get('crystal-word-rain-v1'));
+  assert.equal(wordState.sessions.en.language,'en');
+  action('word-lang','tr');
+  assert.match(elements.get('word-clue').textContent,/HONEY/,'Turkish practice uses English clues');
+  assert.match(elements.get('word-board-status').textContent,/Türkçe|Turkish/i);
+  action('word-stage','3');
+  assert.equal(elements.get('word-stagebar').dataset.stage,'1','locked learning stages cannot be skipped');
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  assert.match(elements.get('word-title').textContent,/Word Rain/);
+  action('home');
+  assert.equal(storage.get('crystal-kingdom-active-v1'),priorCampaign,'word mode cannot overwrite active campaign');
+  const beforeWord=JSON.parse(priorProgress),afterWord=JSON.parse(storage.get('crystal-kingdom-save-v1'));
+  for(const key of ['completed','unlockedLevel','coins','crystals','stars','totalScore','regions','achievements','daily'])assert.deepEqual(afterWord[key],beforeWord[key],`word mode must never alter campaign ${key}`);
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
   const save=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   save.unlockedLevel=21;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:save}));
@@ -211,12 +249,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   context.document.body={classList:{toggle:(name,enabled)=>{if(enabled)bodyClasses.add(name);else bodyClasses.delete(name);}}};
   vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-reload.js'});
   assert.equal(bodyClasses.has('reduce-motion'),true,'reduced-motion must be restored at app startup');
+  action('words');
+  assert.match(elements.get('word-clue').textContent,/HONEY/,'relaunch should restore independently selected Turkish lesson');
+  assert.match(elements.get('word-board-status').textContent,/Türkçe|Turkish/i);
+  assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.language,'en','the other language checkpoint must survive the restart');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
   const source=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','kingdom.css'),'utf8');
+  const wordCss=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
   assert.match(source,/id="kingdom-scene"/);
   assert.match(source,/css\/kingdom\.css/);
   assert.match(source,/class="restoration-/);
@@ -252,4 +295,11 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/data-stage="5"\].*restoration-path:before/,'fifth-tier 2.5D water garden needs a second nonanimated reflection');
   assert.match(css,/data-stage="5"\].*restoration-garden:before/,'final restoration should add a still frost blossom');
   assert.match(app,/cell\.charged\?'#d9ffeb'/,'charged well must remain visually distinguishable from closed shutter');
+  assert.match(source,/data-action="words"/,'word mode should be discoverable from the home screen');
+  assert.match(source,/id="word-canvas"/,'separate falling letter canvas should be accessible');
+  assert.match(source,/data-action="word-lang"/,'English and Turkish are independently selectable');
+  assert.match(source,/data-action="word-drop"/,'word mode needs thumb-size physical controls');
+  assert.match(source,/css\/word-rain\.css/,'new mode must work with bundled offline styles');
+  assert.match(wordCss,/word-rain/,'word mode should have a distinct calm 2.5D aesthetic');
+  assert.match(wordCss,/max-width:\s*360px/,'small screen word controls should not overflow');
 });

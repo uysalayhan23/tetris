@@ -1,0 +1,190 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const Words=require('../app/src/main/assets/js/word-rain.js');
+
+function place(game,column){
+  let active=game.getState().active;
+  while(active.x!==column){
+    assert.equal(game.move(Math.sign(column-active.x)),true,'the letter should be horizontally steerable');
+    active=game.getState().active;
+  }
+  return game.hardDrop();
+}
+
+test('English and Turkish have three offline learning stages with exact native-character clues',()=>{
+  for(const language of ['en','tr']){
+    for(const stage of [1,2,3]){
+      const g=Words.create({language,stage,seed:41});
+      const s=g.getState();
+      assert.equal(s.language,language);assert.equal(s.stage,stage);
+      assert.equal(s.board.length,12);assert.ok(s.board.every(row=>row.length===8));
+      assert.equal(s.targets.length,3);assert.ok(s.targets.every(w=>[...w.word].length>=3&&w.translation));
+      assert.equal(s.target.word,s.targets[0].word);
+      assert.equal(s.status,'playing');
+    }
+  }
+  assert.equal(Words.create({language:'tr',stage:1}).getState().targets[2].word,'GÜL');
+  assert.equal(Words.create({language:'en',stage:1}).getState().target.translation,'KEDİ');
+  assert.throws(()=>Words.create({language:'de'}),/language/i);
+  assert.throws(()=>Words.create({stage:4}),/stage/i);
+});
+
+test('one descending letter per piece spells CAT horizontally and clears only its three cells',()=>{
+  const g=Words.create({language:'en',stage:1,seed:9,queue:['C','A','T']});
+  assert.deepEqual([g.getState().active.value,g.getState().next],['C','A']);
+  place(g,0);place(g,1);
+  assert.equal(g.getState().wordsSolved,0);
+  const event=place(g,2),s=g.getState();
+  assert.equal(event.type,'word');assert.equal(event.word,'CAT');assert.equal(event.translation,'KEDİ');
+  assert.equal(s.wordsSolved,1);assert.equal(s.score,300);assert.equal(s.target.word,'SUN');
+  assert.ok(s.board.every(row=>row.every(cell=>cell===null)),'word must pop like a Tetris line, leaving no residue');
+  assert.equal(s.missStreak,0);
+});
+
+test('vertical Turkish words use real Unicode letters and only consecutive top-to-bottom matches',()=>{
+  const g=Words.create({language:'tr',stage:1,seed:8,queue:['L','A','B']});
+  place(g,2);place(g,2);const event=place(g,2);
+  assert.equal(event.type,'word');assert.equal(event.word,'BAL');
+  assert.equal(g.getState().target.translation,'SNOW','the next lesson must expose its English clue');
+  assert.ok(g.getState().board.every(row=>row.every(cell=>cell===null)));
+  const letters=Words.create({language:'tr',stage:1}).getState().targets[2].word;
+  assert.equal([...letters].join(''),'GÜL','native accents must never be removed to fit Tetris cells');
+});
+
+test('negative: diagonal, backwards, separated and invalid strings never fake a dictionary word',()=>{
+  const reverse=Words.create({language:'en',stage:1,queue:['T','A','C']});
+  place(reverse,0);place(reverse,1);const event=place(reverse,2);
+  assert.equal(event.type,'placed');assert.equal(reverse.getState().wordsSolved,0);
+  assert.equal(reverse.getState().missStreak,3);
+  const gap=Words.create({language:'en',stage:1,queue:['C','A','T']});
+  place(gap,0);place(gap,2);place(gap,4);
+  assert.equal(gap.getState().wordsSolved,0);
+  assert.equal(gap.getState().board[11][0],'C');assert.equal(gap.getState().board[11][4],'T');
+  const diagonal=Words.create({language:'en',stage:1,queue:['C','C','A','C','C','T']});
+  for(const col of [0,1,1,2,2,2])place(diagonal,col);
+  assert.equal(diagonal.getState().board[11][0],'C');
+  assert.equal(diagonal.getState().board[10][1],'A');
+  assert.equal(diagonal.getState().board[9][2],'T');
+  assert.equal(diagonal.getState().wordsSolved,0,'diagonal CAT must not pop as a valid vertical or horizontal word');
+  assert.throws(()=>Words.create({language:'en',queue:['!', 'CAT']}),/queue/i);
+});
+
+test('seven unsuccessful letters earn exactly one descending bomb; it clears its landing row only',()=>{
+  const g=Words.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  for(const x of [0,0,1,2,3,4,5])place(g,x);
+  let s=g.getState();
+  assert.equal(s.missStreak,7);assert.equal(s.active.kind,'bomb');assert.equal(s.bombsEarned,1);
+  assert.notEqual(s.next,'💣','one surprise bomb is queued, not an infinite second bomb');
+  assert.equal(s.bombsUsed,0);
+  const result=place(g,7);s=g.getState();
+  assert.equal(result.type,'bomb');assert.equal(result.row,11);
+  assert.equal(s.bombsUsed,1);assert.equal(s.bombsEarned,1);assert.equal(s.missStreak,0);
+  assert.equal(s.board[11][0],'C','the remaining letter above the cleared row must settle via gravity');
+  assert.ok(s.board.slice(0,11).every(row=>row.every(cell=>cell===null)));
+  assert.equal(s.wordsSolved,0,'bomb is recovery, not a fake word completion');
+  assert.equal(s.active.kind,'letter','no repeated free bombs after one blast');
+});
+
+test('valid word chains advance three targets and finish a stage without campaign rewards',()=>{
+  const g=Words.create({language:'en',stage:1,seed:12});
+  for(const target of ['CAT','SUN','DOG']){
+    let attempts=0;
+    while(g.getState().target?.word===target&&attempts++<40){
+      const s=g.getState();
+      if(s.active.kind==='bomb'){place(g,7);continue;}
+      const column=[...target].indexOf(s.active.value);
+      assert.ok(column>=0,'stage bag must provide only letters from the target word');
+      place(g,column);
+    }
+  }
+  assert.equal(g.getState().status,'won');assert.equal(g.getState().wordsSolved,3);
+  assert.equal(g.getState().score,900);
+  assert.equal(g.move(1),false);assert.equal(g.tick(9999),false);
+});
+
+test('all three Turkish words can be completed with native Ü and no Latin-only normalization',()=>{
+  const g=Words.create({language:'tr',stage:1,seed:33});
+  for(const target of ['BAL','KAR','GÜL']){
+    let count=0;
+    while(g.getState().target?.word===target&&count++<45){
+      const s=g.getState();
+      if(s.active.kind==='bomb'){place(g,7);continue;}
+      const column=[...target].indexOf(s.active.value);
+      assert.ok(column>=0);place(g,column);
+    }
+  }
+  assert.equal(g.getState().status,'won');
+  assert.equal(g.getState().lastEvent.word,'GÜL');
+  assert.equal(g.getState().score,900);
+});
+
+test('each of six bilingual learning stages has a real controller-only winning path, including repeated letters',()=>{
+  for(const language of ['en','tr'])for(const stage of [1,2,3]){
+    const g=Words.create({language,stage,seed:17});
+    for(const {word} of g.getState().targets){
+      let tries=0;
+      while(g.getState().target?.word===word&&tries++<48){
+        const s=g.getState();
+        if(s.active.kind==='bomb'){place(g,7);continue;}
+        const lane=[...word].findIndex((char,x)=>char===s.active.value&&s.board[11][x]===null);
+        assert.ok(lane>=0,`${language}/${stage} ${word}: the next letter must fit an unfilled column`);
+        place(g,lane);
+      }
+    }
+    assert.equal(g.getState().status,'won',`${language} stage ${stage} must be solvable with the true falling-letter controls`);
+    assert.equal(g.getState().wordsSolved,3);
+  }
+});
+
+test('after a seven-miss rescue bomb, the actual word path remains solvable',()=>{
+  const g=Words.create({language:'en',stage:1,seed:17,queue:Array(7).fill('C')});
+  for(let x=0;x<7;x++)place(g,x);
+  place(g,7);
+  assert.ok(g.getState().board.every(row=>row.every(c=>c===null)));
+  let attempts=0;
+  while(g.getState().target?.word==='CAT'&&attempts++<12){
+    const s=g.getState(),lane=[...'CAT'].indexOf(s.active.value);
+    assert.ok(lane>=0);place(g,lane);
+  }
+  assert.equal(g.getState().wordsSolved,1,'bomb must recover the board without granting a free word');
+  assert.equal(g.getState().target.word,'SUN');
+});
+
+test('a saved surprise bomb restores as one piece and does not clone campaign progress',()=>{
+  const g=Words.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  for(let x=0;x<7;x++)place(g,x);
+  const restored=Words.fromCheckpoint(JSON.parse(JSON.stringify(g.toCheckpoint())));
+  assert.equal(restored.getState().active.kind,'bomb');
+  assert.notEqual(restored.getState().next,'💣');
+  place(restored,7);
+  assert.equal(restored.getState().bombsUsed,1);
+  assert.equal(restored.getState().active.kind,'letter');
+  assert.equal(g.getState().bombsUsed,0,'restored bonus cannot mutate the source state');
+});
+
+test('real timed gravity descends, pauses and resumes without skipping multiple letters',()=>{
+  const g=Words.create({language:'en',stage:2,queue:['B','O','O','K']});
+  const start=g.getState().active.y;
+  assert.equal(g.tick(600),true);assert.equal(g.getState().active.y,start);
+  assert.equal(g.tick(900),true);assert.equal(g.getState().active.y,start+1);
+  assert.equal(g.pause(),true);assert.equal(g.tick(9999),false);
+  assert.equal(g.getState().active.y,start+1);
+  assert.equal(g.resume(),true);assert.equal(g.tick(1500),true);
+  assert.equal(g.getState().active.y,start+2);
+});
+
+test('strict word checkpoint round-trips a live puzzle and rejects corrupted/foreign fields',()=>{
+  const g=Words.create({language:'tr',stage:1,seed:18,queue:['B','A','L']});place(g,0);
+  const source=g.toCheckpoint(),saved=JSON.parse(JSON.stringify(source));
+  const revived=Words.fromCheckpoint(saved);
+  assert.deepEqual(revived.getState(),g.getState());
+  place(revived,1);place(revived,2);
+  assert.equal(revived.getState().wordsSolved,1);
+  assert.equal(g.getState().wordsSolved,0,'checkpoint round-trip must not alias the active game');
+  for(const broken of [
+    {...source,version:2},{...source,language:'de'},{...source,stage:99},
+    {...source,board:[['X']]},{...source,score:-1},{...source,wordsSolved:8},
+    {...source,active:{kind:'bomb',x:Infinity,y:0}},
+    {...source,queue:['X']}
+  ])assert.throws(()=>Words.fromCheckpoint(broken),/checkpoint/i);
+});
