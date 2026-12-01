@@ -70,6 +70,16 @@ test('Twin Moon Bloom names both perpendicular rays and the single earned reward
     assert.match(win,/CAT.*75.*375/,'an earned twin bloom names the honest reward and final score');
   }
 });
+test('Moon Word Bridge speaks earned partial progress in two languages without revealing the hidden word',()=>{
+  for(const [key,tr,en] of [
+    ['words.bridgeHorizontal',/yatay.*2.*3/i,/horizontal.*2.*3/i],
+    ['words.bridgeVertical',/dikey.*2.*3/i,/vertical.*2.*3/i]
+  ]){
+    assert.match(I18n.t(key,'tr',{n:2,total:3}),tr);
+    assert.match(I18n.t(key,'en',{n:2,total:3}),en);
+    assert.doesNotMatch(I18n.t(key,'en',{n:2,total:3}),/CAT|BAL|GÜL|APPLE/,'a partial route must not reveal the solution');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

@@ -117,11 +117,39 @@
       }
       return horizontal||vertical;
     }
+    _wordBridgePreview(fullWord){
+      // A truthful, purely visual scaffold. Unlike a match, it never changes
+      // the board, awards points or enters a versioned learning checkpoint.
+      const active=this.active,target=this._target();
+      if(fullWord||active?.kind!=='letter'||!target)return null;
+      const letters=[...target.word];
+      if(letters.length<3)return null;
+      let row=active.y;
+      while(this._free(active.x,row+1))row++;
+      for(let filled=letters.length-1;filled>=2;filled--){
+        for(const part of ['prefix','suffix']){
+          const segment=part==='prefix'?letters.slice(0,filled):letters.slice(-filled);
+          for(const [dx,dy,orientation] of [[1,0,'horizontal'],[0,1,'vertical']]){
+            for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
+              if(x+dx*(filled-1)>=WIDTH||y+dy*(filled-1)>=HEIGHT)continue;
+              const cells=segment.map((_,i)=>[x+dx*i,y+dy*i]);
+              if(!cells.some(([cx,cy])=>cx===active.x&&cy===row))continue;
+              if(segment.every((letter,i)=>{
+                const [cx,cy]=cells[i];
+                return (cx===active.x&&cy===row?active.value:this.board[cy][cx])===letter;
+              }))return {row,column:active.x,orientation,part,filled,total:letters.length,cells};
+            }
+          }
+        }
+      }
+      return null;
+    }
     getState(){
+      const wordPreview=this._wordPreview();
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         bombPreview:this._bombPreview(),
-        wordPreview:this._wordPreview(),
+        wordPreview,bridgePreview:this._wordBridgePreview(wordPreview),
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,weaveBridge:this.weaveBridge,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};

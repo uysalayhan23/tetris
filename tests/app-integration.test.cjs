@@ -52,6 +52,17 @@ test('Twin Moon Bloom keeps a distinct static cross-beam confirmation and readab
   assert.match(css,/word-game-region\[data-twin="true"\]/,'an honest cross gains its own still moonstone board state');
   assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*word-feedback\[data-fork/s,'320px rewards must wrap in both languages');
 });
+test('Moon Word Bridge has low-glare, 320px-wrapped, spoken progress without taking away the Moon Bloom panel',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(html,/id="word-path-preview"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(html,/id="word-bloom-preview"/,'the previous complete-word cue must remain available');
+  assert.match(app,/s\.bridgePreview/,'the display must use actual positional game calculations');
+  assert.match(css,/\.word-path-preview\[hidden\]/,'inactive scaffolds should not consume mobile height');
+  assert.match(css,/word-game-region\[data-word-path="true"\]/,'a still, separate moonstone frame signals a partial path');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-path-preview/s,'320px progress messages must wrap naturally');
+});
 
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');

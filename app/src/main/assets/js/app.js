@@ -215,6 +215,16 @@
         }
         ctx.restore();
       }
+      if(s.bridgePreview){
+        ctx.save();
+        // Silver moonstone paths guide partial spelling without flashing.
+        for(const [x,y] of s.bridgePreview.cells){
+          ctx.fillStyle='rgba(158,228,220,.11)';ctx.fillRect(x*cell,y*cell,cell,cell);
+          ctx.strokeStyle='rgba(181,246,235,.56)';ctx.lineWidth=1.5;
+          ctx.strokeRect(x*cell+3,y*cell+3,cell-6,cell-6);
+        }
+        ctx.restore();
+      }
       s.board.forEach((row,y)=>row.forEach((letter,x)=>{if(letter)drawWordTile(ctx,x,y,cell,letter);}));
       if(s.active){
         let ghostY=s.active.y;
@@ -254,6 +264,7 @@
     if($('word-game-region'))$('word-game-region').dataset.relay=String(Boolean(s.weaveRelay));
     if($('word-game-region'))$('word-game-region').dataset.bridge=String(Boolean(s.weaveBridge));
     if($('word-game-region'))$('word-game-region').dataset.bloom=String(Boolean(s.wordPreview));
+    if($('word-game-region'))$('word-game-region').dataset.wordPath=String(Boolean(s.bridgePreview));
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -272,6 +283,12 @@
       $('word-bloom-preview').hidden=!bloom;
       if(bloom&&$('word-bloom-preview').textContent!==bloomText)$('word-bloom-preview').textContent=bloomText;
     }
+    const bridge=s.bridgePreview;
+    const bridgeText=bridge?t(bridge.orientation==='vertical'?'words.bridgeVertical':'words.bridgeHorizontal',{n:bridge.filled,total:bridge.total}):'';
+    if($('word-path-preview')){
+      $('word-path-preview').hidden=!bridge;
+      if(bridge&&$('word-path-preview').textContent!==bridgeText)$('word-path-preview').textContent=bridgeText;
+    }
     if($('word-weave-relay')){
       $('word-weave-relay').hidden=!(s.weaveRelay||s.weaveBridge);
       if(s.weaveRelay||s.weaveBridge){const message=t(s.weaveBridge?'words.weaveBridge':'words.weaveRelay');if($('word-weave-relay').textContent!==message)$('word-weave-relay').textContent=message;}
@@ -280,7 +297,7 @@
     if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}${blast?' · '+blastText:''}`);}
     if($('word-board-status'))$('word-board-status').textContent=t('words.boardStatus',{language:t('words.'+(s.language==='en'?'english':'turkish')),stage:t('words.stage'),n:s.stage});
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
-    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece}${blast?' · '+blastText:''}${bloom?' · '+bloomText:''} · ${comboText} · ${reviewText}`);
+    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece}${blast?' · '+blastText:''}${bloom?' · '+bloomText:''}${bridge?' · '+bridgeText:''} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
     if(s.lastEvent?.forkBonus)feedback=t('words.foundFork',{word:s.lastEvent.word,meaning:s.lastEvent.translation,fork:s.lastEvent.forkBonus,points:s.lastEvent.points});
     else if(s.lastEvent?.bridgeBonus)feedback=t('words.foundBridge',{word:s.lastEvent.word,meaning:s.lastEvent.translation,bridge:s.lastEvent.bridgeBonus});

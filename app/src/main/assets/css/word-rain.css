@@ -114,3 +114,8 @@
 .word-game-region[data-twin="true"] .word-board-frame{border-color:#ffe6b7;box-shadow:0 0 0 2px #a3d5b9,0 9px 0 #435674,0 16px 24px #051326a8,inset 0 0 18px #f1efc65e}
 .word-feedback[data-fork="true"]{color:#f9ffdf;border-color:#fae0aab8;background:linear-gradient(125deg,#6a6c83,#456e79);font-weight:900;overflow-wrap:anywhere}
 @media(max-width:360px){.word-feedback[data-fork="true"]{min-height:48px;padding:10px 8px;line-height:1.65;white-space:normal;overflow-wrap:anywhere}}
+/* Moon Word Bridge: an earned, static silver inlay for genuine unfinished paths. */
+.word-path-preview{box-sizing:border-box;max-width:460px;min-height:44px;margin:0 auto 10px;padding:10px 12px;text-align:center;font-size:11px;font-weight:850;line-height:1.6;color:#def9ef;border:1px solid #afe9df8c;border-radius:12px;background:radial-gradient(circle at 12% 0,#c4fff21a,transparent 52%),linear-gradient(110deg,#426875,#3c5679);box-shadow:inset 0 1px #e4fff54a,0 3px 0 #24384f;overflow-wrap:anywhere}
+.word-path-preview[hidden]{display:none!important}
+.word-game-region[data-word-path="true"] .word-board-frame{border-color:#a6d9d0;box-shadow:0 0 0 2px #6a9f9c,0 9px 0 #28455f,0 16px 24px #051326a8,inset 0 0 13px #a9e9d03a}
+@media(max-width:360px){.word-path-preview{min-height:48px;padding:10px 8px;line-height:1.7;white-space:normal;font-size:11px;overflow-wrap:anywhere}}

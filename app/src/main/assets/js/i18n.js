@@ -52,6 +52,8 @@
     'words.bloomHorizontal':['✦ Ay Çiçeği: yatay hedefi tamamlamak için bu harfi bırak.','✦ Moon Bloom: horizontal target completes when you drop this letter.'],
     'words.bloomVertical':['✦ Ay Çiçeği: dikey hedefi tamamlamak için bu harfi bırak.','✦ Moon Bloom: vertical target completes when you drop this letter.'],
     'words.bloomCross':['✣ İkiz Ay Çiçeği: yatay ve dikey ışık yollarını birlikte tamamlamak için bırak.','✣ Twin Moon Bloom: drop to complete the horizontal and vertical light paths together.'],
+    'words.bridgeHorizontal':['✧ Ay Sözcük Köprüsü: yatay {n}/{total} harf hazır; devamını oluştur.','✧ Moon Word Bridge: horizontal {n}/{total} letters in place; keep building.'],
+    'words.bridgeVertical':['✧ Ay Sözcük Köprüsü: dikey {n}/{total} harf hazır; devamını oluştur.','✧ Moon Word Bridge: vertical {n}/{total} letters in place; keep building.'],
     'words.bombSwitch':['↔ / ↕ / ✣ Bomba yönünü değiştir','↔ / ↕ / ✣ Switch bomb direction'],
     'words.bombColumnUsed':['Bomba sütun {n} üzerinde patladı!','Bomb cleared column {n}!'],
     'words.bombPrismUsed':['Ay Prizması satır {row} ve sütun {column} çizgilerini temizledi!','Moon Prism cleared row {row} and column {column}!'],

@@ -30,6 +30,51 @@ test('Moon Lantern teaches with three graduated Unicode-safe hints, never touchi
   assert.equal(JSON.stringify(game.toCheckpoint()),before,'hint UI must not persist any learning or answer field');
 });
 
+test('Moon Word Bridge reveals only a real unfinished CAT prefix and yields to a full Moon Bloom',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['C','A','T']});
+  place(g,0);
+  assert.equal(g.getState().bridgePreview,null,'one letter is not a meaningful scaffold');
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  const checkpoint=JSON.stringify(g.toCheckpoint());
+  assert.deepEqual(g.getState().bridgePreview,{row:11,column:1,orientation:'horizontal',part:'prefix',filled:2,total:3,cells:[[0,11],[1,11]]});
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'the bridge must be a read-only, unsaved optical forecast');
+  assert.equal(Object.hasOwn(g.toCheckpoint(),'bridgePreview'),false);
+  g.hardDrop();
+  assert.equal(g.getState().wordsSolved,0,'a partial scaffold cannot grant a word or score');
+  while(g.getState().active.x>2)assert.equal(g.move(-1),true);
+  assert.equal(g.getState().bridgePreview,null,'a complete word must use the honest Moon Bloom instead');
+  assert.equal(g.getState().wordPreview.orientation,'horizontal');
+  assert.equal(g.hardDrop().word,'CAT');
+});
+
+test('Moon Word Bridge teaches actual Turkish bottom-up suffixes and longer English prefixes',()=>{
+  const tr=Words.create({language:'tr',stage:1,queue:['L','A','B']});
+  place(tr,2);
+  assert.equal(tr.move(-1),true);
+  assert.deepEqual(tr.getState().bridgePreview,{row:10,column:2,orientation:'vertical',part:'suffix',filled:2,total:3,cells:[[2,10],[2,11]]},'AL must be recognized as the bottom-up suffix of BAL');
+  assert.equal(tr.getState().wordsSolved,0);
+  tr.hardDrop();
+  assert.equal(tr.move(-1),true);
+  assert.equal(tr.getState().bridgePreview,null,'a valid vertical BAL should be the full bloom');
+  assert.equal(tr.getState().wordPreview.orientation,'vertical');
+  const en=Words.create({language:'en',stage:3,queue:['A','P','P']});
+  place(en,0);place(en,1);assert.equal(en.move(-1),true);
+  assert.deepEqual(en.getState().bridgePreview,{row:11,column:2,orientation:'horizontal',part:'prefix',filled:3,total:5,cells:[[0,11],[1,11],[2,11]]},'a longer word must show honest three-of-five progress');
+});
+
+test('negative: Moon Word Bridge never projects a wrong, diagonal, forged or bomb letter',()=>{
+  const g=Words.create({language:'en',queue:['C','T','A']});
+  place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  assert.equal(g.getState().bridgePreview,null,'CT is not a CAT prefix or suffix');
+  const forged={...g.toCheckpoint(),bridgePreview:{filled:3,total:3,cells:[[0,0]]}};
+  assert.equal(Words.fromCheckpoint(forged).getState().bridgePreview,null,'saved display-only fields never create progress');
+  const misses=Words.create({language:'en',queue:Array(7).fill('C')});
+  for(const lane of [0,0,1,2,3,4,5])place(misses,lane);
+  assert.equal(misses.getState().active.kind,'bomb');
+  assert.equal(misses.getState().bridgePreview,null,'a recovery bomb cannot masquerade as a letter bridge');
+});
+
 test('Moon Bloom forecasts an honest horizontal word pop without moving a single saved letter',()=>{
   const g=Words.create({language:'en',stage:1,queue:['C','A','T']});
   assert.equal(g.getState().wordPreview,null,'an isolated falling letter must not announce a bloom');
