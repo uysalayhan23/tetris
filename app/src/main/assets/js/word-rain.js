@@ -42,7 +42,7 @@
       this.board=Array.from({length:HEIGHT},()=>Array(WIDTH).fill(null));
       this._rng=(seed>>>0)||1;this.queue=queue?queue.slice():[];
       this.wordsSolved=0;this.score=0;this.missStreak=0;this.bombsEarned=0;this.bombsUsed=0;
-      this.combo=0;this.bestCombo=0;this.reviewDue=[];
+      this.combo=0;this.bestCombo=0;this.reviewDue=[];this.prismEcho=0;
       this.status='playing';this.elapsed=0;this.lastEvent=null;this.active=null;this._spawn();
     }
     _random(){this._rng=(Math.imul(1664525,this._rng)+1013904223)>>>0;return this._rng;}
@@ -69,7 +69,7 @@
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
-        combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
+        combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};
     }
     _free(x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!this.board[y][x];}
@@ -106,7 +106,7 @@
         for(let y=HEIGHT-1;y>=0;y--)if(this.board[y][x]!==null){const letter=this.board[y][x];this.board[y][x]=null;this.board[bottom--][x]=letter;}
       }
     }
-    _resolve(){
+    _resolve(echoEligible=false){
       let first=null;
       for(let n=0;n<HEIGHT*WIDTH;n++){
         const found=this._findMatch();if(!found)break;
@@ -118,14 +118,15 @@
           this.combo=Math.min(3,this.combo+1);this.bestCombo=Math.max(this.bestCombo,this.combo);
         }else this.combo=0;
         const comboBonus=target?50*(this.combo-1):0;
-        const points=coords.length*(target?100:30)+comboBonus;
+        const echoBonus=target&&echoEligible&&n===0?80:0;
+        const points=coords.length*(target?100:30)+comboBonus+echoBonus;
         this.score+=points;
         if(target){
           if(this.wordsSolved<this.targets.length)this.wordsSolved++;
           else this.reviewDue.shift();
           this.queue=[];
         }
-        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,points,comboBonus,combo:this.combo};
+        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,points,comboBonus,echoBonus,combo:this.combo};
         if(this.wordsSolved===this.targets.length&&!this.reviewDue.length){this.status='won';break;}
       }
       return first;
@@ -138,13 +139,16 @@
         if(axis==='row'||axis==='cross')this.board[row].fill(null);
         if(axis==='column'||axis==='cross')for(let y=0;y<HEIGHT;y++)this.board[y][column]=null;
         this._settle();this.bombsUsed++;this.missStreak=0;
-        this.combo=0;
+        this.combo=0;this.prismEcho=0;
         if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
         event=axis==='row'?{type:'bomb',axis,row}:axis==='column'?{type:'bomb',axis,column}:{type:'bomb',axis,row,column};
         this._resolve();
+        if(axis==='cross'&&this.status==='playing'&&this._target())this.prismEcho=Math.min(7,[...this._target().word].length);
       }else{
         this.board[this.active.y][this.active.x]=this.active.value;
-        event=this._resolve();
+        event=this._resolve(this.prismEcho>0);
+        if(event?.type==='word')this.prismEcho=0;
+        else this.prismEcho=Math.max(0,this.prismEcho-1);
         this.missStreak=event?0:this.missStreak+1;
         if(!event)event={type:'placed'};
       }
@@ -177,7 +181,7 @@
     toCheckpoint(){
       return {version:1,language:this.language,stage:this.stage,practiceWord:this.practiceWord,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
         queue:this.queue.slice(),rng:this._rng,wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,
-        bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),
+        bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),
         status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
     }
   }
@@ -190,10 +194,13 @@
     const targets=practiceWord?PACKS[cp.language][cp.stage-1].filter(entry=>entry.word===practiceWord):PACKS[cp.language][cp.stage-1];
     // The v1 format is deliberately additive; old offline checkpoints omit these fields.
     const combo=cp.combo===undefined?0:cp.combo,bestCombo=cp.bestCombo===undefined?0:cp.bestCombo;
+    const prismEcho=cp.prismEcho===undefined?0:cp.prismEcho;
     const reviewDue=cp.reviewDue===undefined?[]:cp.reviewDue;
     const current=targets[cp.wordsSolved]||targets[reviewDue?.[0]];
     const bombThreshold=current?Math.max(BOMB_AFTER,[...current.word].length+1):BOMB_AFTER;
-    if(!integer(combo,0,3)||!integer(bestCombo,combo,3)||!Array.isArray(reviewDue)||reviewDue.length>targets.length||
+    if(!integer(combo,0,3)||!integer(bestCombo,combo,3)||!integer(prismEcho,0,Math.min(7,[...(current?.word||'')].length))||
+      (prismEcho>0&&(cp.bombsUsed<3||!['playing','paused'].includes(cp.status)))||
+      !Array.isArray(reviewDue)||reviewDue.length>targets.length||
       reviewDue.length>cp.bombsUsed||
       !reviewDue.every((index,i)=>integer(index,0,Math.min(cp.wordsSolved,targets.length-1))&&(i===0||reviewDue[i-1]<index)))fail();
     if(!integer(cp.wordsSolved,0,targets.length)||!integer(cp.rng,0,0xffffffff)||!integer(cp.score,0,1e8)||!integer(cp.missStreak,0,100000)||
@@ -215,7 +222,7 @@
     if(game.active?.kind==='bomb'&&game.active.axis===undefined)game.active.axis='row';
     game.queue=cp.queue.slice();game._rng=cp.rng;
     game.wordsSolved=cp.wordsSolved;game.score=cp.score;game.missStreak=cp.missStreak;game.bombsEarned=cp.bombsEarned;
-    game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.reviewDue=reviewDue.slice();
+    game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.prismEcho=prismEcho;game.reviewDue=reviewDue.slice();
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }

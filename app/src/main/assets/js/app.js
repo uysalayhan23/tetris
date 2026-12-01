@@ -212,6 +212,11 @@
     if($('word-game-region'))$('word-game-region').dataset.tier=String(s.stage);
     if($('word-game-region'))$('word-game-region').dataset.practice=String(Boolean(wordPractice));
     if($('word-game-region'))$('word-game-region').dataset.prism=String(s.active?.axis==='cross');
+    if($('word-game-region'))$('word-game-region').dataset.echo=String(s.prismEcho>0);
+    if($('word-prism-echo')){
+      $('word-prism-echo').hidden=s.prismEcho<=0;
+      if(s.prismEcho>0){const message=t('words.prismEcho',{n:s.prismEcho});if($('word-prism-echo').textContent!==message)$('word-prism-echo').textContent=message;}
+    }
     const bombSwitch=$('word-bomb-switch');
     if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}`);}
     if($('word-board-status'))$('word-board-status').textContent=t('words.boardStatus',{language:t('words.'+(s.language==='en'?'english':'turkish')),stage:t('words.stage'),n:s.stage});
@@ -222,7 +227,7 @@
     else if(s.status==='lost')feedback=t('words.lost');
     else if(s.active?.kind==='bomb')feedback=`${bombName(s.active.axis)} · ${t('words.bombSwitch')}`;
     else if(s.reviewing)feedback=t('words.reviewing');
-    else if(s.lastEvent?.type==='word')feedback=t(s.lastEvent.comboBonus?'words.foundCombo':'words.found',{word:s.lastEvent.word,meaning:s.lastEvent.translation,combo:s.combo,bonus:s.lastEvent.comboBonus});
+    else if(s.lastEvent?.type==='word')feedback=t(s.lastEvent.echoBonus?'words.foundEcho':s.lastEvent.comboBonus?'words.foundCombo':'words.found',{word:s.lastEvent.word,meaning:s.lastEvent.translation,combo:s.combo,bonus:s.lastEvent.comboBonus,echo:s.lastEvent.echoBonus});
     else if(s.lastEvent?.type==='bomb')feedback=s.lastEvent.axis==='cross'?t('words.bombPrismUsed',{row:s.lastEvent.row+1,column:s.lastEvent.column+1}):s.lastEvent.axis==='column'?t('words.bombColumnUsed',{n:s.lastEvent.column+1}):t('words.bombUsed',{n:s.lastEvent.row+1});
     if($('word-feedback')&&$('word-feedback').textContent!==feedback)$('word-feedback').textContent=feedback;
     if($('word-feedback'))$('word-feedback').dataset.prism=String(s.lastEvent?.type==='bomb'&&s.lastEvent.axis==='cross');
@@ -235,8 +240,16 @@
       $('word-mastery-toggle').textContent=t(wordMastery.enabled?'words.masteryToggleOn':'words.masteryToggleOff');
     }
     const mastery=wordMastery.getSummary(s.language,Date.now());
+    if($('word-mastery-panel'))$('word-mastery-panel').dataset.growth=String(mastery.learned>=6?3:mastery.learned>=3?2:mastery.learned>=1?1:0);
     const masteryText=t('words.masteryStatus',mastery)+(wordMastery.enabled?'':` · ${t('words.masteryDisabled')}`);
     if($('word-mastery-summary')&&$('word-mastery-summary').textContent!==masteryText)$('word-mastery-summary').textContent=masteryText;
+    const nextReview=wordMastery.getNextReview(s.language,Date.now());
+    const nextText=!wordMastery.enabled&&mastery.learned>0?t('words.nextReviewOff'):
+      !nextReview?t('words.nextReviewEmpty'):
+      nextReview.remainingHours===0?t('words.nextReviewNow',{word:nextReview.word}):
+      nextReview.remainingHours>=24?t('words.nextReviewDays',{word:nextReview.word,n:Math.ceil(nextReview.remainingHours/24)}):
+      t('words.nextReviewHours',{word:nextReview.word,n:nextReview.remainingHours});
+    if($('word-next-review')&&$('word-next-review').textContent!==nextText)$('word-next-review').textContent=nextText;
     const garden=wordMastery.getGarden(s.language,Date.now());
     const questMarkup=garden.quests.map(q=>`<div class="word-daily-quest" role="listitem" data-quest="${q.id}" data-complete="${q.complete}"><span>${html(t(q.id==='learn'?'words.questLearn':'words.questReview'))}</span><strong>${q.progress}/${q.goal} ${q.complete?'✦':'◇'}</strong></div>`).join('');
     if($('word-daily-quests')&&$('word-daily-quests').innerHTML!==questMarkup)$('word-daily-quests').innerHTML=questMarkup;

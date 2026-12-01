@@ -185,6 +185,9 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('word-review').textContent,/Tekrar\s+0/,'repetition schedule should be visible');
   assert.match(elements.get('word-rain-note').textContent,/7/,'rescue threshold should be explained on screen');
   assert.equal(elements.get('word-game-region').dataset.tier,'1','stage-specific still 2.5D accents must be data driven');
+  assert.equal(elements.get('word-mastery-panel').dataset.growth,'0','unlearned gardens begin in a still dormant restoration tier');
+  assert.equal(elements.get('word-prism-echo').hidden,true,'an unearned prism bonus should not distract a new player');
+  assert.match(elements.get('word-next-review').textContent,/İlk gerçek sözcüğünü/,'before learning, the schedule should explain its opt-in path');
   assert.match(elements.get('word-active').textContent,/[A-Z]/);
   assert.match(elements.get('word-board-status').textContent,/İngilizce|English/i);
   assert.match(wordCanvasAttrs.get('aria-label'),/Sütun\s+\d/i,'screen readers need current falling letter column, not only a canvas title');
@@ -291,6 +294,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('words');
   assert.equal(elements.get('word-review-start').hidden,false,'a genuinely due word must unlock the optional review');
   assert.match(elements.get('word-mastery-map').innerHTML,/BAHÇE/);
+  assert.equal(elements.get('word-mastery-panel').dataset.growth,'1','a genuinely studied word lights up the first restoration tier');
+  assert.match(elements.get('word-next-review').textContent,/BAHÇE/,'the next genuinely due word must be explained without network');
   const lesson=storage.get('crystal-word-rain-v1');
   action('word-review-start');
   assert.match(elements.get('word-progress').textContent,/0\s*\/\s*1/,'review reconstructs one actual falling-word target');
@@ -317,6 +322,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   }
   assert.match(elements.get('word-progress').textContent,/1\s*\/\s*1/,'the correct word must actually be reconstructed');
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).records.tr.BAHÇE.level,2,'real practice should schedule a longer next interval');
+  assert.match(elements.get('word-next-review').textContent,/gün sonra/i,'finishing review must announce a later date, not a reward claim');
   assert.equal(storage.has('crystal-word-review-v1'),false,'successful review must clear the temporary practice snapshot');
   assert.equal(elements.get('word-review-start').hidden,true,'review is no longer due today');
   action('word-review-return');
@@ -338,6 +344,19 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('word-bomb-switch');
   assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.active.axis,'column');
   assert.match(wordCanvasAttrs.get('aria-label'),/Sütun bombası/);
+  action('home');
+  const echoSave=JSON.parse(storage.get('crystal-word-rain-v1'));
+  const echoCp=context.CrystalWordRain.create({language:'en',stage:1}).toCheckpoint();
+  echoCp.bombsEarned=3;echoCp.bombsUsed=3;echoCp.prismEcho=2;echoCp.reviewDue=[0];
+  echoSave.sessions.en=echoCp;echoSave.language='en';
+  storage.set('crystal-word-rain-v1',JSON.stringify(echoSave));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-prism-echo.js'});
+  action('words');
+  assert.equal(elements.get('word-prism-echo').hidden,false,'active echo should use a visible screen-reader status');
+  assert.match(elements.get('word-prism-echo').textContent,/Ay Prizması Yankısı.*2 harf/);
+  assert.equal(elements.get('word-game-region').dataset.echo,'true','active pulse restores a calm still 2.5D rim');
+  action('word-drop');
+  assert.match(elements.get('word-prism-echo').textContent,/1 harf/,'a real unmatched letter must consume one chance');
   action('home');
   const campaignBeforeCorrupt=storage.get('crystal-kingdom-active-v1');
   const dueAcademy=context.CrystalWordMastery.create();dueAcademy.setEnabled(true);
@@ -364,6 +383,8 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(source,/id="word-achievement-garden"/,'achievements must be included in the offline document');
   assert.match(source,/id="word-guide"/,'instructions must remain bundled for offline readers');
   assert.match(wordCss,/@media\(max-width:360px\).*word-daily-quest/s,'daily goals must wrap below a 320px phone');
+  assert.match(source,/id="word-prism-echo"[^>]*aria-live="polite"/,'the temporary prism echo must be readable without color perception');
+  assert.match(wordCss,/word-mastery-panel\[data-growth="3"\]/,'learning should visibly restore the word garden through a third still tier');
   assert.match(source,/id="kingdom-scene"/);
   assert.match(source,/css\/kingdom\.css/);
   assert.match(source,/class="restoration-/);

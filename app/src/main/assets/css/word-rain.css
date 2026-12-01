@@ -59,4 +59,11 @@
 .word-guide p{margin:5px 0 7px;color:#d3e3ec}
 .word-game-region[data-prism="true"] .word-board-frame{border-color:#c3f3d6;box-shadow:0 0 0 2px #79afbd,0 9px 0 #253f62,0 16px 24px #08162eab,inset 0 0 16px #ddf6bd49}
 .word-feedback[data-prism="true"]{color:#f4ffcc;background:linear-gradient(125deg,#466d78,#495b83);border-color:#d0eab4}
+.word-prism-echo{max-width:460px;min-height:44px;margin:0 auto 10px;padding:10px 13px;border-radius:12px;border:1px solid #caeec08c;background:linear-gradient(120deg,#416c78,#465781);color:#f4ffd6;text-align:center;font-size:11px;line-height:1.5;font-weight:850;box-shadow:inset 0 2px #dcfff025,0 4px 0 #1c314f}
+.word-prism-echo[hidden]{display:none}
+.word-game-region[data-echo="true"] .word-board-frame{border-color:#d9e9ba;box-shadow:0 0 0 2px #93bbaa,0 9px 0 #2b4568,0 15px 22px #091632ad,inset 0 0 16px #edffc344}
+.word-mastery-panel[data-growth="1"]{background:radial-gradient(ellipse at 14% 4%,#b9edc02d,transparent 55%),linear-gradient(140deg,#3b526d,#293e61)}
+.word-mastery-panel[data-growth="2"]{border-color:#c6e7bd95;background:radial-gradient(ellipse at 36% 0,#e8e7b740,transparent 63%),linear-gradient(140deg,#465a77,#2c4566)}
+.word-mastery-panel[data-growth="3"]{border-color:#f2e0b4ad;background:radial-gradient(ellipse at 48% -8%,#f6dfa858,transparent 72%),linear-gradient(140deg,#546783,#355579);box-shadow:inset 0 2px #fffbcc66,0 8px 19px #10162d6e}
+.word-next-review{margin:0 0 11px;padding:9px 10px;border:1px solid #d4e8b17c;border-radius:10px;background:linear-gradient(115deg,#465f7e,#36496a);color:#f2f4d7;font-size:11px;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
 @media(max-width:360px){.word-daily-quests{gap:5px}.word-daily-quest{padding:7px;min-height:70px}.word-garden-badges{gap:5px}.word-garden-badge{padding:7px 5px;font-size:10px}.word-guide{padding:9px 10px}}

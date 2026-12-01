@@ -63,6 +63,16 @@
       ];
       return {dayKey,enabled:this.enabled,badges,quests};
     }
+    getNextReview(language,now){
+      if(!validLanguage(language)||!validTime(now))throw new RangeError('Invalid next word review query');
+      if(!this.enabled)return null;
+      const pending=entries[language].filter(({word})=>Boolean(this.records[language][word]))
+        .map(item=>({...item,dueAt:this.records[language][item.word].dueAt}))
+        .sort((a,b)=>a.dueAt-b.dueAt||a.stage-b.stage||a.word.localeCompare(b.word));
+      if(!pending.length)return null;
+      const {word,stage,dueAt}=pending[0];
+      return {word,stage,dueAt,remainingHours:Math.ceil(Math.max(0,dueAt-now)/3600000)};
+    }
     toCheckpoint(){
       const records=empty();
       for(const language of ['en','tr'])for(const [word,record] of Object.entries(this.records[language]))records[language][word]={...record};

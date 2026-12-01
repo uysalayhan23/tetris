@@ -383,6 +383,40 @@ test('negative: a saved prism blast cannot be counterfeited on an early or ordin
   assert.throws(()=>Words.fromCheckpoint({...bomb.toCheckpoint(),active:{...bomb.getState().active,axis:'cross'}}),/checkpoint/i);
 });
 
+test('a real prism rescue charges a short letter-based echo window; only a correct next word earns its small bonus',()=>{
+  const cp=Words.create({language:'en',stage:1}).toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const game=Words.fromCheckpoint(cp);
+  for(const lane of [0,1,2,3,4,5,6])place(game,lane);
+  assert.equal(game.getState().active.axis,'cross');
+  place(game,7);
+  assert.equal(game.getState().prismEcho,3,'three correct-letter opportunities after an earned prism');
+  game.queue=['A','T']; // Deterministic next two valid letters after a rescued C.
+  const current=game.getState().active.value;
+  place(game,[...'CAT'].indexOf(current));
+  assert.equal(game.getState().prismEcho,2);
+  const restored=Words.fromCheckpoint(JSON.parse(JSON.stringify(game.toCheckpoint())));
+  assert.equal(restored.getState().prismEcho,2,'window survives offline interruption');
+  solveWord(restored,'CAT');
+  assert.equal(restored.getState().lastEvent.echoBonus,80);
+  assert.equal(restored.getState().score,380,'the bonus is small and requires the real dictionary word');
+  assert.equal(restored.getState().prismEcho,0,'one word cannot cash in the echo twice');
+  assert.equal(game.getState().score,0,'restoring never aliases the original board');
+});
+
+test('negative: an unearned echo or an expired prism pulse cannot create fake mastery/points',()=>{
+  const fresh=Words.create({language:'en'});
+  const cp=fresh.toCheckpoint();
+  assert.equal(fresh.getState().prismEcho,0);
+  for(const echo of [-1,1,4,99,'3'])assert.throws(()=>Words.fromCheckpoint({...cp,prismEcho:echo}),/checkpoint/i);
+  const legacy={...cp};delete legacy.prismEcho;
+  assert.equal(Words.fromCheckpoint(legacy).getState().prismEcho,0,'old independent saves have no echo');
+  const g=Words.create({language:'en',queue:Array(7).fill('C')});
+  for(let i=0;i<7;i++)place(g,i);
+  place(g,7);
+  assert.equal(g.getState().prismEcho,0,'an ordinary row bomb cannot charge the prism');
+});
+
 test('one-target memory review uses the real falling-letter engine without touching three-target campaigns',()=>{
   const game=Words.create({language:'tr',stage:5,practiceWord:'KELEBEK',seed:17});
   assert.equal(game.getState().targets.length,1);

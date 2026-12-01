@@ -2,6 +2,8 @@
 
 Özgün, reklam ve hesap gerektirmeyen, Android 8+ için 2.5D CGI hissi veren Tetris tabanlı macera oyununun **kaynak geliştirme sürümü**.
 
+**Yeni oyun katmanı (2026-12-01):** Üçüncü ✣ Ay Prizması kurtarma bombasından sonra hedef kelimeyi sınırlı harf penceresinde gerçekten tamamlayanlara **+80 Prizma Yankısı** bonusu; normal satır/sütun bombası, boş patlama veya sahte checkpoint bu bonusu vermez. Öğrenilen gerçek kelimelere bağlı **sıradaki günlük tekrar saati/günü** ve 0–3 kademeli hareketsiz sedef Ustalık Bahçesi restorasyonu eklendi. Tam programatik regresyon **136/136 Node**; fiziksel Android/Play Store APK ve TalkBack doğrulaması henüz yapılmadı.
+
 **Yeni Kelime Yağmuru ekleri (2026-12-01):** Kullanıcı onaylı günlük sözcük görevleri (iki gerçek yeni sözcük + bir vadesi gelmiş gerçek tekrar), öğrenmeden türetilmiş dört ödülsüz ay taşı rozeti, uygulama kapandıktan sonra geçici tek-sözcük alıştırmasını ayrı kayıttan sürdürme, her üçüncü kurtarma bombasında **✣ Ay Prizması** ile tek satır+sütun patlaması ve erişilebilir TR/EN çevrimdışı kullanım rehberi. Normal ders/kampanya save'lerine dokunmaz; **133/133 Node testi** ile kontrol edildi. Gerçek Android APK/cihaz/TalkBack değerlendirmesi ayrıca gerekir.
 
 ## Mevcut kod

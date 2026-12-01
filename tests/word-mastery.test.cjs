@@ -106,3 +106,21 @@ test('daily quests reject invalid time and never claim progress from future or e
   assert.equal(m.review('en','CAT',t0+DAY+1),false);
   assert.equal(m.getGarden('en',t0+DAY).quests[1].progress,0,'premature review cannot satisfy a quest');
 });
+
+test('offline memory garden announces only the next genuine due word without exposing new locked words',()=>{
+  const m=Mastery.create();
+  assert.equal(m.getNextReview('en',t0),null,'optional memory must stay silent before opt-in');
+  m.setEnabled(true);
+  assert.equal(m.getNextReview('en',t0),null,'no lesson completion means no repeat deadline');
+  assert.equal(m.study('en','SUN',t0+3600000),true);
+  assert.equal(m.study('en','CAT',t0),true);
+  assert.deepEqual(m.getNextReview('en',t0+2*3600000),{word:'CAT',stage:1,dueAt:t0+DAY,remainingHours:22});
+  assert.equal(m.getNextReview('en',t0+DAY).remainingHours,0);
+  assert.equal(m.getNextReview('tr',t0+DAY),null,'independent language starts empty');
+  assert.equal(m.review('en','CAT',t0+DAY),true);
+  assert.equal(m.getNextReview('en',t0+DAY).word,'SUN','next review must respect real earliest due time');
+  m.setEnabled(false);
+  assert.equal(m.getNextReview('en',t0+DAY),null,'opt-out suppresses reminders but preserves records');
+  assert.throws(()=>m.getNextReview('en',-1),/invalid/i);
+  assert.throws(()=>m.getNextReview('xx',t0),/invalid/i);
+});
