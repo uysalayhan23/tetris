@@ -271,6 +271,78 @@ test('Moon Constellation preserves Turkish Ğ through a six-letter YAĞMUR chain
   assert.equal(place(g,5).word,'YAĞMUR');
 });
 
+test('Moon Constellation Fork verifies two distinct real BOOK paths across three ordered drops',()=>{
+  const g=Words.create({language:'en',stage:2,queue:['K','K','K','K','K','K','K','O','O','B']});
+  place(g,3);place(g,3);place(g,2);place(g,1);place(g,0);place(g,7);place(g,7);
+  assert.equal(g.getState().active.kind,'bomb','a real seven-miss rescue prevents an invented third letter');
+  assert.equal(g.switchBomb(),true);place(g,7);
+  assert.equal(g.getState().missStreak,0,'rescue must reset the real timer before the triple forecast');
+  while(g.getState().active.x>2)assert.equal(g.move(-1),true);
+  const saved=JSON.stringify(g.toCheckpoint()),s=g.getState();
+  assert.equal(s.bridgePreview?.orientation,'cross');
+  assert.equal(s.sequencePreview?.choices?.length,2);
+  assert.deepEqual(s.chainPreview?.branches,[
+    {nextColumn:2,nextRow:9,lastColumn:2,lastRow:8,orientation:'vertical',filled:4,complete:true},
+    {nextColumn:1,nextRow:10,lastColumn:0,lastRow:10,orientation:'horizontal',filled:4,complete:true}
+  ],'each triple route must land in different physical cells and finish BOOK');
+  assert.equal(JSON.stringify(g.toCheckpoint()),saved,'fork advice must be read-only');
+  g.hardDrop();const afterFirst=g.toCheckpoint();
+  for(const route of s.chainPreview.branches){
+    const fork=Words.fromCheckpoint(afterFirst);
+    place(fork,route.nextColumn);
+    assert.equal(fork.getState().wordsSolved,0,'an unfinished branch cannot award a word');
+    assert.equal(place(fork,route.lastColumn).word,'BOOK','both advertised branches must be playable');
+  }
+  assert.equal(Object.hasOwn(afterFirst,'chainPreview'),false,'no forecast in legacy checkpoint');
+});
+
+test('Moon Constellation Fork preserves Turkish ELMA and both authentic vertical/horizontal wins',()=>{
+  const g=Words.create({language:'tr',stage:2,queue:['A','A','A','A','A','A','A','M','L','E']});
+  place(g,3);place(g,3);place(g,2);place(g,1);place(g,0);place(g,7);place(g,7);
+  assert.equal(g.switchBomb(),true);place(g,7);
+  while(g.getState().active.x>2)g.move(-1);
+  const forked=g.getState().chainPreview?.branches;
+  assert.deepEqual(forked?.map(r=>[r.nextColumn,r.lastColumn,r.orientation]),[[2,2,'vertical'],[1,0,'horizontal']]);
+  g.hardDrop();const saved=g.toCheckpoint();
+  for(const route of forked){
+    const fork=Words.fromCheckpoint(saved);
+    place(fork,route.nextColumn);
+    assert.equal(place(fork,route.lastColumn).word,'ELMA');
+  }
+});
+
+test('negative: three-drop fork cannot invent a second win when one branch loses gravity support',()=>{
+  const g=Words.create({language:'en',stage:2,queue:['K','K','K','K','O','O','B']});
+  place(g,3);place(g,3);place(g,2);place(g,1);
+  while(g.getState().active.x>2)g.move(-1);
+  assert.equal(g.getState().chainPreview?.complete,true,'the vertical route stays real');
+  assert.equal(g.getState().chainPreview?.branches,undefined,'without support in column 0 horizontal B cannot complete BOOK');
+  const forged={...g.toCheckpoint(),chainPreview:{branches:[{nextColumn:1,lastColumn:0,complete:true}]}};
+  assert.equal(Words.fromCheckpoint(forged).getState().chainPreview?.branches,undefined,'untrusted saved route hints are ignored');
+});
+
+test('synthetic slow-thumb and time-pressure profiles can follow either honest BOOK fork with real gravity',()=>{
+  const base=Words.create({language:'en',stage:2,queue:['K','K','K','K','K','K','K','O','O','B']});
+  place(base,3);place(base,3);place(base,2);place(base,1);place(base,0);place(base,7);place(base,7);
+  base.switchBomb();place(base,7);
+  const initial=base.toCheckpoint();
+  const paths=[{middle:2,last:2},{middle:1,last:0}];
+  for(const delay of [350,700])for(const path of paths){
+    const game=Words.fromCheckpoint(initial);
+    const slowDrop=column=>{
+      while(game.getState().active.x!==column){
+        assert.equal(game.tick(delay),true);
+        assert.equal(game.move(Math.sign(column-game.getState().active.x)),true);
+      }
+      game.tick(delay);
+      return game.hardDrop();
+    };
+    slowDrop(2);slowDrop(path.middle);
+    assert.equal(game.getState().wordsSolved,0,'time pressure is not a word shortcut');
+    assert.equal(slowDrop(path.last).word,'BOOK',`delay ${delay} must permit this actual path`);
+  }
+});
+
 test('negative: Moon Constellation refuses wrong third letters, blocked landings and forged route checkpoints',()=>{
   const wrong=Words.create({language:'en',stage:3,queue:['A','P','P','L','P']});
   place(wrong,0);place(wrong,1);while(wrong.getState().active.x>2)wrong.move(-1);

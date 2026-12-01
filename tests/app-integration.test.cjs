@@ -125,6 +125,21 @@ test('Moon Constellation reuses the single accessible 320px strip for three real
   assert.doesNotMatch(html,/id="word-chain-preview"/,'three drops should not add vertical panels');
 });
 
+test('Moon Constellation Fork highlights real second and third alternatives in one compact bilingual accessible surface',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/chain\.branches/,'only engine-computed options may be shown');
+  assert.match(app,/words\.chainChoices/,'both paths need spoken positions, not only color');
+  assert.match(app,/const pathText=chain\?\.branches\?\.length===2\?sequenceText:/,
+    'dual routes should use one concise line without duplicating a long bridge hint');
+  assert.match(app,/\.dataset\.chainChoices=/);
+  assert.match(css,/word-game-region\[data-chain-choices="true"\]/,'premium static 2.5D double-path frame');
+  assert.match(css,/@media\(max-width:360px\)/,'existing 320px layout remains first class');
+  assert.match(html,/id="word-path-preview"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(html,/id="word-chain-choice-preview"/,'never add a vertically costly second panel');
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');

@@ -68,6 +68,7 @@
     'words.sequenceChoices':['✣ İkiz Ay Rotası: {first}. sütun {firstAxis}, {second}. sütun {secondAxis}; {n}/{total}. İki yol da mümkün, sen seç!','✣ Twin Moon Route: column {first} {firstAxis}, column {second} {secondAxis}; {n}/{total}. Both paths work—choose!'],
     'words.chainComplete':['✦ Ay Takımyıldızı: bu harften sonra {second}. sütun, ardından {third}. sütun; {n}/{total} tamamlanabilir. Üç hamle de senin!','✦ Moon Constellation: after this drop, column {second}, then column {third}; {n}/{total} can finish. You make all three moves!'],
     'words.chainExtend':['✦ Ay Takımyıldızı: bu harften sonra {second}. sütun, ardından {third}. sütun; yol {n}/{total} uzayabilir.','✦ Moon Constellation: after this drop, column {second}, then column {third}; path can reach {n}/{total}.'],
+    'words.chainChoices':['✣ Çift Takımyıldız: {firstNext}→{firstLast} {firstAxis} veya {secondNext}→{secondLast} {secondAxis}; {n}/{total}. Seçim sende!','✣ Twin Constellation: {firstNext}→{firstLast} {firstAxis} or {secondNext}→{secondLast} {secondAxis}; {n}/{total}. Choose your path!'],
     'words.bombSwitch':['↔ / ↕ / ✣ Bomba yönünü değiştir','↔ / ↕ / ✣ Switch bomb direction'],
     'words.bombColumnUsed':['Bomba sütun {n} üzerinde patladı!','Bomb cleared column {n}!'],
     'words.bombPrismUsed':['Ay Prizması satır {row} ve sütun {column} çizgilerini temizledi!','Moon Prism cleared row {row} and column {column}!'],

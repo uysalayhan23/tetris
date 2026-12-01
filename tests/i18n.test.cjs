@@ -124,6 +124,18 @@ test('Moon Constellation names three-step word learning in both languages and ne
     }
   }
 });
+test('Moon Constellation Fork describes two ordered next+last columns and axes in TR/EN without leaking BOOK or ELMA',()=>{
+  for(const lang of ['tr','en']){
+    const message=I18n.t('words.chainChoices',lang,{
+      firstNext:3,firstLast:3,secondNext:2,secondLast:1,n:4,total:4,
+      firstAxis:I18n.t('words.axisVertical',lang),secondAxis:I18n.t('words.axisHorizontal',lang)
+    });
+    assert.match(message,/3.*3.*2.*1/,'both branches and their ordered landing columns must be announced');
+    assert.match(message,lang==='tr'?/dikey.*yatay/i:/vertical.*horizontal/i);
+    assert.match(message,/4.*4/,'the target length is disclosed but not the answer');
+    assert.doesNotMatch(message,/BOOK|ELMA|CAT|BAL|APPLE/,'never publish the hidden target');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

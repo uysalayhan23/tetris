@@ -258,13 +258,20 @@
         // Third real drop: a still outer moonstone diamond complements the
         // second-drop square. Text and coordinates, not color alone, explain
         // the ordered route for TalkBack and small-screen players.
-        const {lastColumn,lastRow}=s.chainPreview;
-        const cx=(lastColumn+.5)*cell,cy=(lastRow+.5)*cell,half=cell*.35;
-        ctx.save();ctx.beginPath();
-        ctx.moveTo(cx,cy-half);ctx.lineTo(cx+half,cy);
-        ctx.lineTo(cx,cy+half);ctx.lineTo(cx-half,cy);ctx.closePath();
-        ctx.fillStyle='rgba(223,217,255,.11)';ctx.fill();
-        ctx.strokeStyle='rgba(225,215,255,.83)';ctx.lineWidth=1.5;ctx.stroke();
+        const paths=s.chainPreview.branches?.length===2?s.chainPreview.branches:[s.chainPreview];
+        ctx.save();
+        for(const route of paths){
+          if(paths.length===2){
+            ctx.strokeStyle=route.orientation==='horizontal'?'rgba(255,226,178,.52)':'rgba(173,245,232,.52)';
+            ctx.lineWidth=1;ctx.strokeRect(route.nextColumn*cell+6,route.nextRow*cell+6,cell-12,cell-12);
+          }
+          const cx=(route.lastColumn+.5)*cell,cy=(route.lastRow+.5)*cell,half=cell*.35;
+          ctx.beginPath();ctx.moveTo(cx,cy-half);ctx.lineTo(cx+half,cy);
+          ctx.lineTo(cx,cy+half);ctx.lineTo(cx-half,cy);ctx.closePath();
+          ctx.fillStyle='rgba(223,217,255,.11)';ctx.fill();
+          ctx.strokeStyle=paths.length===2?(route.orientation==='horizontal'?'rgba(255,226,184,.82)':'rgba(177,249,238,.82)'):'rgba(225,215,255,.83)';
+          ctx.lineWidth=1.5;ctx.stroke();
+        }
         ctx.restore();
       }
       s.board.forEach((row,y)=>row.forEach((letter,x)=>{if(letter)drawWordTile(ctx,x,y,cell,letter);}));
@@ -311,6 +318,7 @@
     if($('word-game-region'))$('word-game-region').dataset.sequence=String(Boolean(s.sequencePreview));
     if($('word-game-region'))$('word-game-region').dataset.sequenceChoices=String(s.sequencePreview?.choices?.length===2);
     if($('word-game-region'))$('word-game-region').dataset.chain=String(Boolean(s.chainPreview));
+    if($('word-game-region'))$('word-game-region').dataset.chainChoices=String(s.chainPreview?.branches?.length===2);
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -335,7 +343,13 @@
     const sequence=s.sequencePreview;
     const chain=s.chainPreview;
     const choices=sequence?.choices;
-    const sequenceText=chain?t(chain.complete?'words.chainComplete':'words.chainExtend',{
+    const sequenceText=chain?.branches?.length===2?t('words.chainChoices',{
+      firstNext:chain.branches[0].nextColumn+1,firstLast:chain.branches[0].lastColumn+1,
+      secondNext:chain.branches[1].nextColumn+1,secondLast:chain.branches[1].lastColumn+1,
+      firstAxis:t(chain.branches[0].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal'),
+      secondAxis:t(chain.branches[1].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal'),
+      n:chain.filled,total:chain.total
+    }):chain?t(chain.complete?'words.chainComplete':'words.chainExtend',{
       second:chain.nextColumn+1,third:chain.lastColumn+1,n:chain.filled,total:chain.total
     }):choices?.length===2?t('words.sequenceChoices',{
       first:choices[0].column+1,second:choices[1].column+1,n:sequence.filled,total:sequence.total,
@@ -343,7 +357,7 @@
       secondAxis:t(choices[1].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal')
     }):sequence?t(sequence.complete?'words.sequenceComplete':'words.sequenceExtend',
       {column:sequence.nextColumn+1,n:sequence.filled,total:sequence.total}):'';
-    const pathText=sequenceText?`${bridgeText} · ${sequenceText}`:bridgeText;
+    const pathText=chain?.branches?.length===2?sequenceText:sequenceText?`${bridgeText} · ${sequenceText}`:bridgeText;
     if($('word-path-preview')){
       $('word-path-preview').hidden=!bridge;
       if(bridge&&$('word-path-preview').textContent!==pathText)$('word-path-preview').textContent=pathText;

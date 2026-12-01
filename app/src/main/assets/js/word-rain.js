@@ -250,6 +250,7 @@
         nextColumn:choice.column,nextRow:choice.row
       })):[sequence];
       let best=null;
+      const candidates=[];
       for(const route of routes){
         const secondBoard=firstBoard.map(line=>line.slice());
         const {nextColumn,nextRow}=route;
@@ -284,11 +285,30 @@
             const candidate={row:firstRow,column:this.active.x,nextRow,nextColumn,lastRow:row,
               lastColumn:column,filled:cells.length,total:[...this._target().word].length,
               orientation,complete:Boolean(full)};
+            candidates.push(candidate);
             if(!best||Number(candidate.complete)>Number(best.complete)||
               candidate.complete===best.complete&&(candidate.filled>best.filled||
                 candidate.filled===best.filled&&Math.abs(column-spawn)<Math.abs(best.lastColumn-spawn)))best=candidate;
           }
         }
+      }
+      if(best){
+        // Only equally useful, distinct *physical* second+third paths are
+        // advertised. Perpendicular word axes at the same two cells are one
+        // route, not two choices. The player still makes every drop.
+        const equal=candidates.filter(item=>item.complete===best.complete&&item.filled===best.filled)
+          .sort((a,b)=>Math.abs(a.lastColumn-3)-Math.abs(b.lastColumn-3)||
+            Math.abs(a.nextColumn-3)-Math.abs(b.nextColumn-3)||a.nextColumn-b.nextColumn);
+        const distinct=[];
+        for(const item of equal){
+          if(distinct.some(route=>route.nextColumn===item.nextColumn&&route.nextRow===item.nextRow&&
+            route.lastColumn===item.lastColumn&&route.lastRow===item.lastRow))continue;
+          distinct.push({nextColumn:item.nextColumn,nextRow:item.nextRow,
+            lastColumn:item.lastColumn,lastRow:item.lastRow,orientation:item.orientation,
+            filled:item.filled,complete:item.complete});
+          if(distinct.length===2)break;
+        }
+        if(distinct.length===2)best.branches=distinct;
       }
       return remember(best);
     }
