@@ -30,6 +30,39 @@ test('Moon Lantern teaches with three graduated Unicode-safe hints, never touchi
   assert.equal(JSON.stringify(game.toCheckpoint()),before,'hint UI must not persist any learning or answer field');
 });
 
+test('Moon Bloom forecasts an honest horizontal word pop without moving a single saved letter',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['C','A','T']});
+  assert.equal(g.getState().wordPreview,null,'an isolated falling letter must not announce a bloom');
+  place(g,0);place(g,1);
+  assert.equal(g.getState().wordPreview,null,'the incorrect landing lane must not claim success');
+  assert.equal(g.move(-1),true);
+  const checkpoint=JSON.stringify(g.toCheckpoint());
+  const projected=g.getState().wordPreview;
+  assert.deepEqual(projected,{row:11,column:2,orientation:'horizontal',cells:[[0,11],[1,11],[2,11]]});
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'viewing a potential completion must be strictly read-only');
+  assert.equal(Object.hasOwn(g.toCheckpoint(),'wordPreview'),false,'legacy v1/v2 saves contain no display projection');
+  const event=g.hardDrop();
+  assert.equal(event.word,'CAT');assert.equal(event.orientation,projected.orientation);
+  assert.equal(g.getState().wordPreview,null,'the new SUN target cannot inherit a CAT forecast');
+});
+
+test('Moon Bloom respects native Turkish letters, actual gravity, and rejects a diagonal false positive',()=>{
+  const g=Words.create({language:'tr',stage:1,queue:['L','A','B']});
+  place(g,2);place(g,2);
+  const before=JSON.stringify(g.getState().board);
+  assert.equal(g.move(-1),true);
+  assert.deepEqual(g.getState().wordPreview,{row:9,column:2,orientation:'vertical',cells:[[2,9],[2,10],[2,11]]});
+  assert.equal(JSON.stringify(g.getState().board),before,'a preview cannot physically place the pending letter');
+  assert.equal(g.hardDrop().word,'BAL');
+  const cp=Words.create({language:'en',queue:['C','A','T']}).toCheckpoint();
+  cp.wordPreview={row:0,column:0,orientation:'horizontal',cells:[[0,0],[1,0],[2,0]]};
+  assert.equal(Words.fromCheckpoint(cp).getState().wordPreview,null,'a forged save field cannot create a bloom');
+  const diagonal=Words.create({language:'en',queue:['C','C','A','C','C','T']});
+  for(const lane of [0,1,1,2,2,2])place(diagonal,lane);
+  assert.equal(diagonal.getState().wordsSolved,0);
+  assert.equal(diagonal.getState().wordPreview,null,'diagonal CAT shapes cannot light up an actual word');
+});
+
 test('English and Turkish have three offline learning stages with exact native-character clues',()=>{
   for(const language of ['en','tr']){
     for(const stage of [1,2,3]){

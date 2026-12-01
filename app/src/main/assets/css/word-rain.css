@@ -105,3 +105,8 @@
 #word-slots[data-hint="1"]{background:#b4e6d61b;box-shadow:inset 0 -2px #9fd9c16b}
 #word-slots[data-hint="2"]{background:#f4e7ae24;box-shadow:inset 0 -2px #e5d59c90}
 #word-slots[data-hint="3"]{background:linear-gradient(115deg,#eee0b435,#b8e7d333);box-shadow:inset 0 -2px #f7ecbeb0}
+/* Ay Cicegi / Moon Bloom: a still pearl outline before an honest word pop. */
+.word-bloom-preview{box-sizing:border-box;max-width:460px;min-height:44px;margin:0 auto 10px;padding:10px 12px;text-align:center;font-size:11px;font-weight:850;line-height:1.55;color:#faffdf;border:1px solid #e7f1b89e;border-radius:12px;background:linear-gradient(115deg,#587783,#596985);box-shadow:inset 0 1px #fdffdd4d,0 3px 0 #263c53;overflow-wrap:anywhere}
+.word-bloom-preview[hidden]{display:none!important}
+.word-game-region[data-bloom="true"] .word-board-frame{border-color:#d7edba;box-shadow:0 0 0 2px #98beb8,0 9px 0 #2a4761,0 16px 24px #051326a8,inset 0 0 16px #e7f4bd40}
+@media(max-width:360px){.word-bloom-preview{min-height:48px;padding:10px 8px;line-height:1.65;white-space:normal;font-size:11px;overflow-wrap:anywhere}}

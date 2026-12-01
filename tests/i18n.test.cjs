@@ -51,6 +51,16 @@ test('Moon Lantern explains each optional hint step in both languages without gi
     assert.doesNotMatch(I18n.t(key,'en'),/CAT|DOG|SUN/,'screen-reader hints must not leak any target');
   }
 });
+test('Moon Bloom forecasts only the real horizontal or vertical move in TR/EN without spoiling the answer',()=>{
+  for(const [key,tr,en] of [
+    ['words.bloomHorizontal',/yatay.*bırak/i,/horizontal.*drop/i],
+    ['words.bloomVertical',/dikey.*bırak/i,/vertical.*drop/i]
+  ]){
+    assert.match(I18n.t(key,'tr'),tr);
+    assert.match(I18n.t(key,'en'),en);
+    assert.doesNotMatch(I18n.t(key,'en'),/CAT|SUN|BAL/,'a safe forecast does not expose the target word');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

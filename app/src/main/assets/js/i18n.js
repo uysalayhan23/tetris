@@ -49,6 +49,8 @@
     'words.bombPreviewRow':['✧ Ay İzi: {n}. satırdan {count} harf temizlenecek.','✧ Moon Trace: row {n} will clear {count} letters.'],
     'words.bombPreviewColumn':['✧ Ay İzi: {n}. sütundan {count} harf temizlenecek.','✧ Moon Trace: column {n} will clear {count} letters.'],
     'words.bombPreviewCross':['✣ Ay İzi: {row}. satır ve {column}. sütundan {count} harf temizlenecek.','✣ Moon Trace: row {row} and column {column} will clear {count} letters.'],
+    'words.bloomHorizontal':['✦ Ay Çiçeği: yatay hedefi tamamlamak için bu harfi bırak.','✦ Moon Bloom: horizontal target completes when you drop this letter.'],
+    'words.bloomVertical':['✦ Ay Çiçeği: dikey hedefi tamamlamak için bu harfi bırak.','✦ Moon Bloom: vertical target completes when you drop this letter.'],
     'words.bombSwitch':['↔ / ↕ / ✣ Bomba yönünü değiştir','↔ / ↕ / ✣ Switch bomb direction'],
     'words.bombColumnUsed':['Bomba sütun {n} üzerinde patladı!','Bomb cleared column {n}!'],
     'words.bombPrismUsed':['Ay Prizması satır {row} ve sütun {column} çizgilerini temizledi!','Moon Prism cleared row {row} and column {column}!'],

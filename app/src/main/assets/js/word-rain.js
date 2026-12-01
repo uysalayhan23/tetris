@@ -89,10 +89,30 @@
       }
       return {axis,row,column:active.x,letters:affected.size};
     }
+    _wordPreview(){
+      const active=this.active,target=this._target();
+      if(active?.kind!=='letter'||!target)return null;
+      let row=active.y;
+      while(this._free(active.x,row+1))row++;
+      // Read-only prediction for the actual hardDrop cell, never an assumed
+      // diagonal or a partially formed word. Ordering mirrors _findMatch.
+      const letters=[...target.word];
+      for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++)for(const [dx,dy,orientation] of [[1,0,'horizontal'],[0,1,'vertical']]){
+        if(x+dx*(letters.length-1)>=WIDTH||y+dy*(letters.length-1)>=HEIGHT)continue;
+        const cells=letters.map((_,i)=>[x+dx*i,y+dy*i]);
+        if(!cells.some(([cx,cy])=>cx===active.x&&cy===row))continue;
+        if(letters.every((letter,i)=>{
+          const [cx,cy]=cells[i];
+          return (cx===active.x&&cy===row?active.value:this.board[cy][cx])===letter;
+        }))return {row,column:active.x,orientation,cells};
+      }
+      return null;
+    }
     getState(){
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         bombPreview:this._bombPreview(),
+        wordPreview:this._wordPreview(),
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,weaveBridge:this.weaveBridge,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};

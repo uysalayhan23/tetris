@@ -2,6 +2,8 @@
 
 Sürüm: 2026-12-01, `main`. Kampanyadan bağımsız, reklamsız, ağ izni gerektirmeyen isteğe bağlı öğrenme yan modu.
 
+**Ay Çiçeği — gerçek sözcük tamamlanması:** Aktif harfi bırakmadan önce hedef sözcük tam yatay/dikey kurulacaksa ilgili hücrelere durağan sedef sınır çizilir ve erişilebilir TR/EN bir cümle yalnız **yönü** söyler, çözülmemiş sözcüğü yazmaz. Bu yalnız yerçekimi altındaki gerçek iniş hücresiyle ve **mevcut hedef** için hesaplanır; çapraz/eksik dizilim, farklı sütun veya bomba üzerinde yanmaz. Harf henüz yerleşmez, puan/kampanya altını/SRS/ders durumu değişmez; gösterge hiçbir checkpoint veya v1/v2 arşiv alanına yazılmaz. Ekran okuyucu için `aria-live=polite`, renk farkının yanında yazılı yatay/dikey bilgi, 320px sarma, internetsiz ve animasyonsuz 2.5D tonlar vardır. Gerçek cihaz/insan pedagojik QA henüz yapılmadı.
+
 **Ay Feneri — isteğe bağlı üç basamaklı ipucu:** Kelime gizliyken 1. dokunuş yalnız ilk harfi, 2. dokunuş ilk ve son harfleri, 3. dokunuş sözcüğün tamamını gösterir; 4. dokunuş gizler. Her hedef, yeniden başlatma, dil ve tekrar geçişinde ipucu sıfırlanır. İngilizce/Türkçe kod noktaları bozulmaz (`İ`, `Ü`, `Ğ` dahil); ekran okuyucu 0/3–3/3 durumunu iki dilde anlatır. İpucu, mevcut çözülen sözcük/puan, SRS ve kampanya ödüllerine müdahale etmez; v1/v2 JSON yedek biçimine **yeni alan eklenmez**. Küçük ekranda 50px düğme, üç sabit sedef ışığı, görünür odak ve hareket gerektirmeyen stil bulunur. Henüz fiziksel cihazda/pedagojik kullanıcı çalışmasında doğrulanmadı.
 
 ## Açık kullanıcı rızası ve gerçek zaman

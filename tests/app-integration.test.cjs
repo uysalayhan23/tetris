@@ -35,6 +35,15 @@ test('Moon Lantern is a real thumb-sized, screen-reader-aware progressive hint c
   assert.match(css,/#word-slots\[data-hint="1"\]/,'a soft moonstone visual should indicate the first learned letter');
   assert.match(css,/#word-slots\[data-hint="3"\]/,'full reveal should have a distinct still state, not a bright animation');
 });
+test('Moon Bloom previews only a genuine placed-word completion in calm 320px TR/EN presentation',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(html,/id="word-bloom-preview"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(app,/s\.wordPreview/,'actual falling-letter projection must drive the lighted cells');
+  assert.match(css,/\.word-bloom-preview\[hidden\]/,'an inactive forecast must not occupy screen space');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-bloom-preview/s,'long bilingual instructions must wrap at 320px');
+});
 
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
