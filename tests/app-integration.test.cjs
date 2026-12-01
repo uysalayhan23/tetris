@@ -74,6 +74,14 @@ test('Twin Moon Bridge has distinct static two-axis pearl optics and spoken 320p
   assert.doesNotMatch(css,/\.word-game-region\[data-word-cross="true"\][^\n]*animation:/,'crossroad must not use pulsing animation');
 });
 
+test('Moon Prism Loom reports unequal horizontal and vertical progress in both locales and stays compact',()=>{
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const dictionary=fs.readFileSync(path.join(assets,'js','i18n.js'),'utf8');
+  assert.match(app,/bridge\.axisFilled\?\s*'words\.bridgeAsymmetric'/,'unequal beams need exact separate counts');
+  assert.match(dictionary,/'words\.bridgeAsymmetric'/,'TR and EN must both explain the genuinely distinct beams');
+  assert.match(app,/lastWordBoardLabel/,'unchanged canvas description should not be repeated every render frame');
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');
@@ -84,6 +92,17 @@ test('home presents Tetris and Word Rain as equal first-class modes on 320px wit
   assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.mode-choice-grid/s,'both modes stay balanced on 320px');
   assert.match(i18n,/home\.modeTetris/);
   assert.match(i18n,/home\.modeWords/);
+  assert.match(html,/id="home-words-progress"/,'Word Rain deserves its own saved learning indicator beside the Tetris checkpoint');
+  assert.match(appText(),/home\.wordsProgress/,'home should report the two saved study tiers without favoring one mode');
+});
+
+function appText(){return fs.readFileSync(path.join(assets,'js','app.js'),'utf8');}
+
+test('short phones retain easily reached, calm letter controls while details stay optional',()=>{
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(css,/@media\(max-height:740px\)[^{]*\{[^}]*\.word-controls\s*\{[^}]*position:sticky/s,'720px viewport must not lose gameplay controls between optional notices');
+  assert.match(css,/env\(safe-area-inset-bottom/,'Android edge-to-edge should keep a little bottom touch clearance');
+  assert.match(css,/word-game-region\[data-word-cross="true"\]/,'optical moonstone presentation survives the compact layout');
 });
 
 test('offline audio script, independent settings and accessible voice feedback are wired into both modes',()=>{
@@ -121,7 +140,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const legend={html:'',querySelector:selector=>selector==='.prism-legend'&&legend.html.includes('prism-legend')?{}:null,
     insertAdjacentHTML:(_,content)=>{legend.html+=content;}};
   const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
-  const wordCanvasAttrs=new Map();elements.get('word-canvas').setAttribute=(key,value)=>wordCanvasAttrs.set(key,value);
+  const wordCanvasAttrs=new Map();let wordCanvasAnnouncements=0;
+  elements.get('word-canvas').setAttribute=(key,value)=>{wordCanvasAttrs.set(key,value);if(key==='aria-label')wordCanvasAnnouncements++;};
   const masteryAttrs=new Map();elements.get('word-mastery-toggle').setAttribute=(key,value)=>masteryAttrs.set(key,value);
   const hintAttrs=new Map();elements.get('word-hint-button').setAttribute=(key,value)=>hintAttrs.set(key,value);
   elements.get('game-canvas').getBoundingClientRect=()=>({width:200,height:400}); // Simulate a narrow Android viewport.
@@ -290,6 +310,10 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('word-active').textContent,/[A-Z]/);
   assert.match(elements.get('word-board-status').textContent,/İngilizce|English/i);
   assert.match(wordCanvasAttrs.get('aria-label'),/Sütun\s+\d/i,'screen readers need current falling letter column, not only a canvas title');
+  const wordBoardAtRest=wordCanvasAnnouncements;
+  action('word-hint');
+  assert.equal(wordCanvasAnnouncements,wordBoardAtRest,'repeated canvas rendering without a changed board must not spam TalkBack');
+  action('word-hint');action('word-hint');action('word-hint');
   elements.get('word-canvas').getBoundingClientRect=()=>({width:216,height:324}); // 320px handset: 27px actual letter cells.
   const wordPos=()=>JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.active.x;
   const wordStart=elementEvents.get('word-canvas:touchstart'),wordEnd=elementEvents.get('word-canvas:touchend'),wordMove=elementEvents.get('word-canvas:touchmove');

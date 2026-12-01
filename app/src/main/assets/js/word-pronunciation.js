@@ -16,6 +16,14 @@
     try{return bridge.speakWord(language,word)===true;}
     catch(_){return false;}
   }
+  function voiceStatus(language,bridge){
+    if(language!=='tr'&&language!=='en')return 'unavailable';
+    if(typeof bridge?.speechStatus!=='function')return 'unsupported';
+    try{
+      const status=bridge.speechStatus(language);
+      return status==='loading'||status==='ready'?status:'unavailable';
+    }catch(_){return 'unavailable';}
+  }
   function speakLocal(language,word,synth,Utterance){
     if(!guide(language,word)||!synth||typeof synth.getVoices!=='function'||typeof synth.speak!=='function'||typeof Utterance!=='function')return false;
     const voice=synth.getVoices().find(v=>v.localService===true&&typeof v.lang==='string'&&v.lang.toLowerCase().startsWith(language+'-'));
@@ -26,5 +34,5 @@
       synth.cancel?.();synth.speak(utterance);return true;
     }catch(_){return false;}
   }
-  return {guide,speakLocal,speakNative};
+  return {guide,speakLocal,speakNative,voiceStatus};
 });

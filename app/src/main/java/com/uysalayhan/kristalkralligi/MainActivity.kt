@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.Voice
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -24,6 +25,7 @@ class MainActivity : Activity() {
     private var exportBytes: ByteArray? = null
     @Volatile private var speech: TextToSpeech? = null
     @Volatile private var speechReady = false
+    @Volatile private var speechInitialized = false
     private val assetBase = "file:///android_asset/"
     private val importRequest = 41
     private val exportRequest = 42
@@ -81,31 +83,51 @@ class MainActivity : Activity() {
         game.addJavascriptInterface(GameBridge(), "AndroidGame")
         // Native Android WebView does not reliably implement speechSynthesis.
         // Use only an already-installed, device-local TTS voice; never download.
-        speech = TextToSpeech(this) { status -> speechReady = status == TextToSpeech.SUCCESS }
+        speech = TextToSpeech(this) { status ->
+            speechReady = status == TextToSpeech.SUCCESS
+            speechInitialized = true
+        }
         game.loadUrl("${assetBase}index.html")
     }
 
     inner class GameBridge {
+        private fun localVoice(language: String): Voice? {
+            if (language != "tr" && language != "en") return null
+            val engine = speech ?: return null
+            if (!speechReady) return null
+            val requested = if (language == "tr") Locale("tr", "TR") else Locale.UK
+            return try {
+                // Prefer the expected country, but accept a truly installed
+                // en-US voice when a phone has no en-GB offline voice.
+                val installed = engine.voices?.filter {
+                    !it.isNetworkConnectionRequired && it.locale.language == language &&
+                        engine.isLanguageAvailable(it.locale) >= TextToSpeech.LANG_AVAILABLE
+                }.orEmpty()
+                installed.firstOrNull { it.locale == requested } ?: installed.firstOrNull()
+            } catch (_: Exception) { null }
+        }
+
+        @JavascriptInterface
+        fun speechStatus(language: String): String {
+            if (language != "tr" && language != "en") return "unavailable"
+            if (!speechInitialized) return "loading"
+            return if (localVoice(language) != null) "ready" else "unavailable"
+        }
+
         @JavascriptInterface
         fun speakWord(language: String, word: String): Boolean {
             if (language != "tr" && language != "en") return false
             if (word.length !in 2..20 || !word.matches(Regex("[A-Za-zÇĞİÖŞÜçğıöşü]+"))) return false
             val engine = speech ?: return false
             if (!speechReady) return false
+            val localVoice = localVoice(language) ?: return false
             val requested = if (language == "tr") Locale("tr", "TR") else Locale.UK
-            val localVoice = try {
-                if (engine.isLanguageAvailable(requested) < TextToSpeech.LANG_AVAILABLE) return false
-                engine.voices?.firstOrNull {
-                    !it.isNetworkConnectionRequired && it.locale.language == language
-                } ?: return false
-            } catch (_: Exception) { return false }
-            runOnUiThread {
-                try {
-                    engine.voice = localVoice
-                    engine.speak(word.lowercase(requested), TextToSpeech.QUEUE_FLUSH, null, "crystal-word")
-                } catch (_: Exception) { /* Never block the learning screen. */ }
-            }
-            return true
+            // The WebView JS bridge is on a background thread; TextToSpeech's
+            // binder accepts calls here, letting us check both return codes.
+            return try {
+                engine.setVoice(localVoice) == TextToSpeech.SUCCESS &&
+                    engine.speak(word.lowercase(requested), TextToSpeech.QUEUE_FLUSH, null, "crystal-word") == TextToSpeech.SUCCESS
+            } catch (_: Exception) { false }
         }
 
         @JavascriptInterface
@@ -174,6 +196,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         importCallback?.onReceiveValue(null)
         speechReady = false
+        speechInitialized = false
         speech?.stop()
         speech?.shutdown()
         speech = null

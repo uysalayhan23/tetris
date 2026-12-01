@@ -126,11 +126,12 @@
       if(letters.length<3)return null;
       let row=active.y;
       while(this._free(active.x,row+1))row++;
+      let first=null,horizontal=null,vertical=null;
       for(let filled=letters.length-1;filled>=2;filled--){
         // Consider both axes before deciding: one falling letter may join a
-        // prefix on one axis and a suffix on the perpendicular axis. Only
-        // equal-length genuine scaffolds form an optical crossroad.
-        let first=null,horizontal=null,vertical=null;
+        // prefix on one axis and a suffix on the perpendicular axis. A
+        // longer genuine scaffold can cross a shorter one; each retains its
+        // own verified count and both must contain the landing letter.
         for(const part of ['prefix','suffix']){
           const segment=part==='prefix'?letters.slice(0,filled):letters.slice(-filled);
           for(const [dx,dy,orientation] of [[1,0,'horizontal'],[0,1,'vertical']]){
@@ -150,16 +151,17 @@
             }
           }
         }
-        if(horizontal&&vertical){
-          const cells=horizontal.cells.slice(),seen=new Set(cells.map(([x,y])=>`${x}:${y}`));
-          for(const [x,y] of vertical.cells)if(!seen.has(`${x}:${y}`)){cells.push([x,y]);seen.add(`${x}:${y}`);}
-          return {row,column:active.x,orientation:'cross',part:'cross',filled,total:letters.length,
-            cells,paths:{horizontal:horizontal.cells,vertical:vertical.cells},
-            parts:{horizontal:horizontal.part,vertical:vertical.part}};
-        }
-        if(first)return first;
       }
-      return null;
+      if(horizontal&&vertical){
+        const cells=horizontal.cells.slice(),seen=new Set(cells.map(([x,y])=>`${x}:${y}`));
+        for(const [x,y] of vertical.cells)if(!seen.has(`${x}:${y}`)){cells.push([x,y]);seen.add(`${x}:${y}`);}
+        const result={row,column:active.x,orientation:'cross',part:'cross',filled:Math.max(horizontal.filled,vertical.filled),total:letters.length,
+          cells,paths:{horizontal:horizontal.cells,vertical:vertical.cells},
+          parts:{horizontal:horizontal.part,vertical:vertical.part}};
+        if(horizontal.filled!==vertical.filled)result.axisFilled={horizontal:horizontal.filled,vertical:vertical.filled};
+        return result;
+      }
+      return first;
     }
     getState(){
       const wordPreview=this._wordPreview();

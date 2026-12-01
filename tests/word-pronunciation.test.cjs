@@ -53,3 +53,20 @@ test('Android native bridge declares local-only TextToSpeech, validates short wo
   assert.match(file,/word\.length\s*>\s*20|word\.length\s*!in\s*2\.\.20/);
   assert.match(file,/speech\?\.shutdown\(\)/,'destroy native TTS cleanly with WebView');
 });
+
+test('local TTS preparation and absent installed voices have distinct, fail-closed offline statuses',()=>{
+  const Pron=Pronunciation;
+  assert.equal(Pron.voiceStatus('en',{speechStatus:()=> 'loading'}),'loading');
+  assert.equal(Pron.voiceStatus('tr',{speechStatus:()=> 'ready'}),'ready');
+  assert.equal(Pron.voiceStatus('tr',{speechStatus:()=> 'unavailable'}),'unavailable');
+  assert.equal(Pron.voiceStatus('en',{speechStatus:()=> 'remote'}),'unavailable','never trust an unknown Android status');
+  assert.equal(Pron.voiceStatus('en',{speechStatus:()=>{throw Error('disconnected');}}),'unavailable');
+  assert.equal(Pron.voiceStatus('en',{}),'unsupported');
+  assert.equal(Pron.voiceStatus('xx',{speechStatus:()=> 'ready'}),'unavailable');
+  const fs=require('node:fs'),path=require('node:path');
+  const native=fs.readFileSync(path.join(__dirname,'../app/src/main/java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
+  assert.match(native,/@JavascriptInterface\s+fun speechStatus\(language: String\): String/,'a real Android bridge must describe its installed voice state');
+  assert.match(native,/isNetworkConnectionRequired/,'native readiness must remain device-only');
+  assert.match(native,/isLanguageAvailable\(it\.locale\)/,'English US offline voices should still work on devices without a UK voice');
+  assert.match(native,/TextToSpeech\.SUCCESS/,'native speech must check whether speak was accepted');
+});

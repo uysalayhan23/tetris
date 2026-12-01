@@ -98,6 +98,49 @@ test('Twin Moon Bridge accepts real Turkish BAL crossroads while rejecting a fal
   assert.notEqual(Words.fromCheckpoint(forged).getState().bridgePreview?.orientation,'cross');
 });
 
+test('Moon Prism Loom previews unequal-length APPLE cross beams only at the real falling-letter join',()=>{
+  const g=Words.create({language:'en',stage:3,queue:['P','P','P','P','P','A']});
+  place(g,0);place(g,0);place(g,1);place(g,1);place(g,1);
+  while(g.getState().active.x>0)assert.equal(g.move(-1),true);
+  const checkpoint=JSON.stringify(g.toCheckpoint()),before=g.getState();
+  assert.equal(before.wordPreview,null,'a 3+2 optical loom is not a finished 5-letter word');
+  assert.deepEqual(before.bridgePreview,{
+    row:9,column:0,orientation:'cross',part:'cross',filled:3,total:5,
+    cells:[[0,9],[1,9],[0,10],[0,11]],
+    paths:{horizontal:[[0,9],[1,9]],vertical:[[0,9],[0,10],[0,11]]},
+    parts:{horizontal:'prefix',vertical:'prefix'},axisFilled:{horizontal:2,vertical:3}
+  });
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'unsaved educational overlays cannot mutate SRS');
+  assert.equal(g.getState().score,0);
+  assert.equal(g.hardDrop().type,'placed');
+  assert.equal(g.getState().wordsSolved,0,'a partial loom cannot clear, grant coins or invent mastery');
+});
+
+test('negative: Moon Prism Loom shows one truthful axis when an APPLE perpendicular bridge is incomplete',()=>{
+  const g=Words.create({language:'en',stage:3,queue:['P','P','P','P','A']});
+  place(g,0);place(g,0);place(g,1);place(g,1);
+  while(g.getState().active.x>0)assert.equal(g.move(-1),true);
+  assert.deepEqual(g.getState().bridgePreview,{
+    row:9,column:0,orientation:'vertical',part:'prefix',filled:3,total:5,
+    cells:[[0,9],[0,10],[0,11]]
+  },'a landing without the horizontal P at row 9 must not fake a cross');
+  const saved=g.toCheckpoint();
+  assert.equal(Words.fromCheckpoint({...saved,bridgePreview:{orientation:'cross',axisFilled:{horizontal:5,vertical:5}}}).getState().bridgePreview?.orientation,'vertical');
+});
+
+test('Moon Prism Loom respects Turkish dotted İ in two different genuine KİTAP beams',()=>{
+  const g=Words.create({language:'tr',stage:3,practiceWord:'KİTAP',queue:['T','İ','İ','İ','İ','K']});
+  place(g,0);place(g,0);place(g,1);place(g,1);place(g,1);
+  while(g.getState().active.x>0)assert.equal(g.move(-1),true);
+  const preview=g.getState().bridgePreview;
+  assert.equal(preview.orientation,'cross');
+  assert.deepEqual(preview.axisFilled,{horizontal:2,vertical:3});
+  assert.deepEqual(preview.paths.horizontal,[[0,9],[1,9]]);
+  assert.deepEqual(preview.paths.vertical,[[0,9],[0,10],[0,11]]);
+  assert.equal(g.getState().target.word,'KİTAP');
+  assert.equal(g.getState().wordsSolved,0);
+});
+
 test('negative: Moon Word Bridge never projects a wrong, diagonal, forged or bomb letter',()=>{
   const g=Words.create({language:'en',queue:['C','T','A']});
   place(g,0);
