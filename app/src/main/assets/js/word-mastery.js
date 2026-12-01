@@ -42,6 +42,27 @@
       return {enabled:this.enabled,total:entries[language].length,learned:stages.reduce((n,s)=>n+s.learned,0),
         mastered:stages.reduce((n,s)=>n+s.mastered,0),due:stages.reduce((n,s)=>n+s.due,0),stages};
     }
+    getGarden(language,now){
+      if(!validLanguage(language)||!validTime(now))throw new RangeError('Invalid learning garden query');
+      // Local calendar boundaries follow the handset, including DST changes. No remote time or account is required.
+      const day=new Date(now),dayKey=`${day.getFullYear()}-${day.getMonth()}-${day.getDate()}`;
+      const sameDay=time=>{const d=new Date(time);return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`===dayKey&&time<=now;};
+      const records=Object.values(this.records[language]);
+      const learnedToday=records.filter(r=>r.level===1&&sameDay(r.lastAt)).length;
+      const reviewedToday=records.filter(r=>r.level>=2&&sameDay(r.lastAt)).length;
+      const learned=records.length;
+      const badges=[
+        {id:'first',unlocked:learned>=1},
+        {id:'three',unlocked:learned>=3},
+        {id:'firstReview',unlocked:records.some(r=>r.level>=2)},
+        {id:'masterStage',unlocked:Words.PACKS[language].some(pack=>pack.every(e=>this.records[language][e.word]?.level>=3))}
+      ];
+      const quests=[
+        {id:'learn',progress:Math.min(learnedToday,2),goal:2,complete:this.enabled&&learnedToday>=2},
+        {id:'review',progress:Math.min(reviewedToday,1),goal:1,complete:this.enabled&&reviewedToday>=1}
+      ];
+      return {dayKey,enabled:this.enabled,badges,quests};
+    }
     toCheckpoint(){
       const records=empty();
       for(const language of ['en','tr'])for(const [word,record] of Object.entries(this.records[language]))records[language][word]={...record};

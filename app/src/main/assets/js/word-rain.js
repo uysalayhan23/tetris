@@ -63,7 +63,7 @@
       if(x===undefined){this.active=null;this.status='lost';this.lastEvent={type:'lost'};return;}
       if(bomb)this.bombsEarned++;
       this.active={kind:bomb?'bomb':'letter',value,x,y:0};
-      if(bomb)this.active.axis=this.bombsEarned%2?'row':'column';
+      if(bomb)this.active.axis=this.bombsEarned%3===0?'cross':this.bombsEarned%2?'row':'column';
     }
     getState(){
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
@@ -80,7 +80,10 @@
     }
     switchBomb(){
       if(this.status!=='playing'||this.active?.kind!=='bomb')return false;
-      this.active.axis=this.active.axis==='column'?'row':'column';return true;
+      this.active.axis=this.bombsEarned%3===0?
+        ({cross:'row',row:'column',column:'cross'}[this.active.axis]||'row'):
+        this.active.axis==='column'?'row':'column';
+      return true;
     }
     _findMatch(){
       const candidates=[];
@@ -132,12 +135,12 @@
       let event;
       if(this.active.kind==='bomb'){
         const axis=this.active.axis||'row',row=this.active.y,column=this.active.x;
-        if(axis==='row')this.board[row].fill(null);
-        else for(let y=0;y<HEIGHT;y++)this.board[y][column]=null;
+        if(axis==='row'||axis==='cross')this.board[row].fill(null);
+        if(axis==='column'||axis==='cross')for(let y=0;y<HEIGHT;y++)this.board[y][column]=null;
         this._settle();this.bombsUsed++;this.missStreak=0;
         this.combo=0;
         if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
-        event=axis==='row'?{type:'bomb',axis,row}:{type:'bomb',axis,column};
+        event=axis==='row'?{type:'bomb',axis,row}:axis==='column'?{type:'bomb',axis,column}:{type:'bomb',axis,row,column};
         this._resolve();
       }else{
         this.board[this.active.y][this.active.x]=this.active.value;
@@ -204,7 +207,7 @@
       if(!a||!integer(a.x,0,WIDTH-1)||!integer(a.y,0,HEIGHT-1)||!['letter','bomb'].includes(a.kind)||
         (a.kind==='letter'?!current?.word.includes(a.value)||cp.missStreak>=bombThreshold||a.axis!==undefined:
           a.value!=='💣'||cp.missStreak!==bombThreshold||cp.bombsEarned!==cp.bombsUsed+1||
-          (a.axis!==undefined&&!['row','column'].includes(a.axis)))||cp.board[a.y][a.x]!==null)fail();
+          (a.axis!==undefined&&!['row','column'].includes(a.axis)&&!(a.axis==='cross'&&cp.bombsEarned%3===0)))||cp.board[a.y][a.x]!==null)fail();
     }else if(cp.active!==null)fail();
     if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)))fail();
     const game=new FallingWords({language:cp.language,stage:cp.stage,practiceWord});

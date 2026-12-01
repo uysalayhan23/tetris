@@ -352,6 +352,37 @@ test('negative: bomb orientation is only permitted on actual bombs, and old row-
   for(const axis of ['diagonal','',0,null])assert.throws(()=>Words.fromCheckpoint({...bomb.toCheckpoint(),active:{...bomb.toCheckpoint().active,axis}}),/checkpoint/i);
 });
 
+test('a third genuine rescue earns a selectable moon prism blast across one row and column',()=>{
+  const setup=Words.create({language:'en',stage:1});
+  const cp=setup.toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];
+  cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const game=Words.fromCheckpoint(cp);
+  for(const lane of [0,1,2,3,4,5,6])place(game,lane);
+  assert.equal(game.getState().bombsEarned,3);
+  assert.equal(game.getState().active.axis,'cross','the rare third bomb has a distinct two-direction effect');
+  assert.equal(game.switchBomb(),true);assert.equal(game.getState().active.axis,'row');
+  assert.equal(game.switchBomb(),true);assert.equal(game.getState().active.axis,'column');
+  assert.equal(game.switchBomb(),true);assert.equal(game.getState().active.axis,'cross');
+  const pending=game.toCheckpoint();
+  assert.equal(Words.fromCheckpoint(pending).getState().active.axis,'cross');
+  game.board[9][0]='C';game.board[10][7]='C';game.board[11][7]='C';
+  const result=place(game,7);
+  assert.equal(result.type,'bomb');assert.equal(result.axis,'cross');assert.equal(result.row,9);assert.equal(result.column,7);
+  assert.equal(game.getState().board[9][0],null,'the horizontal prism ray must clear a neighbor cell');
+  assert.ok(game.getState().board.every(row=>row[7]===null),'the vertical prism ray must clear the entire column');
+  assert.equal(game.getState().wordsSolved,0,'a cross bomb never fabricates a vocabulary completion');
+  assert.deepEqual(game.getState().reviewDue,[0]);
+});
+
+test('negative: a saved prism blast cannot be counterfeited on an early or ordinary falling letter',()=>{
+  const fresh=Words.create({language:'en'}).toCheckpoint();
+  assert.throws(()=>Words.fromCheckpoint({...fresh,active:{...fresh.active,axis:'cross'}}),/checkpoint/i);
+  const bomb=Words.create({language:'en',queue:Array(7).fill('C')});
+  for(let i=0;i<7;i++)place(bomb,i);
+  assert.throws(()=>Words.fromCheckpoint({...bomb.toCheckpoint(),active:{...bomb.getState().active,axis:'cross'}}),/checkpoint/i);
+});
+
 test('one-target memory review uses the real falling-letter engine without touching three-target campaigns',()=>{
   const game=Words.create({language:'tr',stage:5,practiceWord:'KELEBEK',seed:17});
   assert.equal(game.getState().targets.length,1);

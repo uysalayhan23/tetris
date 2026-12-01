@@ -38,7 +38,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const storage=new Map();
   const context = vm.createContext({
     console, Date, Math, JSON, Number, String, Array, Object, Set, Map,
-    localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
+    localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     document:{getElementById:id=>elements.get(id)||null,querySelectorAll:()=>[],querySelector:selector=>selector==='.control-tip'?coachElement:selector==='.block-legend'?legend:null,addEventListener:(name,cb)=>{listeners[name]=cb;},createElement:()=>({click:noOp})},
     scrollTo:noOp,requestAnimationFrame:noOp,setTimeout:noOp,
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
@@ -169,6 +169,9 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('words');
   assert.equal(masteryAttrs.get('aria-pressed'),'false','day-spaced memory must never track without explicit opt-in');
   assert.match(elements.get('word-mastery-map').innerHTML,/data-master-stage="5"/,'mastery garden maps all five learning tiers');
+  assert.match(elements.get('word-daily-quests').innerHTML,/0\/2/,'new offline study quests begin with zero progress');
+  assert.match(elements.get('word-garden-badges').innerHTML,/data-badge="first"/,'word badge cabinet must be visible independently of the main campaign');
+  assert.match(elements.get('word-guide-body').textContent,/1\/3\/7\/14\/30/,'offline instruction sheet must explain the real spaced-review rules');
   assert.doesNotMatch(elements.get('word-mastery-map').innerHTML,/GARDEN|KELEBEK/,'still-locked lessons must not expose advanced answers');
   assert.equal(elements.get('word-review-start').hidden,true,'review cannot be started with no due word');
   action('word-pronounce');
@@ -209,6 +212,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('word-stagebar').dataset.stage,'1','locked learning stages cannot be skipped');
   elementEvents.get('setting-language:change')({target:{value:'en'}});
   assert.match(elements.get('word-title').textContent,/Word Rain/);
+  assert.match(elements.get('word-guide-title').textContent,/How to play/,'guide must localize with the UI');
+  assert.match(elements.get('word-daily-title').textContent,/Daily Learning/,'daily goals must localize without network access');
   assert.match(elements.get('word-combo').textContent,/Combo\s+0/);
   assert.match(elements.get('word-review').textContent,/0 review due/i);
   action('home');
@@ -277,6 +282,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('word-game-region').dataset.tier,'5','the advanced optical restoration must follow actual lesson selection');
   assert.match(elements.get('word-clue').textContent,/GARDEN/,'Turkish stage five must teach the source-verified garden translation');
   assert.match(elements.get('word-mastery-map').innerHTML,/KELEBEK/,'once unlocked, the full stage becomes readable in the mastery garden');
+  assert.match(elements.get('word-daily-quests').innerHTML,/0\/2/,'a saved word must not count as a new study event today');
   assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.tr.stage,5);
   const academy=context.CrystalWordMastery.create();academy.setEnabled(true);
   assert.equal(academy.study('tr','BAHÇE',Date.now()-86400000),true);
@@ -289,6 +295,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('word-review-start');
   assert.match(elements.get('word-progress').textContent,/0\s*\/\s*1/,'review reconstructs one actual falling-word target');
   assert.equal(storage.get('crystal-word-rain-v1'),lesson,'optional review must never overwrite a three-word lesson checkpoint');
+  action('word-left');
+  const interrupted=JSON.parse(storage.get('crystal-word-review-v1'));
+  assert.equal(interrupted.checkpoint.practiceWord,'BAHÇE','one-word review must have its own save slot');
+  const interruptedX=interrupted.checkpoint.active.x;
+  action('home');
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-reopen-practice.js'});
+  action('words');
+  assert.match(elements.get('word-review-start').textContent,/sürdür/i,'an interrupted review must offer continuation');
+  action('word-review-start');
+  assert.equal(JSON.parse(storage.get('crystal-word-review-v1')).checkpoint.active.x,interruptedX,'returning must not regenerate the unfinished puzzle');
+  assert.equal(storage.get('crystal-word-rain-v1'),lesson,'pausing a practice run must preserve the three-word lesson');
   const placed=new Set();
   for(let turn=0;turn<12&&/0\s*\/\s*1/.test(elements.get('word-progress').textContent);turn++){
     const letter=elements.get('word-active').textContent;
@@ -300,6 +317,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   }
   assert.match(elements.get('word-progress').textContent,/1\s*\/\s*1/,'the correct word must actually be reconstructed');
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).records.tr.BAHÇE.level,2,'real practice should schedule a longer next interval');
+  assert.equal(storage.has('crystal-word-review-v1'),false,'successful review must clear the temporary practice snapshot');
   assert.equal(elements.get('word-review-start').hidden,true,'review is no longer due today');
   action('word-review-return');
   assert.equal(elements.get('word-stagebar').dataset.stage,'5');
@@ -322,6 +340,15 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(wordCanvasAttrs.get('aria-label'),/Sütun bombası/);
   action('home');
   const campaignBeforeCorrupt=storage.get('crystal-kingdom-active-v1');
+  const dueAcademy=context.CrystalWordMastery.create();dueAcademy.setEnabled(true);
+  assert.equal(dueAcademy.study('en','CAT',Date.now()-86400000),true);
+  storage.set('crystal-word-mastery-v1',JSON.stringify(dueAcademy.toCheckpoint()));
+  storage.set('crystal-word-review-v1',JSON.stringify({version:1,language:'en',word:'DOG',stage:1,checkpoint:{}}));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-corrupt-review.js'});
+  action('words');action('word-review-start');
+  assert.match(elements.get('word-progress').textContent,/0\s*\/\s*1/,'invalid foreign review must safely start a fresh single-word game');
+  assert.equal(JSON.parse(storage.get('crystal-word-review-v1')).checkpoint.practiceWord,'CAT');
+  action('home');
   storage.set('crystal-word-mastery-v1','{"version":1,"enabled":true,"records":null}');
   vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-corrupt-memory.js'});
   action('words');
@@ -334,6 +361,9 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','kingdom.css'),'utf8');
   const wordCss=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(source,/id="word-achievement-garden"/,'achievements must be included in the offline document');
+  assert.match(source,/id="word-guide"/,'instructions must remain bundled for offline readers');
+  assert.match(wordCss,/@media\(max-width:360px\).*word-daily-quest/s,'daily goals must wrap below a 320px phone');
   assert.match(source,/id="kingdom-scene"/);
   assert.match(source,/css\/kingdom\.css/);
   assert.match(source,/class="restoration-/);

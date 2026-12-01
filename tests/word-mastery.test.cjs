@@ -72,3 +72,37 @@ test('negative: invalid words, timestamps, forged tiers and malformed SRS record
     {...cp,records:{en:[],tr:{}}},
   ])assert.throws(()=>Mastery.fromCheckpoint(broken),/mastery/i);
 });
+
+test('offline daily learning quests and badges come from verified SRS milestones without campaign rewards',()=>{
+  const m=Mastery.create();m.setEnabled(true);
+  const first=m.getGarden('en',t0);
+  assert.equal(first.quests.length,2);
+  assert.equal(first.quests[0].progress,0);
+  assert.equal(first.badges.filter(b=>b.unlocked).length,0);
+  assert.equal(m.study('en','CAT',t0),true);
+  assert.equal(m.study('en','SUN',t0+1000),true);
+  const learned=m.getGarden('en',t0+2000);
+  assert.equal(learned.quests[0].progress,2);
+  assert.equal(learned.quests[0].complete,true);
+  assert.equal(learned.badges.find(b=>b.id==='first').unlocked,true);
+  assert.equal(learned.badges.find(b=>b.id==='three').unlocked,false);
+  assert.equal(m.study('en','DOG',t0+3000),true);
+  assert.equal(m.getGarden('en',t0+4000).badges.find(b=>b.id==='three').unlocked,true);
+  assert.equal(m.getGarden('tr',t0+4000).quests[0].progress,0,'daily quests are language-specific');
+  assert.equal(m.getGarden('en',t0+DAY).quests[0].progress,0,'the following day resets the daily counter');
+  assert.equal(m.review('en','CAT',t0+DAY),true);
+  assert.equal(m.getGarden('en',t0+DAY).quests[1].progress,1);
+  assert.equal(m.getGarden('en',t0+DAY).badges.find(b=>b.id==='firstReview').unlocked,true);
+  m.setEnabled(false);
+  assert.equal(m.getGarden('en',t0+DAY).quests.some(q=>q.complete),false,'opt-out disables active daily quests');
+});
+
+test('daily quests reject invalid time and never claim progress from future or early repetitions',()=>{
+  const m=Mastery.create();m.setEnabled(true);
+  assert.throws(()=>m.getGarden('en',-1),/invalid/i);
+  assert.throws(()=>m.getGarden('de',t0),/invalid/i);
+  assert.equal(m.study('en','CAT',t0+DAY),true);
+  assert.equal(m.getGarden('en',t0).quests[0].progress,0,'future study cannot be credited in an earlier day');
+  assert.equal(m.review('en','CAT',t0+DAY+1),false);
+  assert.equal(m.getGarden('en',t0+DAY).quests[1].progress,0,'premature review cannot satisfy a quest');
+});

@@ -13,9 +13,11 @@
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
   const WORD_KEY = 'crystal-word-rain-v1';
   const MASTERY_KEY = 'crystal-word-mastery-v1';
+  const REVIEW_KEY = 'crystal-word-review-v1';
   let lastSavedAt = 0;
   let wordGame=null,wordShowHint=false,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false;
+  let reviewMemoKey='',reviewMemoGame=null;
   function loadWordProgress(){
     try{
       const raw=store.storage?.getItem(WORD_KEY);
@@ -32,7 +34,15 @@
     }catch(_){/* Malformed optional learning records never block campaign startup. */}
   }
   function saveWordProgress(){
-    if(!wordGame||wordPractice)return; // Optional review must never replace a regular three-word checkpoint.
+    if(!wordGame)return;
+    if(wordPractice){
+      const state=wordGame.getState();
+      if(!['playing','paused'].includes(state.status)){clearWordReview();return;}
+      try{store.storage?.setItem(REVIEW_KEY,JSON.stringify({version:1,language:wordPractice.language,word:wordPractice.word,
+        stage:wordPractice.stage,checkpoint:wordGame.toCheckpoint()}));lastWordSaveAt=Date.now();}
+      catch(_){/* Optional review remains playable without localStorage. */}
+      return; // Never replace a regular three-word lesson checkpoint.
+    }
     wordSessions[wordLanguage]=wordGame.toCheckpoint();
     try{store.storage?.setItem(WORD_KEY,JSON.stringify({version:1,language:wordLanguage,unlocked:wordUnlocked,sessions:wordSessions}));lastWordSaveAt=Date.now();}
     catch(_){/* Unavailable storage never blocks an offline practice session. */}
@@ -45,6 +55,24 @@
   function saveWordMastery(){
     try{store.storage?.setItem(MASTERY_KEY,JSON.stringify(wordMastery.toCheckpoint()));}
     catch(_){/* No storage permission, no interrupted game. */}
+  }
+  function clearWordReview(){try{store.storage?.removeItem?.(REVIEW_KEY);}catch(_){/* Storage may be disabled. */}}
+  function readWordReview(language,word,stage){
+    try{
+      const raw=store.storage?.getItem(REVIEW_KEY);
+      if(!raw||raw.length>12000)return null;
+      const key=`${language}|${word}|${stage}|${raw}`;
+      if(reviewMemoKey===key)return reviewMemoGame;
+      reviewMemoKey=key;reviewMemoGame=null;
+      const saved=JSON.parse(raw);
+      if(saved?.version!==1||saved.language!==language||saved.word!==word||saved.stage!==stage)return null;
+      const game=CrystalWordRain.fromCheckpoint(saved.checkpoint);
+      const state=game.getState();
+      if(state.practiceWord!==word||state.language!==language||state.stage!==stage||
+        !['playing','paused'].includes(state.status))return null;
+      if(state.status==='paused')game.resume();
+      reviewMemoGame=game;return game;
+    }catch(_){return null;}
   }
   function observeWordLearning(){
     if(!wordGame)return;
@@ -125,30 +153,32 @@
     if(!due)return;
     saveWordProgress();
     wordPractice={language:wordLanguage,word:due.word,stage:due.stage,credited:false};
-    wordGame=CrystalWordRain.create({language:due.language||wordLanguage,stage:due.stage,practiceWord:due.word,seed:Date.now()>>>0});
-    wordObservedScore=0;wordShowHint=false;wordPronShown=false;renderWords();
+    wordGame=readWordReview(wordLanguage,due.word,due.stage)||CrystalWordRain.create({language:wordLanguage,stage:due.stage,practiceWord:due.word,seed:Date.now()>>>0});
+    wordObservedScore=wordGame.getState().score;wordShowHint=false;wordPronShown=false;renderWords();saveWordProgress();
   }
   function returnToWordLesson(){
     if(!wordPractice)return;
+    saveWordProgress();
     const language=wordPractice.language;
     wordPractice=null;wordGame=null;
     enterWords(language);
   }
   function drawWordTile(ctx,x,y,size,value,ghost=false,axis=null){
-    const px=x*size,py=y*size,bomb=value==='💣';ctx.save();ctx.globalAlpha=ghost?.3:1;
+    const px=x*size,py=y*size,bomb=value==='💣',prism=bomb&&axis==='cross';ctx.save();ctx.globalAlpha=ghost?.3:1;
     const grad=ctx.createLinearGradient(px,py,px+size,py+size);
-    grad.addColorStop(0,'#f4fffb');grad.addColorStop(.16,bomb?'#f2bfaa':'#b6f0e4');grad.addColorStop(.83,bomb?'#bf708e':'#76aaca');grad.addColorStop(1,bomb?'#70527a':'#4d6394');
+    grad.addColorStop(0,'#f4fffb');grad.addColorStop(.16,prism?'#d1eacb':bomb?'#f2bfaa':'#b6f0e4');grad.addColorStop(.83,prism?'#7aadd2':bomb?'#bf708e':'#76aaca');grad.addColorStop(1,prism?'#555b93':bomb?'#70527a':'#4d6394');
     ctx.fillStyle=grad;ctx.fillRect(px+2,py+2,size-4,size-4);
-    ctx.strokeStyle=bomb?'#ffe2b9':'#dbfff5';ctx.lineWidth=1.5;ctx.strokeRect(px+2,py+2,size-4,size-4);
+    ctx.strokeStyle=prism?'#e1ffd2':bomb?'#ffe2b9':'#dbfff5';ctx.lineWidth=1.5;ctx.strokeRect(px+2,py+2,size-4,size-4);
     ctx.fillStyle='#fff';ctx.fillRect(px+size*.18,py+size*.15,size*.64,Math.max(2,size*.08));
     ctx.fillStyle=bomb?'#fff4d6':'#183954';ctx.font=`900 ${size*(bomb?.58:.62)}px system-ui,sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,px+size/2,py+size*.54);
-    if(bomb){ctx.font=`900 ${size*.35}px system-ui,sans-serif`;ctx.fillStyle='#25425b';ctx.fillText(axis==='column'?'↕':'↔',px+size*.76,py+size*.78);}
+    if(bomb){ctx.font=`900 ${size*.35}px system-ui,sans-serif`;ctx.fillStyle='#25425b';ctx.fillText(axis==='cross'?'✣':axis==='column'?'↕':'↔',px+size*.76,py+size*.78);}
     ctx.restore();
   }
   function renderWords(){
     if(!wordGame)return;
     const s=wordGame.getState(),canvas=$('word-canvas'),ctx=canvas?.getContext('2d');
+    const bombName=axis=>t(axis==='cross'?'words.bombPrism':axis==='column'?'words.bombColumn':'words.bombRow');
     if(ctx){
       const cell=canvas.width/CrystalWordRain.WIDTH;
       ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -173,7 +203,7 @@
     if($('word-combo')&&$('word-combo').textContent!==comboText)$('word-combo').textContent=comboText;
     const reviewText=t('words.reviewDue',{n:s.reviewDue.length});
     if($('word-review')&&$('word-review').textContent!==reviewText)$('word-review').textContent=reviewText;
-    if($('word-active'))$('word-active').textContent=s.active?.kind==='bomb'?`💣 ${s.active.axis==='column'?'↕':'↔'}`:s.active?.value||'✦';
+    if($('word-active'))$('word-active').textContent=s.active?.kind==='bomb'?`💣 ${s.active.axis==='cross'?'✣':s.active.axis==='column'?'↕':'↔'}`:s.active?.value||'✦';
     if($('word-next'))$('word-next').textContent=s.next||'✦';
     if($('word-score'))$('word-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');
     if($('word-bomb'))$('word-bomb').textContent=`${Math.min(s.missStreak,s.bombThreshold)} / ${s.bombThreshold}`;
@@ -181,19 +211,21 @@
     if($('word-stagebar'))$('word-stagebar').dataset.stage=String(s.stage);
     if($('word-game-region'))$('word-game-region').dataset.tier=String(s.stage);
     if($('word-game-region'))$('word-game-region').dataset.practice=String(Boolean(wordPractice));
+    if($('word-game-region'))$('word-game-region').dataset.prism=String(s.active?.axis==='cross');
     const bombSwitch=$('word-bomb-switch');
-    if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${t(s.active?.axis==='column'?'words.bombColumn':'words.bombRow')}`);}
+    if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}`);}
     if($('word-board-status'))$('word-board-status').textContent=t('words.boardStatus',{language:t('words.'+(s.language==='en'?'english':'turkish')),stage:t('words.stage'),n:s.stage});
-    const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?t(s.active.axis==='column'?'words.bombColumn':'words.bombRow'):''}`:t(s.status==='lost'?'words.lost':'words.finished');
+    const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
     $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
     if(s.status==='won')feedback=t('words.finished');
     else if(s.status==='lost')feedback=t('words.lost');
-    else if(s.active?.kind==='bomb')feedback=`${t(s.active.axis==='column'?'words.bombColumn':'words.bombRow')} · ${t('words.bombSwitch')}`;
+    else if(s.active?.kind==='bomb')feedback=`${bombName(s.active.axis)} · ${t('words.bombSwitch')}`;
     else if(s.reviewing)feedback=t('words.reviewing');
     else if(s.lastEvent?.type==='word')feedback=t(s.lastEvent.comboBonus?'words.foundCombo':'words.found',{word:s.lastEvent.word,meaning:s.lastEvent.translation,combo:s.combo,bonus:s.lastEvent.comboBonus});
-    else if(s.lastEvent?.type==='bomb')feedback=s.lastEvent.axis==='column'?t('words.bombColumnUsed',{n:s.lastEvent.column+1}):t('words.bombUsed',{n:s.lastEvent.row+1});
+    else if(s.lastEvent?.type==='bomb')feedback=s.lastEvent.axis==='cross'?t('words.bombPrismUsed',{row:s.lastEvent.row+1,column:s.lastEvent.column+1}):s.lastEvent.axis==='column'?t('words.bombColumnUsed',{n:s.lastEvent.column+1}):t('words.bombUsed',{n:s.lastEvent.row+1});
     if($('word-feedback')&&$('word-feedback').textContent!==feedback)$('word-feedback').textContent=feedback;
+    if($('word-feedback'))$('word-feedback').dataset.prism=String(s.lastEvent?.type==='bomb'&&s.lastEvent.axis==='cross');
     if($('word-next-stage'))$('word-next-stage').hidden=Boolean(wordPractice)||s.status!=='won'||s.stage>=CrystalWordRain.MAX_STAGE;
     if($('word-review-return')){$('word-review-return').hidden=!wordPractice;$('word-review-return').textContent=t('words.reviewReturn');}
     if($('word-pronounce')){$('word-pronounce').textContent=t('words.pronounce');$('word-pronounce').disabled=!s.target;}
@@ -205,6 +237,14 @@
     const mastery=wordMastery.getSummary(s.language,Date.now());
     const masteryText=t('words.masteryStatus',mastery)+(wordMastery.enabled?'':` · ${t('words.masteryDisabled')}`);
     if($('word-mastery-summary')&&$('word-mastery-summary').textContent!==masteryText)$('word-mastery-summary').textContent=masteryText;
+    const garden=wordMastery.getGarden(s.language,Date.now());
+    const questMarkup=garden.quests.map(q=>`<div class="word-daily-quest" role="listitem" data-quest="${q.id}" data-complete="${q.complete}"><span>${html(t(q.id==='learn'?'words.questLearn':'words.questReview'))}</span><strong>${q.progress}/${q.goal} ${q.complete?'✦':'◇'}</strong></div>`).join('');
+    if($('word-daily-quests')&&$('word-daily-quests').innerHTML!==questMarkup)$('word-daily-quests').innerHTML=questMarkup;
+    const badgeMarkup=garden.badges.map(b=>`<span class="word-garden-badge" role="listitem" data-badge="${b.id}" data-unlocked="${b.unlocked}">${b.unlocked?'◆':'◇'} ${html(t('words.badge'+({first:'First',three:'Three',firstReview:'FirstReview',masterStage:'MasterStage'}[b.id])))}</span>`).join('');
+    if($('word-garden-badges')&&$('word-garden-badges').innerHTML!==badgeMarkup)$('word-garden-badges').innerHTML=badgeMarkup;
+    for(const [id,key] of [['word-daily-title','words.dailyQuests'],['word-badges-title','words.badgeCabinet'],['word-garden-note','words.gardenNoRewards'],['word-guide-title','words.guideTitle'],['word-guide-body','words.guideBody']]){
+      if($(id)&&$(id).textContent!==t(key))$(id).textContent=t(key);
+    }
     if($('word-mastery-map')){
       $('word-mastery-map').dataset.tier=String(s.stage);
       const markup=mastery.stages.map(stage=>{
@@ -216,7 +256,7 @@
     const due=wordMastery.getDue(s.language,Date.now()).filter(item=>item.stage<=wordUnlocked[s.language]);
     if($('word-review-start')){
       $('word-review-start').hidden=!wordMastery.enabled||Boolean(wordPractice)||!due.length;
-      if(due.length)$('word-review-start').textContent=t('words.reviewStart',{word:due[0].word});
+      if(due.length)$('word-review-start').textContent=t(readWordReview(s.language,due[0].word,due[0].stage)?'words.reviewResume':'words.reviewStart',{word:due[0].word});
     }
     for(const item of document.querySelectorAll?.('[data-action="word-stage"]')||[]){
       item.disabled=Number(item.dataset.id)>wordUnlocked[s.language];
@@ -414,10 +454,10 @@
       case 'words':return enterWords();
       case 'word-lang':return enterWords(target.dataset.id);
       case 'word-stage':return enterWords(wordLanguage,Number(target.dataset.id));
-      case 'word-restart':if(wordPractice){wordGame=CrystalWordRain.create({language:wordPractice.language,stage:wordPractice.stage,practiceWord:wordPractice.word,seed:Date.now()>>>0});wordObservedScore=0;wordPronShown=false;wordShowHint=false;return renderWords();}return enterWords(wordLanguage,wordStage,true);
+      case 'word-restart':if(wordPractice){wordGame=CrystalWordRain.create({language:wordPractice.language,stage:wordPractice.stage,practiceWord:wordPractice.word,seed:Date.now()>>>0});wordObservedScore=0;wordPronShown=false;wordShowHint=false;renderWords();return saveWordProgress();}return enterWords(wordLanguage,wordStage,true);
       case 'word-next-stage':if(wordGame?.getState().status==='won')return enterWords(wordLanguage,Math.min(CrystalWordRain.MAX_STAGE,wordStage+1),true);return;
       case 'word-hint':case 'word-left':case 'word-right':case 'word-down':case 'word-drop':case 'word-bomb-switch':return wordAction(action);
-      case 'word-mastery-toggle':wordMastery.setEnabled(!wordMastery.enabled);saveWordMastery();return renderWords();
+      case 'word-mastery-toggle':wordMastery.setEnabled(!wordMastery.enabled);if(!wordMastery.enabled)clearWordReview();saveWordMastery();return renderWords();
       case 'word-review-start':return startWordReview();
       case 'word-review-return':return returnToWordLesson();
       case 'word-pronounce':return pronounceWord();
