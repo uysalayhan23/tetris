@@ -110,3 +110,7 @@
 .word-bloom-preview[hidden]{display:none!important}
 .word-game-region[data-bloom="true"] .word-board-frame{border-color:#d7edba;box-shadow:0 0 0 2px #98beb8,0 9px 0 #2a4761,0 16px 24px #051326a8,inset 0 0 16px #e7f4bd40}
 @media(max-width:360px){.word-bloom-preview{min-height:48px;padding:10px 8px;line-height:1.65;white-space:normal;font-size:11px;overflow-wrap:anywhere}}
+/* A genuinely earned two-axis word pop, never a looping glare or paid boost. */
+.word-game-region[data-twin="true"] .word-board-frame{border-color:#ffe6b7;box-shadow:0 0 0 2px #a3d5b9,0 9px 0 #435674,0 16px 24px #051326a8,inset 0 0 18px #f1efc65e}
+.word-feedback[data-fork="true"]{color:#f9ffdf;border-color:#fae0aab8;background:linear-gradient(125deg,#6a6c83,#456e79);font-weight:900;overflow-wrap:anywhere}
+@media(max-width:360px){.word-feedback[data-fork="true"]{min-height:48px;padding:10px 8px;line-height:1.65;white-space:normal;overflow-wrap:anywhere}}

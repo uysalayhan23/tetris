@@ -254,6 +254,7 @@
     if($('word-game-region'))$('word-game-region').dataset.relay=String(Boolean(s.weaveRelay));
     if($('word-game-region'))$('word-game-region').dataset.bridge=String(Boolean(s.weaveBridge));
     if($('word-game-region'))$('word-game-region').dataset.bloom=String(Boolean(s.wordPreview));
+    if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
       if(s.prismEcho>0){const message=t('words.prismEcho',{n:s.prismEcho});if($('word-prism-echo').textContent!==message)$('word-prism-echo').textContent=message;}
@@ -266,7 +267,7 @@
       if(blast&&$('word-bomb-preview').textContent!==blastText)$('word-bomb-preview').textContent=blastText;
     }
     const bloom=s.wordPreview;
-    const bloomText=bloom?t(bloom.orientation==='vertical'?'words.bloomVertical':'words.bloomHorizontal'):'';
+    const bloomText=bloom?t(bloom.orientation==='cross'?'words.bloomCross':bloom.orientation==='vertical'?'words.bloomVertical':'words.bloomHorizontal'):'';
     if($('word-bloom-preview')){
       $('word-bloom-preview').hidden=!bloom;
       if(bloom&&$('word-bloom-preview').textContent!==bloomText)$('word-bloom-preview').textContent=bloomText;
@@ -281,7 +282,8 @@
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
     $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece}${blast?' · '+blastText:''}${bloom?' · '+bloomText:''} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
-    if(s.lastEvent?.bridgeBonus)feedback=t('words.foundBridge',{word:s.lastEvent.word,meaning:s.lastEvent.translation,bridge:s.lastEvent.bridgeBonus});
+    if(s.lastEvent?.forkBonus)feedback=t('words.foundFork',{word:s.lastEvent.word,meaning:s.lastEvent.translation,fork:s.lastEvent.forkBonus,points:s.lastEvent.points});
+    else if(s.lastEvent?.bridgeBonus)feedback=t('words.foundBridge',{word:s.lastEvent.word,meaning:s.lastEvent.translation,bridge:s.lastEvent.bridgeBonus});
     else if(s.lastEvent?.relayBonus)feedback=t('words.foundRelay',{word:s.lastEvent.word,meaning:s.lastEvent.translation,relay:s.lastEvent.relayBonus});
     else if(s.lastEvent?.weaveBonus)feedback=t('words.foundWeave',{word:s.lastEvent.word,meaning:s.lastEvent.translation,echo:s.lastEvent.echoBonus,weave:s.lastEvent.weaveBonus});
     else if(s.status==='won')feedback=t('words.finished');
@@ -293,6 +295,7 @@
     if($('word-feedback')&&$('word-feedback').textContent!==feedback)$('word-feedback').textContent=feedback;
     if($('word-feedback'))$('word-feedback').dataset.prism=String(s.lastEvent?.type==='bomb'&&s.lastEvent.axis==='cross');
     if($('word-feedback'))$('word-feedback').dataset.weave=String(Boolean(s.lastEvent?.weaveBonus));
+    if($('word-feedback'))$('word-feedback').dataset.fork=String(Boolean(s.lastEvent?.forkBonus));
     if($('word-next-stage'))$('word-next-stage').hidden=Boolean(wordPractice)||s.status!=='won'||s.stage>=CrystalWordRain.MAX_STAGE;
     if($('word-review-return')){$('word-review-return').hidden=!wordPractice;$('word-review-return').textContent=t('words.reviewReturn');}
     if($('word-pronounce')){$('word-pronounce').textContent=t('words.pronounce');$('word-pronounce').disabled=!s.target;}

@@ -97,6 +97,7 @@
       // Read-only prediction for the actual hardDrop cell, never an assumed
       // diagonal or a partially formed word. Ordering mirrors _findMatch.
       const letters=[...target.word];
+      let horizontal=null,vertical=null;
       for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++)for(const [dx,dy,orientation] of [[1,0,'horizontal'],[0,1,'vertical']]){
         if(x+dx*(letters.length-1)>=WIDTH||y+dy*(letters.length-1)>=HEIGHT)continue;
         const cells=letters.map((_,i)=>[x+dx*i,y+dy*i]);
@@ -104,9 +105,17 @@
         if(letters.every((letter,i)=>{
           const [cx,cy]=cells[i];
           return (cx===active.x&&cy===row?active.value:this.board[cy][cx])===letter;
-        }))return {row,column:active.x,orientation,cells};
+        })){
+          if(orientation==='horizontal'&&!horizontal)horizontal={row,column:active.x,orientation,cells};
+          if(orientation==='vertical'&&!vertical)vertical={row,column:active.x,orientation,cells};
+        }
       }
-      return null;
+      if(horizontal&&vertical){
+        const cells=horizontal.cells.slice(),seen=new Set(cells.map(([x,y])=>`${x}:${y}`));
+        for(const [x,y] of vertical.cells)if(!seen.has(`${x}:${y}`))cells.push([x,y]);
+        return {row,column:active.x,orientation:'cross',cells};
+      }
+      return horizontal||vertical;
     }
     getState(){
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
@@ -151,13 +160,17 @@
         for(let y=HEIGHT-1;y>=0;y--)if(this.board[y][x]!==null){const letter=this.board[y][x];this.board[y][x]=null;this.board[bottom--][x]=letter;}
       }
     }
-    _resolve(echoEligible=false){
+    _resolve(echoEligible=false,twinCells=null){
       let first=null;
       for(let n=0;n<HEIGHT*WIDTH;n++){
         const found=this._findMatch();if(!found)break;
         const {entry,coords,orientation}=found;
         const target=entry.word===this._target()?.word;
-        coords.forEach(([x,y])=>{this.board[y][x]=null;});
+        // One real dropping letter can complete both perpendicular copies of
+        // the current target. Clear the union once; never award two lessons.
+        const twin=target&&n===0&&Array.isArray(twinCells)&&twinCells.length>coords.length;
+        const effectiveOrientation=twin?'cross':orientation;
+        (twin?twinCells:coords).forEach(([x,y])=>{this.board[y][x]=null;});
         this._settle();
         if(target){
           this.combo=Math.min(3,this.combo+1);this.bestCombo=Math.max(this.bestCombo,this.combo);
@@ -166,12 +179,13 @@
         const echoBonus=target&&echoEligible&&n===0?80:0;
         // A true vertical word after a genuine two-axis Prism blast is a distinct
         // optional optical spelling puzzle. Horizontal remains fully playable.
-        const weaveBonus=echoBonus&&orientation==='vertical'?40:0;
-        const relayBonus=target&&n===0&&this.weaveRelay===entry.word&&orientation==='horizontal'?60:0;
+        const weaveBonus=echoBonus&&effectiveOrientation==='vertical'?40:0;
+        const relayBonus=target&&n===0&&this.weaveRelay===entry.word&&effectiveOrientation==='horizontal'?60:0;
         // A rare V-H-V chain completes the Moon Weave Gate. A horizontal third
         // word is still a perfectly valid lesson; only the optical bonus differs.
-        const bridgeBonus=target&&n===0&&this.weaveBridge===entry.word&&orientation==='vertical'?30:0;
-        const points=coords.length*(target?100:30)+comboBonus+echoBonus+weaveBonus+relayBonus+bridgeBonus;
+        const bridgeBonus=target&&n===0&&this.weaveBridge===entry.word&&effectiveOrientation==='vertical'?30:0;
+        const forkBonus=twin?75:0;
+        const points=coords.length*(target?100:30)+comboBonus+echoBonus+weaveBonus+relayBonus+bridgeBonus+forkBonus;
         this.score+=points;
         if(target){
           if(this.wordsSolved<this.targets.length)this.wordsSolved++;
@@ -182,7 +196,10 @@
         // (or any rescue) consumes the relay. No score, mastery or stage skip.
         this.weaveRelay=weaveBonus&&this._target()?this._target().word:null;
         this.weaveBridge=relayBonus&&this._target()?this._target().word:null;
-        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,orientation,points,comboBonus,echoBonus,weaveBonus,relayBonus,bridgeBonus,combo:this.combo};
+        if(!first){
+          first={type:'word',word:entry.word,translation:entry.translation,target,orientation:effectiveOrientation,points,comboBonus,echoBonus,weaveBonus,relayBonus,bridgeBonus,combo:this.combo};
+          if(twin)first.forkBonus=forkBonus;
+        }
         if(this.wordsSolved===this.targets.length&&!this.reviewDue.length){this.status='won';break;}
       }
       return first;
@@ -207,8 +224,9 @@
           this.queue=[...this._target().word].reverse();
         }
       }else{
+        const twin=this._wordPreview();
         this.board[this.active.y][this.active.x]=this.active.value;
-        event=this._resolve(this.prismEcho>0);
+        event=this._resolve(this.prismEcho>0,twin?.orientation==='cross'?twin.cells:null);
         if(event?.type==='word')this.prismEcho=0;
         else this.prismEcho=Math.max(0,this.prismEcho-1);
         this.missStreak=event?0:this.missStreak+1;
@@ -241,10 +259,14 @@
     pause(){if(this.status!=='playing')return false;this.status='paused';return true;}
     resume(){if(this.status!=='paused')return false;this.status='playing';return true;}
     toCheckpoint(){
+      const savedEvent=this.lastEvent?{...this.lastEvent}:null;
+      // The rare Twin Bloom celebration exists in the live event only. Old
+      // v1/v2 imports and integrity checks never gain an untrusted bonus field.
+      if(savedEvent)delete savedEvent.forkBonus;
       const checkpoint={version:1,language:this.language,stage:this.stage,practiceWord:this.practiceWord,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
         queue:this.queue.slice(),rng:this._rng,wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,
         bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),
-        status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
+        status:this.status,elapsed:this.elapsed,lastEvent:savedEvent};
       // Keep absent fields absent in old v1 checkpoints and v2 checksum files.
       if(this.weaveRelay!==null)checkpoint.weaveRelay=this.weaveRelay;
       if(this.weaveBridge!==null)checkpoint.weaveBridge=this.weaveBridge;
@@ -289,7 +311,7 @@
           a.value!=='💣'||cp.missStreak!==bombThreshold||cp.bombsEarned!==cp.bombsUsed+1||
           (a.axis!==undefined&&!['row','column'].includes(a.axis)&&!(a.axis==='cross'&&cp.bombsEarned%3===0)))||cp.board[a.y][a.x]!==null)fail();
     }else if(cp.active!==null)fail();
-    if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)))fail();
+    if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)||Object.prototype.hasOwnProperty.call(cp.lastEvent,'forkBonus')))fail();
     const game=new FallingWords({language:cp.language,stage:cp.stage,practiceWord});
     game.board=cp.board.map(row=>row.slice());game.active=cp.active?{...cp.active}:null;
     if(game.active?.kind==='bomb'&&game.active.axis===undefined)game.active.axis='row';

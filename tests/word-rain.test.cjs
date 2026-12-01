@@ -63,6 +63,61 @@ test('Moon Bloom respects native Turkish letters, actual gravity, and rejects a 
   assert.equal(diagonal.getState().wordPreview,null,'diagonal CAT shapes cannot light up an actual word');
 });
 
+test('Twin Moon Bloom is a real nine-letter cross puzzle with one shared letter and one earned reward',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['T','A','C','C','A','C','C','T','C']});
+  for(const lane of [0,0,1,1,1,2,2])place(g,lane);
+  assert.equal(g.getState().active.kind,'bomb','seven honest non-matches earn exactly one recovery bomb');
+  assert.deepEqual(g.getState().board.slice(9).map(row=>row.slice(0,3)),
+    [[null,'A',null],['A','C','C'],['T','C','C']]);
+  const rescue=place(g,1);
+  assert.equal(rescue.type,'bomb');assert.equal(rescue.row,8,'a legitimate row-8 rescue must preserve the puzzle foundation');
+  place(g,2);
+  assert.equal(g.getState().active.value,'C');
+  while(g.getState().active.x>0)assert.equal(g.move(-1),true);
+  const projected=g.getState().wordPreview;
+  assert.deepEqual(projected,{row:9,column:0,orientation:'cross',cells:[[0,9],[1,9],[2,9],[0,10],[0,11]]},
+    'one falling C simultaneously completes CAT on row 9 and down column 0');
+  const pending=JSON.stringify(g.toCheckpoint());
+  assert.deepEqual(Words.fromCheckpoint(g.toCheckpoint()).getState().wordPreview,projected,'a genuine paused puzzle restores with its read-only cross hint');
+  assert.equal(JSON.stringify(g.toCheckpoint()),pending,'preview never changes old v1 checkpoints');
+  const event=g.hardDrop(),state=g.getState();
+  assert.equal(event.type,'word');assert.equal(event.word,'CAT');assert.equal(event.orientation,'cross');
+  assert.equal(event.forkBonus,75);assert.equal(event.points,375);
+  assert.equal(state.wordsSolved,1,'the common center earns only one lesson completion');
+  assert.equal(state.score,375,'five unique cells are cleared, but only three word letters plus the fork bonus are scored');
+  assert.ok(state.board.every(row=>row[0]===null),'both vertical and horizontal rays must clear the shared column');
+  assert.equal(state.board[11][1],'C');assert.equal(state.board[11][2],'C','non-target support letters are never vaporized');
+  assert.equal(state.reviewDue.length,1,'the earlier rescue still creates a genuine later recall obligation');
+  const save=g.toCheckpoint();
+  assert.equal(Object.hasOwn(save.lastEvent,'forkBonus'),false,'ephemeral optics cannot add another v1/v2 checkpoint field');
+  assert.equal(Words.fromCheckpoint(save).getState().score,375,'resume retains the honest score');
+});
+
+test('negative: ordinary word completion never mints a Twin Bloom reward, and forged save bonuses are rejected',()=>{
+  const g=Words.create({language:'en',queue:['C','A','T']});
+  place(g,0);place(g,1);
+  assert.equal(place(g,2).points,300);
+  assert.equal(g.getState().lastEvent.forkBonus,undefined,'ordinary horizontal play never earns the rare cross bonus');
+  const cp=Words.create({language:'en'}).toCheckpoint();
+  cp.lastEvent={type:'word',word:'CAT',target:true,orientation:'cross',forkBonus:75};
+  assert.throws(()=>Words.fromCheckpoint(cp),/checkpoint/i,'a claimed cross in an ordinary saved lesson must be rejected');
+});
+
+test('Twin Moon Bloom works with native Turkish Ü in a real one-word recall puzzle',()=>{
+  const g=Words.create({language:'tr',stage:1,practiceWord:'GÜL',queue:['L','Ü','G','G','Ü','G','G','L','G']});
+  for(const lane of [0,0,1,1,1,2,2])place(g,lane);
+  assert.equal(g.getState().active.kind,'bomb');
+  assert.equal(place(g,1).row,8);
+  place(g,2);
+  while(g.getState().active.x>0)assert.equal(g.move(-1),true);
+  assert.equal(g.getState().wordPreview.orientation,'cross');
+  const event=g.hardDrop();
+  assert.equal(event.word,'GÜL');assert.equal(event.orientation,'cross');assert.equal(event.forkBonus,75);
+  assert.equal(g.getState().wordsSolved,1);
+  assert.equal(g.getState().score,375);
+  assert.equal(g.getState().reviewDue.length,1,'a rescue does not bypass the scheduled practice repeat');
+});
+
 test('English and Turkish have three offline learning stages with exact native-character clues',()=>{
   for(const language of ['en','tr']){
     for(const stage of [1,2,3]){

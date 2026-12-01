@@ -61,6 +61,15 @@ test('Moon Bloom forecasts only the real horizontal or vertical move in TR/EN wi
     assert.doesNotMatch(I18n.t(key,'en'),/CAT|SUN|BAL/,'a safe forecast does not expose the target word');
   }
 });
+test('Twin Moon Bloom names both perpendicular rays and the single earned reward in both languages',()=>{
+  for(const lang of ['tr','en']){
+    const forecast=I18n.t('words.bloomCross',lang);
+    assert.match(forecast,lang==='tr'?/yatay.*dikey/i:/horizontal.*vertical/i);
+    assert.doesNotMatch(forecast,/CAT|BAL|SUN/,'the pending cross forecast must not reveal a word');
+    const win=I18n.t('words.foundFork',lang,{word:'CAT',meaning:'KEDİ',fork:75,points:375});
+    assert.match(win,/CAT.*75.*375/,'an earned twin bloom names the honest reward and final score');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

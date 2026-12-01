@@ -25,6 +25,26 @@ function storage(initial={}){
     removeItem:k=>data.delete(k),failOnce:k=>{failKey=k;}};
 }
 
+test('a genuine Twin Moon Bloom keeps its earned score across v1/v2 Word Rain-SRS archives without a forged bonus field',()=>{
+  const game=Words.create({language:'en',stage:1,queue:['T','A','C','C','A','C','C','T','C']});
+  const drop=lane=>{while(game.getState().active.x!==lane)assert.equal(game.move(Math.sign(lane-game.getState().active.x)),true);return game.hardDrop();};
+  for(const lane of [0,0,1,1,1,2,2])drop(lane);
+  drop(1);drop(2);
+  const event=drop(0);
+  assert.equal(event.forkBonus,75);
+  const fixture=sample();
+  fixture.progress.sessions.en=game.toCheckpoint();
+  assert.equal(Object.hasOwn(fixture.progress.sessions.en.lastEvent,'forkBonus'),false);
+  const legacy=JSON.stringify({format:Backup.FORMAT,version:1,learning:fixture});
+  const v1=Backup.parse(legacy);
+  assert.equal(v1.progress.sessions.en.score,375);
+  const v2=Backup.create(v1);
+  assert.deepEqual(Backup.parse(v2),v1);
+  assert.equal(Backup.parse(v2).progress.sessions.en.lastEvent.orientation,'cross');
+  const forged=clone(v1);forged.progress.sessions.en.lastEvent.forkBonus=75;
+  assert.throws(()=>Backup.create(forged),/backup/i,'an inserted celebration cannot mint another learning record');
+});
+
 test('separate versioned Word Rain backup round-trips lessons, SRS and a real paused review',()=>{
   const original=sample();
   const json=Backup.create(original);

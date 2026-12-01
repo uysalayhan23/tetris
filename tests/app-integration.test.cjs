@@ -44,6 +44,14 @@ test('Moon Bloom previews only a genuine placed-word completion in calm 320px TR
   assert.match(css,/\.word-bloom-preview\[hidden\]/,'an inactive forecast must not occupy screen space');
   assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-bloom-preview/s,'long bilingual instructions must wrap at 320px');
 });
+test('Twin Moon Bloom keeps a distinct static cross-beam confirmation and readable 320px reward',()=>{
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/words\.bloomCross/,'two rays require an unambiguous spoken cross forecast');
+  assert.match(app,/words\.foundFork/,'a real earned cross must be visibly acknowledged');
+  assert.match(css,/word-game-region\[data-twin="true"\]/,'an honest cross gains its own still moonstone board state');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*word-feedback\[data-fork/s,'320px rewards must wrap in both languages');
+});
 
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
