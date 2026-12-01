@@ -1,0 +1,59 @@
+name: Kristal Kralligi - Deneme APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/android-debug-apk.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Android debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+
+    steps:
+      - name: Kaynaklari al
+        uses: actions/checkout@v4
+
+      - name: Node.js 22 hazirla
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Oyun regresyon testleri
+        run: node --test tests/*.test.cjs
+
+      - name: Java 17 hazirla
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK hazirla
+        uses: android-actions/setup-android@v4
+
+      - name: Android API 35 ve Build Tools 35 kur
+        run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Gradle 8.9 hazirla
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Deneme APK'sini derle
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: APK varligini dogrula
+        run: test -s app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Indirilebilir APK'yi yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kristal-Kralligi-Deneme-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
