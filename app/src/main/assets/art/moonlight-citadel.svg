@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 230" role="presentation" focusable="false">
+  <defs>
+    <linearGradient id="stone" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fffcf1"/><stop offset=".39" stop-color="#e6e6f0"/>
+      <stop offset=".72" stop-color="#afc6dc"/><stop offset="1" stop-color="#849ec4"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" x2="1">
+      <stop stop-color="#95adce"/><stop offset="1" stop-color="#607ca9"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff6de"/><stop offset=".25" stop-color="#efd4ef"/>
+      <stop offset=".62" stop-color="#b9a7d8"/><stop offset="1" stop-color="#7f8ec0"/>
+    </linearGradient>
+    <linearGradient id="roofSide" x1="0" x2="1">
+      <stop stop-color="#aa9acc"/><stop offset="1" stop-color="#686eac"/>
+    </linearGradient>
+    <linearGradient id="glazing" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff5d0"/><stop offset=".2" stop-color="#c3f1df"/>
+      <stop offset=".57" stop-color="#6bbed1"/><stop offset="1" stop-color="#516f9e"/>
+    </linearGradient>
+    <linearGradient id="gate" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2b527b"/><stop offset=".53" stop-color="#587aa6"/><stop offset="1" stop-color="#172d57"/>
+    </linearGradient>
+    <linearGradient id="trim" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fff5cd"/><stop offset=".45" stop-color="#e8ce91"/><stop offset="1" stop-color="#b89465"/>
+    </linearGradient>
+    <radialGradient id="gem">
+      <stop stop-color="#ffffff"/><stop offset=".35" stop-color="#d8ffeb"/>
+      <stop offset=".68" stop-color="#94c9e7"/><stop offset="1" stop-color="#8d91d0"/>
+    </radialGradient>
+  </defs>
+  <!-- Deliberately original moonstone architecture; no external raster, sprite or animation. -->
+  <ellipse cx="130" cy="214" rx="113" ry="12" fill="#1b365b" opacity=".30"/>
+  <path d="M23 193 52 182 221 188 241 203 217 214 45 213Z" fill="#647b9e" opacity=".64"/>
+  <path d="M51 126 69 109 192 109 213 124 212 197 194 209 66 209 51 199Z" fill="url(#stone)" stroke="#fdf7e7" stroke-width="2"/>
+  <path d="M192 109 213 124 212 197 194 209V125Z" fill="url(#side)" opacity=".82"/>
+  <path d="M66 129 194 129M69 177 194 177" fill="none" stroke="#fffdf2" stroke-opacity=".74" stroke-width="3"/>
+  <path d="M78 135V203M183 135V203" stroke="#9fb6cc" stroke-width="3"/>
+
+  <g id="left-tower">
+    <path d="M22 93 34 85 75 88 80 103 79 201 66 211 29 207 20 199Z" fill="url(#stone)" stroke="#f8f2e8" stroke-width="2"/>
+    <path d="M66 97 80 103 79 201 66 211Z" fill="url(#side)"/>
+    <path d="M19 90 46 30 71 90Z" fill="url(#rose)" stroke="#fdf0db" stroke-width="2"/>
+    <path d="M46 30 71 90 81 98 57 40Z" fill="url(#roofSide)"/>
+    <path d="M17 92 44 97 71 92 80 100 70 108 30 108 19 102Z" fill="url(#trim)" stroke="#fff8df" stroke-width="1.4"/>
+    <path d="M44 26V13" stroke="#f6ddae" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 11 49 17 44 23 39 17Z" fill="url(#gem)" stroke="#fff7cc" stroke-width="1"/>
+    <path d="M37 135 Q37 119 48 119 Q59 119 59 135V149H37Z" fill="url(#glazing)" stroke="#f7eed9" stroke-width="3"/>
+    <path d="M48 121V148" stroke="#f8f5e3" stroke-width="1.6"/>
+    <path d="M36 170h23v5H36Z" fill="url(#trim)"/>
+    <path d="M31 192h33" stroke="#fff6dc" stroke-width="2" opacity=".8"/>
+  </g>
+
+  <g id="right-tower">
+    <path d="M183 91 196 81 232 92 238 103 239 195 228 207 192 206 181 197Z" fill="url(#stone)" stroke="#fcf3df" stroke-width="2"/>
+    <path d="M228 101 238 103 239 195 228 207Z" fill="url(#side)"/>
+    <path d="M180 95 210 34 234 97Z" fill="url(#rose)" stroke="#fef3df" stroke-width="2"/>
+    <path d="M210 34 234 97 242 102 220 44Z" fill="url(#roofSide)"/>
+    <path d="M180 96 207 101 234 95 241 103 230 110 193 110 180 104Z" fill="url(#trim)" stroke="#fff6d9" stroke-width="1.4"/>
+    <path d="M209 31V17" stroke="#f7e3b7" stroke-width="3" stroke-linecap="round"/>
+    <path d="M209 13 215 20 209 27 203 20Z" fill="url(#gem)" stroke="#fff6c4" stroke-width="1"/>
+    <path d="M199 138Q199 120 211 120Q223 120 223 138V151H199Z" fill="url(#glazing)" stroke="#f7e7d4" stroke-width="3"/>
+    <path d="M211 121V150" stroke="#f8f5e3" stroke-width="1.6"/>
+    <path d="M198 173h26v5h-26Z" fill="url(#trim)"/>
+    <path d="M197 193h28" stroke="#fff8e3" stroke-width="2" opacity=".8"/>
+  </g>
+
+  <!-- The central spire is intentionally a distinct crystal, not a cartoon crown. -->
+  <g id="central-spire">
+    <path d="M92 85 107 65 151 65 167 87 166 145 153 153 104 153 91 142Z" fill="url(#stone)" stroke="#fff6e5" stroke-width="2.5"/>
+    <path d="M151 65 167 87 166 145 153 153 153 86Z" fill="url(#side)"/>
+    <path d="M91 85 130 5 165 86Z" fill="url(#rose)" stroke="#fff2d7" stroke-width="2.4"/>
+    <path d="M130 5 165 86 173 94 143 23Z" fill="url(#roofSide)"/>
+    <path d="M91 87 126 94 165 86 174 95 162 104 105 103 90 96Z" fill="url(#trim)" stroke="#fff8dc" stroke-width="1.8"/>
+    <path d="M130 6V0" stroke="#fff5c3" stroke-width="3"/>
+    <path d="M118 120Q118 107 129 107Q140 107 140 120V138H118Z" fill="url(#glazing)" stroke="#f5eaca" stroke-width="3"/>
+    <path d="M129 108V139" stroke="#fff8e3" stroke-width="1.4"/>
+    <path d="M116 142h28v5h-28Z" fill="url(#trim)"/>
+  </g>
+
+  <!-- The moon gate and arched side windows keep the village readable at 140 px. -->
+  <g id="moon-gate">
+    <path d="M98 205V170Q98 143 129 143Q160 143 160 170V205Z" fill="#8ea6c5" stroke="#fff3d4" stroke-width="4"/>
+    <path d="M105 204V173Q105 152 129 152Q153 152 153 173V204Z" fill="url(#gate)" stroke="#d6c9a8" stroke-width="1.5"/>
+    <path d="M129 151V205" stroke="#e5d2ad" stroke-width="2.2"/>
+    <path d="M111 174h36" stroke="#9dc6d3" stroke-width="1.4" opacity=".8"/>
+    <circle cx="119" cy="184" r="2" fill="#fff0c6"/><circle cx="140" cy="184" r="2" fill="#fff0c6"/>
+    <path d="M99 207 129 214 160 207" fill="none" stroke="#fff0cd" stroke-width="4" stroke-linecap="round"/>
+    <path d="M85 144 Q85 130 94 130Q99 130 99 139" fill="none" stroke="url(#trim)" stroke-width="4"/>
+    <path d="M163 139 Q166 128 176 130Q182 130 182 144" fill="none" stroke="url(#trim)" stroke-width="4"/>
+  </g>
+
+  <g id="crystal-roof">
+    <path d="M114 67 130 30 146 67 130 76Z" fill="url(#gem)" stroke="#fff8d9" stroke-width="2"/>
+    <path d="M130 30 130 76 146 67Z" fill="#8c9dd1" opacity=".55"/>
+    <path d="M129 40 119 63" stroke="#fffdf0" stroke-width="2" stroke-linecap="round" opacity=".95"/>
+    <path d="M52 49 46 34 40 49 46 57Z" fill="#f8faee" opacity=".9"/>
+    <path d="M215 53 210 39 204 53 210 61Z" fill="#f8f1ef" opacity=".9"/>
+    <circle cx="130" cy="96" r="5" fill="url(#gem)" stroke="#fcf4d4" stroke-width="2"/>
+    <path d="M130 86v-8M120 96h-7M140 96h7" stroke="#fff6d0" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+  <path d="M20 209Q130 222 240 209" fill="none" stroke="#e9f4ee" stroke-opacity=".72" stroke-width="3"/>
+</svg>

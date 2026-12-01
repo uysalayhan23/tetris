@@ -256,3 +256,67 @@ body{color:var(--moonlight-ivory)}
 }
 .reduce-motion #screen-home .hero-art *,.reduce-motion #kingdom-scene *,
 .reduce-motion #screen-home .mode-choice{animation:none!important;transition:none!important}
+
+/* Moonlight Edition II: one detailed, offline vector silhouette unifies the
+   welcoming island and the five genuinely earned restoration stages. */
+#screen-home .castle{
+  left:32px;top:-18px;width:166px;height:145px;
+  filter:drop-shadow(0 9px 5px #12244b89);
+}
+.moonlight-citadel-art{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#screen-home .moonlight-citadel-art{filter:saturate(.93) brightness(1.06)}
+#kingdom-scene .kingdom-castle{
+  left:50%;top:19px;width:210px;height:190px;
+  font-size:0;line-height:0;transform:translateX(-50%);
+}
+#kingdom-scene .moonlight-citadel-art{width:100%;height:100%;filter:saturate(.92)}
+#kingdom-scene[data-stage="0"] .moonlight-citadel-art{
+  opacity:.8;filter:grayscale(.58) saturate(.7) brightness(.88);
+}
+#kingdom-scene[data-stage="1"] .moonlight-citadel-art{
+  opacity:.85;filter:grayscale(.35) saturate(.76) brightness(.94);
+}
+#kingdom-scene[data-stage="2"] .moonlight-citadel-art{
+  opacity:.91;filter:grayscale(.18) saturate(.86) brightness(.98);
+}
+#kingdom-scene[data-stage="3"] .moonlight-citadel-art{
+  opacity:.96;filter:saturate(.98) brightness(1.01);
+}
+#kingdom-scene[data-stage="4"] .moonlight-citadel-art{
+  opacity:1;filter:saturate(1.07) brightness(1.04);
+}
+#kingdom-scene[data-stage="5"] .moonlight-citadel-art{
+  opacity:1;filter:saturate(1.16) brightness(1.07);
+}
+@media(max-width:360px){
+  #screen-home .castle{left:29px;width:171px}
+  #kingdom-scene .kingdom-castle{width:195px;height:181px;top:24px}
+}
+@media(max-height:740px){
+  #screen-home .castle{top:-24px;height:140px}
+}
+@media(prefers-reduced-motion:reduce){
+  .moonlight-citadel-art{animation:none!important;transition:none!important}
+}
+.reduce-motion .moonlight-citadel-art{animation:none!important;transition:none!important}
+
+/* Six distinct Tetris actions are 48px wide even on a 320px phone:
+   (320 - 2*8) >= 6*48 + 5*3, without a horizontally scrolling control rail. */
+@media(max-width:360px){
+  #screen-play{padding-left:8px;padding-right:8px}
+  #screen-play .game-region{gap:3px;max-width:none;margin:9px auto}
+  #screen-play .game-controls{gap:3px;max-width:none;margin-top:12px}
+  #screen-play .game-controls button{
+    min-width:48px;min-height:54px;height:54px;
+    padding:0 1px;border-radius:10px;font-size:21px;
+  }
+  #screen-play .game-controls button small{font-size:7px}
+}
+@media(max-height:740px){
+  #screen-play .game-controls{
+    position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);z-index:6;
+    border-radius:12px;background:linear-gradient(180deg,#203253e9,#142540f5);
+    box-shadow:0 -5px 17px #07122c76;
+  }
+  #screen-play .control-tip{margin-top:10px}
+}

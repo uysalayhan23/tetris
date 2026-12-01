@@ -1,5 +1,7 @@
 # Kristal Krallığı — Sabit Konsept
 
+**Moonlight Edition II / kalıcı vektör saray:** `art/moonlight-citadel.svg` özgün simetrik üç safir-kristal kule, ay kapısı, sedef taş ve sıcak altın saçakları tek yerel 7 KB vektörde birleştirir. Başlangıç adasında ve gerçekten onarılan krallıkta aynı sanat dünyasını kullanır. Restorasyon sıfırda sessiz/soluk, 1–4'te beş basamakla artan ışık ve doyum, beşinci aşamada ılık ay parıltısıdır; ağır hareket/harici resim yoktur. 320px'de tüm altı Tetris komutu tek satırda 48px veya daha geniş hedef alır, kısa cihazda yapışkan kalır. Tetris/Kelime girişleri dengelidir, ekran okuyucuya dekoratif ikiz anlatım eklenmez. Ses ve sözlük pedagojisi birbirinden bağımsız eski kayıtlarıyla korunur. Fiziksel Android cihaz QA ayrı onay kapısıdır.
+
 ## Moonlight Edition — 2026-12-01 sanat yönetimi
 
 Kullanıcının açık onayıyla **Moonlight Edition** görsel yönü sabitlendi: başka bir oyunun karakterlerini veya arayüz varlıklarını kopyalamadan, aynı yüksek üretim kalitesi hedefiyle **özgün sedef–safir–ay ışığı** dünyası. İlk teslim, tamamen çevrimdışı `css/moonlight.css` son katmanı ve yalnız dekoratif `aria-hidden` gök cisimleri/kristal yüzeyleridir. Her iki ana oyun kapısı **eşit ölçüde ve eşit önemle** sunulur; dört ikincil ekran kısayolu 320px'de tek satırlık küçük bir rıhtım oluşturur. Dış resim, font, shader ya da sürekli parlama yoktur. Oyun/öğrenme verisi ile motor fiziği değişmez.
