@@ -65,9 +65,26 @@
       this.active={kind:bomb?'bomb':'letter',value,x,y:0};
       if(bomb)this.active.axis=this.bombsEarned%3===0?'cross':this.bombsEarned%2?'row':'column';
     }
+    _bombPreview(){
+      const active=this.active;
+      if(active?.kind!=='bomb')return null;
+      let row=active.y;
+      while(this._free(active.x,row+1))row++;
+      // The same landing cell that hardDrop() uses; projection is read-only
+      // and intentionally excluded from all legacy v1 checkpoint formats.
+      const axis=active.axis||'row',affected=new Set();
+      if(axis==='row'||axis==='cross')for(let x=0;x<WIDTH;x++){
+        if(this.board[row][x]!==null)affected.add(`${x}:${row}`);
+      }
+      if(axis==='column'||axis==='cross')for(let y=0;y<HEIGHT;y++){
+        if(this.board[y][active.x]!==null)affected.add(`${active.x}:${y}`);
+      }
+      return {axis,row,column:active.x,letters:affected.size};
+    }
     getState(){
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
+        bombPreview:this._bombPreview(),
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,weaveBridge:this.weaveBridge,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};

@@ -16,6 +16,16 @@ test('all offline UI assets and seven screens are bundled locally', () => {
   assert.doesNotMatch(html, /https?:\/\//i);
 });
 
+test('Moon Trace has a 320px-ready accessible row/column/prism preview without distracting letter play',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(html,/id="word-bomb-preview"[^>]*aria-live="polite"/,'the blast target must be announced before a player commits');
+  assert.match(app,/s\.bombPreview/,'the UI must use the actual calculated landing coordinate');
+  assert.match(css,/\.word-bomb-preview\[hidden\]/,'no bomb means no visible empty instructional panel');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-bomb-preview/s,'the voice-friendly text must fit 320px handsets');
+});
+
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);

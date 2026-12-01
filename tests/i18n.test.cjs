@@ -27,6 +27,18 @@ test('Word Rain is fully bilingual, with named bomb, clue, letter, and accessibl
   assert.match(I18n.t('words.bombColumnUsed','tr',{n:2}),/sütun/i);
   assert.match(I18n.t('words.masteryStatus','en',{learned:2,total:15,mastered:1,due:1}),/2.*15.*1/i);
 });
+test('Moon Trace announces the predicted blast lane in Turkish and English without revealing a word',()=>{
+  const cases=[
+    ['words.bombPreviewRow',{n:11,count:2},/11.*satır.*2.*harf/i,/row.*11.*2.*letter/i],
+    ['words.bombPreviewColumn',{n:4,count:1},/4.*sütun.*1.*harf/i,/column.*4.*1.*letter/i],
+    ['words.bombPreviewCross',{row:11,column:4,count:7},/11.*satır.*4.*sütun.*7.*harf/i,/row.*11.*column.*4.*7.*letter/i]
+  ];
+  for(const [key,args,tr,en] of cases){
+    assert.match(I18n.t(key,'tr',args),tr);
+    assert.match(I18n.t(key,'en',args),en);
+    assert.doesNotMatch(I18n.t(key,'en',args),/CAT|SUN|DOG/,'blast guidance must not leak the hidden answer');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

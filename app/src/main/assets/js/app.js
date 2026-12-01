@@ -189,6 +189,21 @@
       ctx.strokeStyle='rgba(184,229,238,.13)';ctx.lineWidth=1;
       for(let x=1;x<CrystalWordRain.WIDTH;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,canvas.height);ctx.stroke();}
       for(let y=1;y<CrystalWordRain.HEIGHT;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(canvas.width,y*cell);ctx.stroke();}
+      if(s.bombPreview){
+        const {axis,row,column}=s.bombPreview;
+        ctx.save();
+        // Soft, static 2.5D moonlight beams preview the exact hardDrop path.
+        // Paint beneath the letters so every existing character stays legible.
+        if(axis==='row'||axis==='cross'){
+          ctx.fillStyle='rgba(255,222,170,.18)';ctx.fillRect(0,row*cell,canvas.width,cell);
+        }
+        if(axis==='column'||axis==='cross'){
+          ctx.fillStyle='rgba(162,244,227,.16)';ctx.fillRect(column*cell,0,cell,canvas.height);
+        }
+        ctx.strokeStyle='#edffe1';ctx.lineWidth=2;
+        ctx.strokeRect(column*cell+2,row*cell+2,cell-4,cell-4);
+        ctx.restore();
+      }
       s.board.forEach((row,y)=>row.forEach((letter,x)=>{if(letter)drawWordTile(ctx,x,y,cell,letter);}));
       if(s.active){
         let ghostY=s.active.y;
@@ -222,15 +237,22 @@
       $('word-prism-echo').hidden=s.prismEcho<=0;
       if(s.prismEcho>0){const message=t('words.prismEcho',{n:s.prismEcho});if($('word-prism-echo').textContent!==message)$('word-prism-echo').textContent=message;}
     }
+    const blast=s.bombPreview;
+    const blastText=blast?t(blast.axis==='cross'?'words.bombPreviewCross':blast.axis==='column'?'words.bombPreviewColumn':'words.bombPreviewRow',
+      {n:blast.axis==='column'?blast.column+1:blast.row+1,row:blast.row+1,column:blast.column+1,count:blast.letters}):'';
+    if($('word-bomb-preview')){
+      $('word-bomb-preview').hidden=!blast;
+      if(blast&&$('word-bomb-preview').textContent!==blastText)$('word-bomb-preview').textContent=blastText;
+    }
     if($('word-weave-relay')){
       $('word-weave-relay').hidden=!(s.weaveRelay||s.weaveBridge);
       if(s.weaveRelay||s.weaveBridge){const message=t(s.weaveBridge?'words.weaveBridge':'words.weaveRelay');if($('word-weave-relay').textContent!==message)$('word-weave-relay').textContent=message;}
     }
     const bombSwitch=$('word-bomb-switch');
-    if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}`);}
+    if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}${blast?' · '+blastText:''}`);}
     if($('word-board-status'))$('word-board-status').textContent=t('words.boardStatus',{language:t('words.'+(s.language==='en'?'english':'turkish')),stage:t('words.stage'),n:s.stage});
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
-    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece} · ${comboText} · ${reviewText}`);
+    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece}${blast?' · '+blastText:''} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
     if(s.lastEvent?.bridgeBonus)feedback=t('words.foundBridge',{word:s.lastEvent.word,meaning:s.lastEvent.translation,bridge:s.lastEvent.bridgeBonus});
     else if(s.lastEvent?.relayBonus)feedback=t('words.foundRelay',{word:s.lastEvent.word,meaning:s.lastEvent.translation,relay:s.lastEvent.relayBonus});

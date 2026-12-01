@@ -383,6 +383,44 @@ test('negative: a saved prism blast cannot be counterfeited on an early or ordin
   assert.throws(()=>Words.fromCheckpoint({...bomb.toCheckpoint(),active:{...bomb.getState().active,axis:'cross'}}),/checkpoint/i);
 });
 
+test('Moon Trace forecasts the actual landing row and blast axis without changing the board or save',()=>{
+  const g=Words.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  assert.equal(g.getState().bombPreview,null,'ordinary falling letters have no blast trace');
+  for(const x of [0,0,1,2,3,4,5])place(g,x);
+  const board=JSON.stringify(g.getState().board);
+  assert.deepEqual(g.getState().bombPreview,{axis:'row',row:10,column:3,letters:1},'a raised landing cell and one actually hit letter are forecast');
+  assert.equal(g.switchBomb(),true);
+  assert.deepEqual(g.getState().bombPreview,{axis:'column',row:10,column:3,letters:1},'switching direction counts only the affected column');
+  for(let x=3;x>0;x--)assert.equal(g.move(-1),true);
+  const checkpoint=JSON.stringify(g.toCheckpoint());
+  assert.deepEqual(g.getState().bombPreview,{axis:'column',row:9,column:0,letters:2},'a taller stack and two column letters update the same forecast');
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'the projection itself never changes the checkpoint');
+  assert.equal(Object.hasOwn(g.toCheckpoint(),'bombPreview'),false,'forecast remains derived, not saved');
+  assert.equal(JSON.stringify(g.getState().board),board,'no speculative blast changes the board');
+  const predicted=g.getState().bombPreview,event=g.hardDrop();
+  assert.deepEqual({axis:event.axis,row:event.row??predicted.row,column:event.column,letters:predicted.letters},predicted,'the actual explosion matches the visual forecast');
+  assert.equal(g.getState().bombPreview,null,'after the blast the next letter has no preview');
+});
+
+test('Moon Trace handles a genuine two-axis prism and cannot be forged by a saved letter',()=>{
+  const original=Words.create({language:'tr',stage:1});
+  const forged={...original.toCheckpoint(),bombPreview:{axis:'cross',row:0,column:0}};
+  assert.equal(Words.fromCheckpoint(forged).getState().bombPreview,null,'untrusted preview fields never enable a bomb');
+  const cp=Words.create({language:'en',stage:1}).toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const g=Words.fromCheckpoint(cp);
+  for(const x of [0,1,2,3,4,5,6])place(g,x);
+  assert.equal(g.getState().active.axis,'cross');
+  while(g.getState().active.x<7)assert.equal(g.move(1),true);
+  const predicted=g.getState().bombPreview;
+  assert.deepEqual(predicted,{axis:'cross',row:11,column:7,letters:7},'the intersection counts the actual seven letter cells only');
+  g.pause();
+  assert.deepEqual(Words.fromCheckpoint(g.toCheckpoint()).getState().bombPreview,predicted,'pause and offline restore retain the exact effect preview');
+  g.resume();
+  const event=g.hardDrop();
+  assert.equal(event.axis,'cross');assert.equal(event.row,predicted.row);assert.equal(event.column,predicted.column);
+});
+
 test('a real prism rescue charges a short letter-based echo window; only a correct next word earns its small bonus',()=>{
   const cp=Words.create({language:'en',stage:1}).toCheckpoint();
   cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
