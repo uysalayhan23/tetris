@@ -57,3 +57,30 @@ test('320px portrait treats a deliberate 18px lateral micro-swipe as one cell, n
   t.start(a,{stepPx:20});t.cancel();
   assert.deepEqual(t.end({x:118,y:123}),[]);
 });
+
+test('keyboard play shortcuts remain available from the board, without hijacking system combinations',()=>{
+  const board={closest:()=>null};
+  for(const [mode,key,expected] of [
+    ['play','ArrowLeft','left'],['play','ArrowUp','rotate'],['play',' ','drop'],
+    ['play','c','hold'],['play','Escape','pause'],
+    ['words','ArrowRight','word-right'],['words','ArrowUp','word-bomb-switch'],
+    ['words',' ','word-drop'],['words','Escape','home']
+  ])assert.equal(Controls.keyboardAction({key,target:board},mode),expected);
+  assert.equal(Controls.keyboardAction({key:' ',target:board,repeat:true},'words'),null,'a held Space must not repeatedly drop letters');
+  assert.equal(Controls.keyboardAction({key:'ArrowLeft',target:board,ctrlKey:true},'play'),null);
+  assert.equal(Controls.keyboardAction({key:'ArrowLeft',target:board,metaKey:true},'play'),null);
+  assert.equal(Controls.keyboardAction({key:'ArrowLeft',target:board,altKey:true},'play'),null);
+  assert.equal(Controls.keyboardAction({key:'ArrowLeft',target:board,defaultPrevented:true},'play'),null);
+  assert.equal(Controls.keyboardAction({key:' ',target:board,isComposing:true},'words'),null);
+  assert.equal(Controls.keyboardAction({key:' ',target:board},'home'),null);
+  assert.equal(Controls.keyboardAction({key:'toString',target:board},'play'),null,'unmapped keyboard names must never inherit object methods');
+});
+
+test('focused mobile controls keep native Space/Enter/arrow activation and disclosure navigation',()=>{
+  const focused=tag=>({closest:selector=>selector.split(',').map(s=>s.trim()).includes(tag)?{}:null});
+  for(const tag of ['button','a','input','select','textarea','summary','[role="button"]','[role="slider"]','[contenteditable="true"]']){
+    assert.equal(Controls.keyboardAction({key:' ',target:focused(tag)},'words'),null,`${tag} needs native activation, not an unwanted letter drop`);
+    assert.equal(Controls.keyboardAction({key:'ArrowLeft',target:focused(tag)},'play'),null,`${tag} needs native navigation, not a moving Tetris block`);
+  }
+  assert.equal(Controls.keyboardAction({key:' ',target:{isContentEditable:true,closest:()=>null}},'play'),null);
+});

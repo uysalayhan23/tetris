@@ -258,6 +258,12 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const touchMove=elementEvents.get('game-canvas:touchmove');
   const point=(x,y)=>({clientX:x,clientY:y});
   const state=()=>JSON.parse(storage.get('crystal-kingdom-active-v1')).checkpoint;
+  const focusedButton={closest:()=>({tagName:'BUTTON'})};
+  let prevented=0;
+  const beforeFocusedSpace=JSON.stringify(state());
+  listeners.keydown({key:' ',target:focusedButton,preventDefault:()=>prevented++});
+  assert.equal(prevented,0,'Space on a focused Tetris control must retain its native button activation');
+  assert.equal(JSON.stringify(state()),beforeFocusedSpace,'focused Space must not secretly hard-drop a piece');
   const narrowStart=state().active.x;
   touchStart({changedTouches:[point(81,100)],touches:[point(81,100)]});
   touchEnd({changedTouches:[point(20,103)]});
@@ -362,6 +368,11 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const priorCampaign=storage.get('crystal-kingdom-active-v1');
   const priorProgress=storage.get('crystal-kingdom-save-v1');
   action('words');
+  const wordBeforeFocusedSpace=storage.get('crystal-word-rain-v1');
+  let wordKeyPrevented=0;
+  listeners.keydown({key:' ',target:focusedButton,preventDefault:()=>wordKeyPrevented++});
+  assert.equal(wordKeyPrevented,0,'Space on the focused word hint/button must use native activation');
+  assert.equal(storage.get('crystal-word-rain-v1'),wordBeforeFocusedSpace,'focused Space must not hard-drop a letter');
   assert.equal(elements.get('word-weave-relay').hidden,true,'no relay clue should appear before genuine vertical Prism spelling');
   assert.ok(elements.get('word-backup-panel'),'learning backup panel is present');
   assert.equal(elements.get('word-backup-export').hidden,false);

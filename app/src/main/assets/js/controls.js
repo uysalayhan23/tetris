@@ -24,5 +24,17 @@
       cancel(){startPoint=null;calibration={};}
     };
   }
-  return {gesture,createTouchController};
+  function keyboardAction(event,screen){
+    if(!event||event.defaultPrevented||event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return null;
+    // Let focused native and ARIA controls handle Space, arrows and Enter.
+    // Otherwise Space on a selected button drops a piece instead of clicking it.
+    const target=event.target;
+    if(target?.isContentEditable||target?.closest?.('button,a,input,select,textarea,summary,[contenteditable],[contenteditable="true"],[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="menuitem"],[role="slider"],[role="spinbutton"],[role="switch"],[role="textbox"]'))return null;
+    if(event.key===' '&&event.repeat)return null;
+    const play={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop',c:'hold',Escape:'pause'};
+    const words={ArrowLeft:'word-left',ArrowRight:'word-right',ArrowDown:'word-down',ArrowUp:'word-bomb-switch',' ':'word-drop',Escape:'home'};
+    const actions=screen==='play'?play:screen==='words'?words:null;
+    return actions&&Object.prototype.hasOwnProperty.call(actions,event.key)?actions[event.key]:null;
+  }
+  return {gesture,createTouchController,keyboardAction};
 });

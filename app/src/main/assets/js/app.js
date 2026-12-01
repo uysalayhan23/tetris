@@ -771,7 +771,7 @@
   $('word-canvas')?.addEventListener('touchcancel',()=>wordTouch.cancel(),{passive:true});
   document.addEventListener('keydown',e=>{
     if(modalOpen)return;
-    const action=screenName==='words'?{ArrowLeft:'word-left',ArrowRight:'word-right',ArrowDown:'word-down',ArrowUp:'word-bomb-switch',' ':'word-drop',Escape:'home'}[e.key]:screenName==='play'?{ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop',c:'hold',Escape:'pause'}[e.key]:null;
+    const action=CrystalControls.keyboardAction(e,screenName);
     if(action){e.preventDefault();act(action);}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
