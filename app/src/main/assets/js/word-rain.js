@@ -233,13 +233,73 @@
       }
       return remember(best);
     }
+    _chainPreview(sequence){
+      // Moon Constellation is a three-real-drop forecast: current letter,
+      // queue[0] and queue[1]. No guessed refill, automatic placement, reward
+      // or serialized hint; a rescue bomb interrupts the third drop.
+      if(!sequence||sequence.complete||this.status!=='playing'||this.active?.kind!=='letter'||
+        !this.queue[1]||this.missStreak+2>=this._bombThreshold())return null;
+      const key=`${this._sequenceMemo?.key}|${this.queue[1]}|${sequence.filled}|${sequence.nextColumn}`;
+      if(this._chainMemo?.key===key)return this._chainMemo.value;
+      const remember=value=>{this._chainMemo={key,value};return value;};
+      let firstRow=this.active.y;
+      while(this._free(this.active.x,firstRow+1))firstRow++;
+      const firstBoard=this.board.map(line=>line.slice());
+      firstBoard[firstRow][this.active.x]=this.active.value;
+      const routes=sequence.choices?.length===2?sequence.choices.map(choice=>({
+        nextColumn:choice.column,nextRow:choice.row
+      })):[sequence];
+      let best=null;
+      for(const route of routes){
+        const secondBoard=firstBoard.map(line=>line.slice());
+        const {nextColumn,nextRow}=route;
+        if(secondBoard[0][nextColumn]!==null)continue;
+        let landing=0;
+        while(landing+1<HEIGHT&&secondBoard[landing+1][nextColumn]===null)landing++;
+        if(landing!==nextRow)continue;
+        secondBoard[nextRow][nextColumn]=this.queue[0];
+        const probe=Object.create(FallingWords.prototype);
+        Object.assign(probe,this,{board:secondBoard});
+        // A real intervening clear would change gravity, queue and target.
+        if(probe._findMatch())continue;
+        const spawn=[3,4,2,5,1,6,0,7].find(x=>secondBoard[0][x]===null);
+        if(spawn===undefined)continue;
+        for(let column=0;column<WIDTH;column++){
+          let reachable=secondBoard[0][column]===null;
+          for(let x=spawn;reachable&&x!==column;x+=Math.sign(column-spawn)){
+            if(secondBoard[0][x]!==null)reachable=false;
+          }
+          if(!reachable)continue;
+          let row=0;
+          while(row+1<HEIGHT&&secondBoard[row+1][column]===null)row++;
+          probe.active={kind:'letter',value:this.queue[1],x:column,y:0};
+          const full=probe._wordPreview(),preview=full||probe._wordBridgePreview(null);
+          if(!preview)continue;
+          const paths=preview.orientation==='cross'?Object.entries(preview.paths):[[preview.orientation,preview.cells]];
+          for(const [orientation,cells] of paths){
+            if(cells.length<=sequence.filled||
+              !cells.some(([x,y])=>x===this.active.x&&y===firstRow)||
+              !cells.some(([x,y])=>x===nextColumn&&y===nextRow)||
+              !cells.some(([x,y])=>x===column&&y===row))continue;
+            const candidate={row:firstRow,column:this.active.x,nextRow,nextColumn,lastRow:row,
+              lastColumn:column,filled:cells.length,total:[...this._target().word].length,
+              orientation,complete:Boolean(full)};
+            if(!best||Number(candidate.complete)>Number(best.complete)||
+              candidate.complete===best.complete&&(candidate.filled>best.filled||
+                candidate.filled===best.filled&&Math.abs(column-spawn)<Math.abs(best.lastColumn-spawn)))best=candidate;
+          }
+        }
+      }
+      return remember(best);
+    }
     getState(){
       const wordPreview=this._wordPreview();
       const bridgePreview=this._wordBridgePreview(wordPreview);
+      const sequencePreview=this._sequencePreview(bridgePreview);
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         bombPreview:this._bombPreview(),
-        wordPreview,bridgePreview,sequencePreview:this._sequencePreview(bridgePreview),
+        wordPreview,bridgePreview,sequencePreview,chainPreview:this._chainPreview(sequencePreview),
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,weaveBridge:this.weaveBridge,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};

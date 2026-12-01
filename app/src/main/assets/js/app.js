@@ -254,6 +254,19 @@
         }
         ctx.restore();
       }
+      if(s.chainPreview){
+        // Third real drop: a still outer moonstone diamond complements the
+        // second-drop square. Text and coordinates, not color alone, explain
+        // the ordered route for TalkBack and small-screen players.
+        const {lastColumn,lastRow}=s.chainPreview;
+        const cx=(lastColumn+.5)*cell,cy=(lastRow+.5)*cell,half=cell*.35;
+        ctx.save();ctx.beginPath();
+        ctx.moveTo(cx,cy-half);ctx.lineTo(cx+half,cy);
+        ctx.lineTo(cx,cy+half);ctx.lineTo(cx-half,cy);ctx.closePath();
+        ctx.fillStyle='rgba(223,217,255,.11)';ctx.fill();
+        ctx.strokeStyle='rgba(225,215,255,.83)';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.restore();
+      }
       s.board.forEach((row,y)=>row.forEach((letter,x)=>{if(letter)drawWordTile(ctx,x,y,cell,letter);}));
       if(s.active){
         let ghostY=s.active.y;
@@ -297,6 +310,7 @@
     if($('word-game-region'))$('word-game-region').dataset.wordCross=String(s.bridgePreview?.orientation==='cross');
     if($('word-game-region'))$('word-game-region').dataset.sequence=String(Boolean(s.sequencePreview));
     if($('word-game-region'))$('word-game-region').dataset.sequenceChoices=String(s.sequencePreview?.choices?.length===2);
+    if($('word-game-region'))$('word-game-region').dataset.chain=String(Boolean(s.chainPreview));
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -319,8 +333,11 @@
     const bridgeText=bridge?t(bridge.axisFilled? 'words.bridgeAsymmetric':bridge.orientation==='cross'?'words.bridgeCross':bridge.orientation==='vertical'?'words.bridgeVertical':'words.bridgeHorizontal',
       {n:bridge.filled,total:bridge.total,h:bridge.axisFilled?.horizontal,v:bridge.axisFilled?.vertical}):'';
     const sequence=s.sequencePreview;
+    const chain=s.chainPreview;
     const choices=sequence?.choices;
-    const sequenceText=choices?.length===2?t('words.sequenceChoices',{
+    const sequenceText=chain?t(chain.complete?'words.chainComplete':'words.chainExtend',{
+      second:chain.nextColumn+1,third:chain.lastColumn+1,n:chain.filled,total:chain.total
+    }):choices?.length===2?t('words.sequenceChoices',{
       first:choices[0].column+1,second:choices[1].column+1,n:sequence.filled,total:sequence.total,
       firstAxis:t(choices[0].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal'),
       secondAxis:t(choices[1].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal')

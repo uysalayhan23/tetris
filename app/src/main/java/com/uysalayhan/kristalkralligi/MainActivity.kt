@@ -92,10 +92,13 @@ class MainActivity : Activity() {
         }
         speech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String) {
-                if (utteranceId == speechRequestId) speechPlayback = "speaking"
+                // Android engines can dispatch late callbacks after a quick
+                // finish. Do not roll a terminal state back to "speaking".
+                if (utteranceId == speechRequestId && speechPlayback == "pending") speechPlayback = "speaking"
             }
             override fun onDone(utteranceId: String) {
-                if (utteranceId == speechRequestId) speechPlayback = "done"
+                // A delayed success callback cannot override a real error.
+                if (utteranceId == speechRequestId && speechPlayback != "failed") speechPlayback = "done"
             }
             @Deprecated("Older Android TTS services")
             override fun onError(utteranceId: String) {

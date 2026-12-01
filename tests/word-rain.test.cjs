@@ -217,6 +217,83 @@ test('negative: Twin Moon Route never invents two routes from the wrong next let
   assert.equal(Words.fromCheckpoint(forged).getState().sequencePreview?.choices,undefined,'imports must recompute all optical branches');
 });
 
+test('Moon Constellation projects three truly playable APPLE drops without giving early rewards',()=>{
+  const g=Words.create({language:'en',stage:3,queue:['A','P','P','L','E']});
+  place(g,0);place(g,1);
+  while(g.getState().active.x>2)assert.equal(g.move(-1),true);
+  const prior=JSON.stringify(g.toCheckpoint()),s=g.getState();
+  assert.deepEqual(s.chainPreview,{
+    row:11,column:2,nextRow:11,nextColumn:3,lastRow:11,lastColumn:4,
+    filled:5,total:5,orientation:'horizontal',complete:true
+  });
+  assert.equal(JSON.stringify(g.toCheckpoint()),prior,'third-drop calculation cannot change the save');
+  assert.equal(g.getState().score,0);
+  assert.equal(g.hardDrop().type,'placed');
+  place(g,3);
+  assert.equal(g.getState().wordsSolved,0);
+  assert.equal(place(g,4).word,'APPLE','the whole three-drop path must solve using actual controls');
+});
+
+test('Moon Constellation respects dotted Turkish İ and real third-letter order in KİTAP',()=>{
+  const tr=Words.create({language:'tr',stage:3,practiceWord:'KİTAP',queue:['K','İ','T','A','P']});
+  place(tr,0);place(tr,1);
+  while(tr.getState().active.x>2)assert.equal(tr.move(-1),true);
+  const hint=tr.getState().chainPreview;
+  assert.equal(hint?.nextColumn,3);
+  assert.equal(hint?.lastColumn,4);
+  assert.equal(hint?.filled,5);
+  assert.equal(hint?.complete,true);
+  const saved=tr.toCheckpoint();
+  tr.hardDrop();place(tr,3);
+  assert.equal(place(tr,4).word,'KİTAP');
+  assert.equal(Object.hasOwn(saved,'chainPreview'),false,'v1/v2 checkpoint shapes stay unchanged');
+});
+
+test('Moon Constellation extends a six-letter GARDEN without claiming an early complete word',()=>{
+  const g=Words.create({language:'en',stage:5,queue:['G','A','R','D','E','N']});
+  place(g,0);place(g,1);while(g.getState().active.x>2)g.move(-1);
+  const predicted=g.getState().chainPreview;
+  assert.equal(predicted?.filled,5);
+  assert.equal(predicted?.total,6);
+  assert.equal(predicted?.complete,false);
+  g.hardDrop();place(g,3);place(g,4);
+  assert.equal(g.getState().wordsSolved,0,'the sixth letter N is still required');
+  assert.equal(place(g,5).word,'GARDEN');
+});
+
+test('Moon Constellation preserves Turkish Ğ through a six-letter YAĞMUR chain',()=>{
+  const g=Words.create({language:'tr',stage:5,practiceWord:'YAĞMUR',queue:['Y','A','Ğ','M','U','R']});
+  place(g,0);place(g,1);while(g.getState().active.x>2)g.move(-1);
+  const predicted=g.getState().chainPreview;
+  assert.equal(predicted?.filled,5);
+  assert.equal(predicted?.complete,false);
+  g.hardDrop();place(g,3);place(g,4);
+  assert.equal(place(g,5).word,'YAĞMUR');
+});
+
+test('negative: Moon Constellation refuses wrong third letters, blocked landings and forged route checkpoints',()=>{
+  const wrong=Words.create({language:'en',stage:3,queue:['A','P','P','L','P']});
+  place(wrong,0);place(wrong,1);while(wrong.getState().active.x>2)wrong.move(-1);
+  assert.equal(wrong.getState().sequencePreview?.filled,4,'the first two steps remain real even with the wrong third');
+  assert.equal(wrong.getState().chainPreview,null);
+  const blocked=Words.create({language:'en',stage:3,queue:['P','A','P','P','L','E']});
+  place(blocked,4);place(blocked,0);place(blocked,1);
+  while(blocked.getState().active.x>2)blocked.move(-1);
+  assert.equal(blocked.getState().sequencePreview?.filled,4);
+  assert.equal(blocked.getState().chainPreview,null,'E cannot land through a prior blocker at the target row');
+  const forged={...wrong.toCheckpoint(),chainPreview:{complete:true,lastColumn:4,filled:5}};
+  assert.equal(Words.fromCheckpoint(forged).getState().chainPreview,null,'imported display advice has no authority');
+});
+
+test('negative: Moon Constellation stops before the real third-drop rescue bomb',()=>{
+  const g=Words.create({language:'en',stage:3,queue:['P','P','P','A','P','P','L','E']});
+  place(g,7);place(g,7);place(g,6);place(g,0);place(g,1);
+  while(g.getState().active.x>2)g.move(-1);
+  assert.equal(g.getState().missStreak,5);
+  assert.equal(g.getState().sequencePreview?.filled,4,'the immediate next L is still a valid letter');
+  assert.equal(g.getState().chainPreview,null,'the third future piece is a rescue bomb, not E');
+});
+
 test('negative: Moon Sequence rejects wrong next letters, blocked lanes, rescue bombs and forged forecasts',()=>{
   const wrong=Words.create({language:'en',queue:['C','A','C','T']});
   place(wrong,0);while(wrong.getState().active.x>1)assert.equal(wrong.move(-1),true);

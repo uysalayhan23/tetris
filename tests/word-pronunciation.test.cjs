@@ -85,3 +85,14 @@ test('Android playback completion and failure are separate from accepted speech 
   assert.match(native,/@JavascriptInterface\s+fun speechPlaybackStatus\(\): String/);
   assert.match(native,/override fun onError\(/,'audio callback failure must not silently claim sound');
 });
+
+test('native TR/EN speech terminal status cannot be undone by reordered Android callbacks',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const native=fs.readFileSync(path.join(__dirname,'../app/src/main/java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
+  assert.match(native,/utteranceId == speechRequestId && speechPlayback == "pending"/,
+    'an onStart callback arriving after completion must not erase the terminal status');
+  assert.match(native,/utteranceId == speechRequestId && speechPlayback != "failed"/,
+    'onDone arriving after a failure must never falsely report a played word');
+  assert.match(native,/@Volatile private var speechPlayback/,'JavaScript polls the asynchronous terminal state');
+  assert.match(native,/!it\.isNetworkConnectionRequired/,'terminal-state improvements must not enable cloud voices');
+});

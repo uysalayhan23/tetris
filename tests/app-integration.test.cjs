@@ -111,6 +111,20 @@ test('Twin Moon Route draws two distinguishable physical landing cells and speak
   assert.doesNotMatch(html,/id="word-route-preview"/,'never lengthen page with a second status component');
 });
 
+test('Moon Constellation reuses the single accessible 320px strip for three real drops and still third-step 2.5D inlay',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/s\.chainPreview/,'the third-step overlay must originate in the game engine');
+  assert.match(app,/words\.chainComplete/);
+  assert.match(app,/words\.chainExtend/);
+  assert.match(app,/\.dataset\.chain=/,'static 2.5D depth must reflect an achievable third drop');
+  assert.match(css,/word-game-region\[data-chain="true"\]/);
+  assert.match(css,/@media\(max-width:360px\)/);
+  assert.match(html,/id="word-path-preview"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(html,/id="word-chain-preview"/,'three drops should not add vertical panels');
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');

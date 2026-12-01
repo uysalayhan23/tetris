@@ -113,6 +113,17 @@ test('Twin Moon Route explains both directions and columns in Turkish and Englis
     assert.doesNotMatch(message,/CAT|BAL|APPLE|KİTAP/,'route hint may not spell out the target');
   }
 });
+test('Moon Constellation names three-step word learning in both languages and never spells the secret',()=>{
+  for(const lang of ['tr','en']){
+    for(const key of ['words.chainComplete','words.chainExtend']){
+      const hint=I18n.t(key,lang,{second:4,third:5,n:5,total:5});
+      assert.match(hint,/4.*5/,'ordered second and third columns need spoken numbers');
+      assert.match(hint,/5.*5/,'the genuine scoreless target fraction must remain legible');
+      assert.match(hint,lang==='tr'?/sonra|ardından/i:/then|after/i);
+      assert.doesNotMatch(hint,/APPLE|KİTAP|CAT|BAL/,'optical advice is not the word answer');
+    }
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');
