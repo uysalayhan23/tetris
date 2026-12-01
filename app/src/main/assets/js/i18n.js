@@ -48,6 +48,7 @@
     'assist.lanternBloom':['Ay Rehberi: prizma köprüsünü kur, fener ışığı yukarı çevirsin; ardışık filiz zinciri iki çiçeği uyandırsın.','Moon Guide: bridge the prism, let the lantern turn the beam upward, then awaken the two-sprout chain.'],
     'assist.mirrorEcho':['Ay Rehberi: orta açıklığı köprüle; prizmanın ışığı iki eğik aynadan peş peşe yansıyıp sağdaki filizleri ve kilidi uyandırsın.','Moon Guide: bridge the middle gap; let the prism beam reflect through two diagonal mirrors to awaken the sprouts and lock on the right.'],
     'assist.moonWell':['Ay Rehberi: kuyuda yatay ışık hazır. Sol prizmayı uyandır ve orta köprüyü kur; ayna dikey ışığı kuyuda buluştursun.','Moon Guide: horizontal light already reaches the well. Awaken the left prism and bridge the gap; the mirror will deliver the vertical beam.'],
+    'assist.wellSpring':['Ay Rehberi: karanlık kuyu ışığı geçirmez. Sol prizmayı açıp orta boşluğu köprüle; iki yönden buluşan ışık kuyuyu açarak yukarıdaki iki filizi ve kilidi uyandırır.','Moon Guide: a dark well blocks light. Awaken the left prism and bridge the gap; crossing beams open the well, waking both sprouts and the lock above.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -111,6 +112,10 @@
     'trial.lanternBloom':['Ay Feneri Bahçesi','Moon Lantern Garden'],
     'trial.mirrorEcho':['Ay Aynası Yankısı','Moon Mirror Echo'],
     'trial.moonWell':['Ay Işık Kuyusu','Moonlight Well'],
+    'trial.wellSpring':['Ay Kaynağı Zinciri','Moon Spring Chain'],
+    'trial.archive':['Ay Tapınağı Arşivi','Moon Temple Archive'],
+    'trial.archiveHint':['Eski ışık yollarını ödülsüz yeniden oyna.','Replay earlier light paths without campaign rewards.'],
+    'trial.wellGateCanvas':['Ay Tapınağı tahtası: karanlık kuyu ışını durdurur, iki yönden gelen ışın onu açar.','Moon Temple board: a dark well blocks the beam until two crossing beams open it.'],
     'trial.prismSeal':['Prizma','Prism'],
     'trial.lanternSeal':['Fener','Lantern'],
     'trial.mirrorSeal':['Ayna','Mirror'],
@@ -211,6 +216,7 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='well-spring')return t('assist.wellSpring',language);
     if(inTrial==='moon-well')return t('assist.moonWell',language);
     if(inTrial==='mirror-echo')return t('assist.mirrorEcho',language);
     if(inTrial==='lantern-bloom')return t('assist.lanternBloom',language);

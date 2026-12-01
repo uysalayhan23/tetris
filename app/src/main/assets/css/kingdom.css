@@ -56,6 +56,8 @@
 
 /* A still moonwell coronet crowns tier five; a tiny 2.5D ellipse, zero textures. */
 .restoration-crown:after{content:"";position:absolute;left:11px;bottom:-12px;width:30px;height:17px;border:3px solid #dcffe8;border-radius:50%;background:radial-gradient(ellipse at 50% 34%,#f3fff9,#9fdccc 38%,#7c92ca 80%);box-shadow:0 0 10px #c4ffecaa,inset 0 2px 6px #fff9;transform:perspective(65px) rotateX(45deg);pointer-events:none}
+/* Restored fifth-tier moon spring: an immobile concentric water reflection. */
+#kingdom-scene[data-stage="5"] .restoration-fountain:before{content:"";position:absolute;left:-14px;bottom:-7px;width:68px;height:29px;border:2px solid #d7fff4b3;border-radius:50%;background:radial-gradient(ellipse,#d8fff12b 20%,transparent 75%);box-shadow:0 0 13px #d7fff474,inset 0 0 7px #e4fffa;transform:perspective(65px) rotateX(47deg);pointer-events:none}
 
 /* A mint moonbeam celebration after a chain puzzle, respectful of motion settings. */
 #modal[data-theme="bloom"] .modal-card{background:radial-gradient(circle at 50% 0%,#98dfc35c,transparent 59%),linear-gradient(150deg,#627a92,#394d76);border-color:#cefce59c;box-shadow:0 25px 50px #04081bcb,0 0 32px #95f4d36b,inset 0 2px #ffffff5c}
@@ -89,6 +91,12 @@
 .moon-trial-card .trial-copy>small:last-child{color:#c6d3e3;font-size:10px}
 .moon-trial-card button{grid-column:1/-1;width:100%;min-height:48px;margin-top:3px;white-space:normal;line-height:1.25}
 .moon-trial-card button:focus-visible{outline:3px solid #c9ffeb;outline-offset:3px}
+.moon-archive{padding:14px 12px;border:1px solid #c6dff15e;border-radius:16px;background:linear-gradient(150deg,#263b5f,#363c68);box-shadow:inset 0 1px #fff4}
+.moon-archive h3{margin:0;color:#f5efce;font-size:15px}
+.moon-archive p{margin:4px 0 10px;color:#c9e7e3;font-size:11px;line-height:1.5}
+.moon-archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.moon-archive-grid button{min-width:0;min-height:48px;border:1px solid #9bc6d8a8;border-radius:11px;background:linear-gradient(135deg,#6a789f,#4b5e88);color:#fffbed;font-size:11px;font-weight:750;line-height:1.25;padding:6px;white-space:normal;overflow-wrap:anywhere}
+.moon-archive-grid button:focus-visible{outline:3px solid #d5ffe6;outline-offset:2px}
 #screen-play[data-mode="trial"] .target-bar{background:linear-gradient(110deg,#61709a,#506d7c);border:1px solid #b9ecdfa1;box-shadow:0 6px 18px #19284b65}
 #screen-play[data-mode="trial"] .target-bar{flex-wrap:wrap;gap:5px 9px}
 #screen-play[data-mode="trial"] #hud-progress{flex:1 0 100%;min-width:0;max-width:100%;font-size:clamp(10px,2.8vw,12px);font-weight:750;line-height:1.45;letter-spacing:.01em;white-space:normal;overflow-wrap:normal;text-align:left;color:#f5ffed}
@@ -107,6 +115,8 @@
 /* 320px Android portrait must preserve thumb targets and prevent label clipping. */
 @media(max-width:360px){
   #screen-play[data-mode="trial"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
+  #screen-play[data-mode="trial"][data-seals="5"] #hud-progress{font-size:10px;line-height:1.7;letter-spacing:0;overflow-wrap:anywhere}
+  .moon-archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #screen-play[data-goal="combo"] #hud-progress{font-size:10px;line-height:1.55;letter-spacing:0}
   #screen-play[data-level="91"] #hud-progress{flex:1 0 100%;min-width:0;max-width:100%;font-size:10px;line-height:1.55;letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
   .game-region{gap:2px}

@@ -21,7 +21,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   const noOp = () => {};
   // Simulate an older Android WebView Canvas without roundRect support.
-  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,moveTo:noOp,lineTo:noOp,arc:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
+  const ctx = {clearRect:noOp,fillRect:noOp,strokeRect:noOp,beginPath:noOp,closePath:noOp,moveTo:noOp,lineTo:noOp,arc:noOp,rect:noOp,stroke:noOp,fill:noOp,save:noOp,restore:noOp,translate:noOp,fillText:noOp,createLinearGradient:()=>({addColorStop:noOp})};
   const elementEvents=new Map();
   const elements = new Map(ids.map(id=>[id,{id,hidden:false,checked:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:(name,cb)=>elementEvents.set(`${id}:${name}`,cb),setAttribute:noOp,getContext:()=>ctx,width:id==='game-canvas'?300:100,height:id==='game-canvas'?600:100,innerHTML:'',textContent:'',scrollTop:0}]));
   const coachElement={textContent:''};
@@ -62,10 +62,10 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const point=(x,y)=>({clientX:x,clientY:y});
   const state=()=>JSON.parse(storage.get('crystal-kingdom-active-v1')).checkpoint;
   const narrowStart=state().active.x;
-  touchStart({changedTouches:[point(20,100)],touches:[point(20,100)]});
-  touchEnd({changedTouches:[point(81,103)]});
-  assert.equal(state().active.x,narrowStart+3,'61 CSS pixels on a 200px board must move three cells');
-  action('left');action('left');action('left');
+  touchStart({changedTouches:[point(81,100)],touches:[point(81,100)]});
+  touchEnd({changedTouches:[point(20,103)]});
+  assert.equal(state().active.x,narrowStart-3,'61 CSS pixels on a 200px board must move three cells toward the spacious left wall');
+  action('right');action('right');action('right');
   assert.equal(state().active.x,narrowStart,'narrow-board calibration should remain reversible');
   touchStart({changedTouches:[point(60,120)],touches:[point(60,120)]});
   touchEnd({changedTouches:[point(78,123)]});
@@ -103,6 +103,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('home'); action('kingdom'); action('quests');
   assert.ok(elements.get('quest-list').innerHTML.includes('data-action="claim"'));
   assert.match(elements.get('quest-list').innerHTML,/data-action="trial"/,'offline Moon Temple must be discoverable');
+  assert.match(elements.get('quest-list').innerHTML,/data-action="trial" data-id="well-spring"/,'offline archive must offer the ninth mixed puzzle without waiting nine days');
   const savedCampaign=storage.get('crystal-kingdom-active-v1');
   let savedProgress=storage.get('crystal-kingdom-save-v1');
   action('trial');
@@ -113,6 +114,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('hud-progress').textContent,/(Buz|Kilit|Filiz|Kristal|Prizma|Fener)\s+\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/,'both independent goals must be named, not just numbered');
   elementEvents.get('setting-language:change')({target:{value:'en'}});
   assert.match(elements.get('hud-progress').textContent,/(Ice|Lock|Sprout|Crystal|Prism|Lantern)\s+\d+\s*\/\s*\d+/,'live status must translate without resetting the trial');
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
+  action('trial','well-spring');
+  assert.equal(elements.get('screen-play').dataset.seals,'5','five-seal puzzle needs compact 320px styling');
+  assert.match(elements.get('play-level-title').textContent,/Ay Kaynağı Zinciri/);
+  assert.match(elements.get('hud-progress').textContent,/Prizma 0\/1.*Ayna 0\/1.*Kuyu 0\/1.*Filiz 0\/2.*Kilit 0\/1/);
+  assert.match(boardAttrs.get('aria-label'),/kuyu.*ışın/i,'canvas must explain invisible shutter physics');
+  assert.match(coachElement.textContent,/karanlık.*kuyu/i);
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  assert.match(elements.get('hud-progress').textContent,/Prism 0\/1.*Mirror 0\/1.*Well 0\/1.*Sprout 0\/2.*Lock 0\/1/);
+  assert.match(boardAttrs.get('aria-label'),/well.*beam/i);
+  assert.match(coachElement.textContent,/dark well.*blocks/i);
   elementEvents.get('setting-language:change')({target:{value:'tr'}});
   savedProgress=storage.get('crystal-kingdom-save-v1'); // Language choice is intentionally saved.
   action('left');action('drop');action('pause');action('resume');action('home');
@@ -206,4 +218,8 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(source,/class="restoration-banner"/,'fourth-stage 2.5D decor must reuse the native kingdom layer');
   assert.match(css,/data-goal="combo"/,'long streak text needs its own small-screen layout');
   assert.match(css,/data-level="91"/,'late marathon tower status needs its own 320px layout');
+  assert.match(css,/data-seals="5"/,'five independent goals need a specific 320px reading treatment');
+  assert.match(css,/\.moon-archive/,'nine replayable offline trials need thumb-sized buttons');
+  assert.match(css,/\.restoration-fountain:before/,'final restoration needs a still moonlit spring ripple');
+  assert.match(app,/cell\.charged\?'#d9ffeb'/,'charged well must remain visually distinguishable from closed shutter');
 });

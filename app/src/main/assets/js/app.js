@@ -41,7 +41,7 @@
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';}
     screen('play');updateCoach();draw();persistActive();return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -105,7 +105,8 @@
   function quests() {
     const daily=store.getDailyQuests(),today=CrystalMoonTrials.forDay(store.state.daily.day||new Date().toISOString().slice(0,10));
     $('quest-list').innerHTML=daily.map(q=>`<article class="quest-item"><div><strong>${html(t('quests.'+q.id))}</strong><small>${Math.min(q.current,q.target)} / ${q.target} · ${t('quests.gold',{n:q.reward})}</small></div><button data-action="claim" data-id="${q.id}" ${q.claimed||q.current<q.target?'disabled':''}>${q.claimed?t('quests.claimed'):t('quests.claim')}</button></article>`).join('')+
-      `<article class="moon-trial-card"><div class="trial-orb" aria-hidden="true">☽<span>✧</span></div><div class="trial-copy"><small>${html(t('trial.name'))}</small><strong>${html(t(today.titleKey))}</strong><p>${html(t('trial.hint'))}</p><small>${html(t('trial.noRewards'))}</small></div><button class="primary-button" data-action="trial" aria-label="${html(t('trial.play'))}">${html(t('trial.play'))}</button></article>`;
+      `<article class="moon-trial-card"><div class="trial-orb" aria-hidden="true">☽<span>✧</span></div><div class="trial-copy"><small>${html(t('trial.name'))}</small><strong>${html(t(today.titleKey))}</strong><p>${html(t('trial.hint'))}</p><small>${html(t('trial.noRewards'))}</small></div><button class="primary-button" data-action="trial" aria-label="${html(t('trial.play'))}">${html(t('trial.play'))}</button></article>`+
+      `<section class="moon-archive" role="group" aria-label="${html(t('trial.archive'))}"><h3>${html(t('trial.archive'))}</h3><p>${html(t('trial.archiveHint'))}</p><div class="moon-archive-grid">${CrystalMoonTrials.IDS.map(id=>{const puzzle=CrystalMoonTrials.make(id);return `<button data-action="trial" data-id="${id}" aria-label="${html(t('trial.play')+': '+t(puzzle.titleKey))}">${html(t(puzzle.titleKey))}</button>`;}).join('')}</div></section>`;
   }
   function start(id) {
     if(!store.isUnlocked(id))return;
@@ -118,7 +119,7 @@
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';}
     screen('play'); updateCoach();draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
@@ -134,8 +135,8 @@
     previousStatus='playing';hideModal();
     $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
-    $('game-canvas')?.setAttribute('aria-label',t('trial.canvas'));
-    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';}
+    $('game-canvas')?.setAttribute('aria-label',t(trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'));
+    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
@@ -183,7 +184,7 @@
       if(typeof cell==='object'&&cell.prism){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.lit?'#dcffeb':'#83b8ca';ctx.shadowBlur=cell.lit?14:4;ctx.fillStyle=cell.lit?'#f5ffca':'#b7cddd';ctx.strokeStyle=cell.lit?'#b6ffe9':'#8bb4cb';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.37);ctx.lineTo(cx+sz*.32,cy);ctx.lineTo(cx,cy+sz*.37);ctx.lineTo(cx-sz*.32,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
       if(typeof cell==='object'&&cell.lantern){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.shadowColor=cell.glowing?'#fff4b7':'#9cb9de';ctx.shadowBlur=cell.glowing?16:4;ctx.strokeStyle=cell.glowing?'#fff5c9':'#bdcfe6';ctx.fillStyle=cell.glowing?'#fce6a7':'#a9c7d8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy-sz*.3);ctx.lineTo(cx+sz*.26,cy);ctx.lineTo(cx,cy+sz*.3);ctx.lineTo(cx-sz*.26,cy);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(cx-sz*.11,cy-sz*.11,sz*.22,sz*.22);ctx.restore();}
       if(typeof cell==='object'&&cell.mirror){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.reflected?'#fff6b6':'#b6d7e7';ctx.lineWidth=Math.max(3,sz*.13);ctx.lineCap='round';ctx.shadowColor=cell.reflected?'#fff4b7':'#7ebed1';ctx.shadowBlur=cell.reflected?11:3;ctx.beginPath();if(cell.mirror==='slash'){ctx.moveTo(cx-sz*.27,cy+sz*.29);ctx.lineTo(cx+sz*.27,cy-sz*.29);}else{ctx.moveTo(cx-sz*.27,cy-sz*.29);ctx.lineTo(cx+sz*.27,cy+sz*.29);}ctx.stroke();ctx.restore();}
-      if(typeof cell==='object'&&cell.well){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.charged?'#d9ffeb':'#a9cce2';ctx.fillStyle=cell.charged?'#88ebc4':'#678bad';ctx.lineWidth=Math.max(2,sz*.085);ctx.shadowColor=cell.charged?'#b6ffe2':'#9cb8d9';ctx.shadowBlur=cell.charged?16:3;ctx.beginPath();ctx.arc(cx,cy,sz*.33,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,sz*.13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();}
+      if(typeof cell==='object'&&cell.well){const cx=(x+.5)*sz,cy=(y+.5)*sz;ctx.save();ctx.strokeStyle=cell.charged?'#d9ffeb':'#a9cce2';ctx.fillStyle=cell.charged?'#88ebc4':'#678bad';ctx.lineWidth=Math.max(2,sz*.085);ctx.shadowColor=cell.charged?'#b6ffe2':'#9cb8d9';ctx.shadowBlur=cell.charged?16:3;ctx.beginPath();ctx.arc(cx,cy,sz*.33,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,sz*.13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();if(cell.charged){ctx.moveTo(cx-sz*.23,cy);ctx.lineTo(cx+sz*.23,cy);ctx.moveTo(cx,cy-sz*.23);ctx.lineTo(cx,cy+sz*.23);}else{ctx.moveTo(cx-sz*.17,cy-sz*.17);ctx.lineTo(cx+sz*.17,cy+sz*.17);ctx.moveTo(cx+sz*.17,cy-sz*.17);ctx.lineTo(cx-sz*.17,cy+sz*.17);}ctx.stroke();ctx.restore();}
     }));
     // Draw exactly the paths the engine uses: no visual rays across air or ice,
     // and lanterns have a true right-angle junction rather than a fake overlay.
@@ -213,7 +214,7 @@
   function act(action,target={dataset:{}}) {
     switch(action){
       case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
-      case 'trial':return startTrial();case 'trial-quests':hideModal();return screen('quests');
+      case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
       case 'home':engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
       case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
@@ -245,7 +246,7 @@
     if(screenName==='map')map();
     if(screenName==='kingdom')kingdom();
     if(screenName==='quests')quests();
-    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?'trial.canvas':'play.board'));updateCoach();draw();}
+    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?(trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'):'play.board'));updateCoach();draw();}
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));

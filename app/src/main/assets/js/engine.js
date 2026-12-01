@@ -54,6 +54,9 @@ class TetrisEngine{
         visited.add(key);
         segments.push({fromX:x-dx,fromY:y-dy,toX:x,toY:y});
         if(onReach)onReach(cell,x,y,dx,dy);
+        // A dark Moon Well is a shutter, not a transparent wire. Only a
+        // horizontal/vertical confluence can charge it and open the passage.
+        if(typeof cell==='object'&&cell.well&&!cell.charged)return;
         if(typeof cell==='object'&&cell.lantern){
           cast(x+dy,y-dx,dy,-dx);cast(x-dy,y+dx,-dy,dx);
           return;
@@ -74,7 +77,7 @@ class TetrisEngine{
     return segments;
   }
   _unlockNearby(placed){
-    const placedSet=new Set(placed.map(([x,y])=>`${x},${y}`)),bloomQueue=[],wellAxes=new Map();
+    const placedSet=new Set(placed.map(([x,y])=>`${x},${y}`)),bloomQueue=[];
     let echoes=0;
     const nearby=(x,y)=>[[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
     const bloom=(cell,x,y)=>{if(!cell.seed)return;cell.seed=false;cell.bloom=true;this.bloomsGrown++;bloomQueue.push([x,y]);};
@@ -86,21 +89,27 @@ class TetrisEngine{
       if(cell.seed)bloom(cell,x,y);
       if(cell.prism&&!cell.lit){cell.lit=true;this.prismsLit++;}
     }
-    // Air/ice stop light. A later piece can bridge air; lanterns bend a live ray.
-    this.getLightSegments((cell,x,y,dx)=>{
-      if(typeof cell!=='object')return;
-      if(cell.locked){cell.locked=false;this.locksOpened++;}
-      if(cell.seed)bloom(cell,x,y);
-      if(cell.lantern&&!cell.glowing){cell.glowing=true;this.lanternsLit++;}
-      if(cell.mirror&&!cell.reflected){cell.reflected=true;this.mirrorsLit++;}
-      if(cell.well){const key=`${x},${y}`;if(!wellAxes.has(key))wellAxes.set(key,new Set());wellAxes.get(key).add(dx?'horizontal':'vertical');}
-    });
-    // A well needs two orthogonal *live* paths in the same trace. Multiple
-    // horizontal hits, an ice-blocked beam or touching a piece never charges it.
-    for(const [key,axes] of wellAxes){
-      if(axes.size!==2)continue;
-      const [x,y]=key.split(',').map(Number),well=this.board[y][x];
-      if(!well.charged){well.charged=true;this.wellsCharged++;}
+    // Trace again only when a new well opens. This allows a light chain to
+    // bloom behind a freshly charged shutter in the *same* piece placement.
+    // Each pass permanently charges at least one well, so this is bounded.
+    for(let pass=0;pass<WIDTH*HEIGHT;pass++){
+      const wellAxes=new Map();
+      this.getLightSegments((cell,x,y,dx)=>{
+        if(typeof cell!=='object')return;
+        if(cell.locked){cell.locked=false;this.locksOpened++;}
+        if(cell.seed)bloom(cell,x,y);
+        if(cell.lantern&&!cell.glowing){cell.glowing=true;this.lanternsLit++;}
+        if(cell.mirror&&!cell.reflected){cell.reflected=true;this.mirrorsLit++;}
+        if(cell.well){const key=`${x},${y}`;if(!wellAxes.has(key))wellAxes.set(key,new Set());wellAxes.get(key).add(dx?'horizontal':'vertical');}
+      });
+      let opened=0;
+      // Multiple horizontal hits, ice-blocked beams, or touching do not count.
+      for(const [key,axes] of wellAxes){
+        if(axes.size!==2)continue;
+        const [x,y]=key.split(',').map(Number),well=this.board[y][x];
+        if(!well.charged){well.charged=true;this.wellsCharged++;opened++;}
+      }
+      if(!opened)break;
     }
     // Light flows through orthogonally touching dormant seeds only; never diagonally.
     for(let i=0;i<bloomQueue.length;i++){

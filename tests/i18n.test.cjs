@@ -109,6 +109,21 @@ test('Moon Well speaks all four seals and explains two orthogonal beams in TR/EN
   assert.match(I18n.coach(null,'en','moon-well'),/horizontal.*vertical|vertical.*horizontal/i);
 });
 
+test('Moon Spring Chain has five independent spoken seals and an actionable dark-gate hint',()=>{
+  const trial=MoonTrials.make('well-spring');
+  assert.equal(I18n.t(trial.titleKey,'tr'),'Ay Kaynağı Zinciri');
+  assert.equal(I18n.t(trial.titleKey,'en'),'Moon Spring Chain');
+  const entries=MoonTrials.progress({prismsLit:1,mirrorsLit:1,wellsCharged:0,bloomsGrown:0,locksOpened:0},trial.objectives);
+  assert.equal(I18n.trialProgress(entries,'tr'),'Prizma 1/1 · Ayna 1/1 · Kuyu 0/1 · Filiz 0/2 · Kilit 0/1');
+  assert.equal(I18n.trialProgress(entries,'en'),'Prism 1/1 · Mirror 1/1 · Well 0/1 · Sprout 0/2 · Lock 0/1');
+  assert.match(I18n.coach(null,'tr',trial.id),/karanlık.*kuyu.*ışığı|iki yönden/i);
+  assert.match(I18n.coach(null,'en',trial.id),/dark well.*blocks|crossing beams/i);
+  for(const language of ['tr','en']){
+    assert.match(I18n.t('trial.archive',language),/\S/);
+    assert.match(I18n.t('trial.wellGateCanvas',language),language==='tr'?/kuyu.*ışın/i:/well.*beam/i);
+  }
+});
+
 test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
   for(const id of [44,58,79,86]){
     const stage=LEVELS[id-1];
