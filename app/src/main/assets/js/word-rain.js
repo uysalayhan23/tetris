@@ -163,12 +163,65 @@
       }
       return first;
     }
+    _sequencePreview(bridge){
+      // Moon Sequence is a *two real drops* forecast, not an auto-move. The
+      // future letter comes from the actual queue and must be steerable from
+      // its next spawn lane at y=0. No save, reward or randomness is changed.
+      if(!bridge||this.status!=='playing'||this.active?.kind!=='letter'||
+        !this.queue[0]||this.missStreak+1>=this._bombThreshold())return null;
+      const active=this.active,letter=this.queue[0];
+      const key=[this.wordsSolved,this.missStreak,active.x,active.y,active.value,letter,
+        this.board.map(row=>row.map(value=>value||'.').join('')).join('|')].join(':');
+      if(this._sequenceMemo?.key===key)return this._sequenceMemo.value;
+      const remember=value=>{this._sequenceMemo={key,value};return value;};
+      let row=active.y;
+      while(this._free(active.x,row+1))row++;
+      const board=this.board.map(line=>line.slice());
+      board[row][active.x]=active.value;
+      const probe=Object.create(FallingWords.prototype);
+      Object.assign(probe,this,{board});
+      // A different dictionary match after the first drop can clear/settle
+      // the projected board and invalidate the second move entirely.
+      if(probe._findMatch())return remember(null);
+      const spawn=[3,4,2,5,1,6,0,7].find(x=>board[0][x]===null);
+      if(spawn===undefined)return remember(null);
+      let best=null;
+      for(let column=0;column<WIDTH;column++){
+        let reachable=true;
+        for(let x=spawn;x!==column;x+=Math.sign(column-spawn))if(board[0][x]!==null){reachable=false;break;}
+        if(!reachable||board[0][column]!==null)continue;
+        let nextRow=0;
+        while(nextRow+1<HEIGHT&&board[nextRow+1][column]===null)nextRow++;
+        probe.active={kind:'letter',value:letter,x:column,y:0};
+        const full=probe._wordPreview(),nextBridge=full?null:probe._wordBridgePreview(null);
+        const preview=full||nextBridge;
+        if(!preview)continue;
+        const paths=preview.orientation==='cross'?(preview.paths?Object.entries(preview.paths):[
+          ['horizontal',preview.cells.filter(([,y])=>y===preview.row)],
+          ['vertical',preview.cells.filter(([x])=>x===preview.column)]
+        ]):[[preview.orientation,preview.cells]];
+        for(const [orientation,cells] of paths){
+          if(full&&cells.length!==[...this._target().word].length)continue;
+          if(cells.length<=bridge.filled||
+            !cells.some(([x,y])=>x===active.x&&y===row)||
+            !cells.some(([x,y])=>x===column&&y===nextRow))continue;
+          const result={row,column:active.x,nextRow,nextColumn:column,filled:cells.length,
+            total:[...this._target().word].length,orientation,complete:Boolean(full)};
+          const better=!best||Number(result.complete)>Number(best.complete)||
+            result.complete===best.complete&&(result.filled>best.filled||
+              result.filled===best.filled&&Math.abs(column-spawn)<Math.abs(best.nextColumn-spawn));
+          if(better)best=result;
+        }
+      }
+      return remember(best);
+    }
     getState(){
       const wordPreview=this._wordPreview();
+      const bridgePreview=this._wordBridgePreview(wordPreview);
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         bombPreview:this._bombPreview(),
-        wordPreview,bridgePreview:this._wordBridgePreview(wordPreview),
+        wordPreview,bridgePreview,sequencePreview:this._sequencePreview(bridgePreview),
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,weaveBridge:this.weaveBridge,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};

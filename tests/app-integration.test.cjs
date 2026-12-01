@@ -82,6 +82,22 @@ test('Moon Prism Loom reports unequal horizontal and vertical progress in both l
   assert.match(app,/lastWordBoardLabel/,'unchanged canvas description should not be repeated every render frame');
 });
 
+test('Moon Sequence uses the existing 320px hint strip, two language-specific messages and still 2.5D target inlay',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  const dictionary=fs.readFileSync(path.join(assets,'js','i18n.js'),'utf8');
+  assert.match(app,/s\.sequencePreview/,'optical prediction must come from the real game controller');
+  assert.match(app,/words\.sequenceComplete/);
+  assert.match(app,/words\.sequenceExtend/);
+  assert.match(dictionary,/'words\.sequenceComplete'/);
+  assert.match(dictionary,/'words\.sequenceExtend'/);
+  assert.match(app,/\.dataset\.sequence=/,'static feedback frame must track actual forecast');
+  assert.match(css,/word-game-region\[data-sequence="true"\]/,'static 2.5D no-animation halo');
+  assert.match(html,/id="word-path-preview"[^>]*aria-live="polite"/,'reuse one accessible status instead of extending the page');
+  assert.doesNotMatch(html,/id="word-sequence-preview"/,'no extra tall status panel is needed on 320px phones');
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');
@@ -115,6 +131,17 @@ test('offline audio script, independent settings and accessible voice feedback a
   assert.match(app,/playCue\(engine\.getState\(\)\.lines>before/);
   assert.match(app,/speakNative\(s\.language,word,window\.AndroidGame\)/);
   assert.match(html,/id="word-pronunciation"[^>]*role="status"[^>]*aria-live="polite"/);
+});
+
+test('Android offline pronunciation distinguishes queued, audible and failed TTS callbacks without network fallbacks',()=>{
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const dict=fs.readFileSync(path.join(assets,'js','i18n.js'),'utf8');
+  assert.match(app,/CrystalWordPronunciation\.playbackStatus/);
+  assert.match(app,/words\.pronQueued/);
+  assert.match(app,/words\.pronPlayed/);
+  assert.match(app,/words\.pronFailed/);
+  assert.match(app,/wordPronRequest/,'older asynchronous speech callbacks must not overwrite newer words');
+  for(const key of ['words.pronQueued','words.pronPlayed','words.pronFailed','words.pronPending'])assert.ok(dict.includes(`'${key}'`));
 });
 
 test('compact Word Rain keeps the board first while preserving all extended learning features in a disclosure',()=>{
@@ -295,6 +322,22 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('word-review-start').hidden,true,'review cannot be started with no due word');
   action('word-pronounce');
   assert.match(elements.get('word-pronunciation').textContent,/kæt/,'offline IPA must work without a TTS voice or network');
+  const spokenTimers=[];let nativePlayback='pending';
+  context.window.setTimeout=cb=>{spokenTimers.push(cb);};
+  context.window.AndroidGame={speechStatus:()=> 'ready',speakWord:()=>true,speechPlaybackStatus:()=>nativePlayback};
+  action('word-pronounce');
+  assert.match(elements.get('word-pronunciation').textContent,/bekleniyor.*kæt/,'acceptance is not evidence that sound started');
+  nativePlayback='speaking';spokenTimers.shift()();
+  assert.match(elements.get('word-pronunciation').textContent,/çalınıyor.*kæt/,'actual Android start callback updates the readable status');
+  nativePlayback='done';spokenTimers.shift()();
+  assert.match(elements.get('word-pronunciation').textContent,/tamamladı.*kæt/,'completion only after the native listener confirms it');
+  nativePlayback='pending';action('word-pronounce');
+  const staleCallback=spokenTimers.shift();
+  action('word-pronounce');staleCallback();
+  assert.match(elements.get('word-pronunciation').textContent,/bekleniyor/,'an earlier asynchronous callback cannot overwrite a new voice request');
+  nativePlayback='failed';spokenTimers.shift()();
+  assert.match(elements.get('word-pronunciation').textContent,/çalınamadı.*kæt/,'native playback failure must expose offline text instead of claiming a spoken word');
+  context.window.setTimeout=noOp;
   action('word-mastery-toggle');
   assert.equal(masteryAttrs.get('aria-pressed'),'true');
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).enabled,true);

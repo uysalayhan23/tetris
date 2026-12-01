@@ -88,6 +88,19 @@ test('Twin Moon Bridge announces both real axes and fractional progress without 
   assert.match(en,/horizontal.*vertical.*2.*3/i);
   for(const value of [tr,en])assert.doesNotMatch(value,/CAT|BAL|GÜL|APPLE/,'optical bridges must never leak a target');
 });
+test('Moon Sequence and real Android playback feedback teach in both languages without leaking target spelling',()=>{
+  for(const lang of ['tr','en']){
+    const complete=I18n.t('words.sequenceComplete',lang,{column:3});
+    const extend=I18n.t('words.sequenceExtend',lang,{column:4,n:4,total:5});
+    assert.match(complete,lang==='tr'?/sıradaki.*3.*sütun/i:/next.*3/i);
+    assert.match(extend,lang==='tr'?/4.*sütun.*4.*5/i:/next.*4\/5.*column 4/i);
+    for(const phrase of [complete,extend])assert.doesNotMatch(phrase,/CAT|KİTAP|APPLE|BAL/i,'the optional forecast cannot publish the answer');
+    for(const key of ['words.pronQueued','words.pronPlayed','words.pronFailed','words.pronPending']){
+      const status=I18n.t(key,lang,{guide:'/kæt/'});
+      assert.match(status,/kæt/,'every device status must preserve the offline reading aid');
+    }
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

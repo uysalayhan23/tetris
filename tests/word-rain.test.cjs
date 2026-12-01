@@ -141,6 +141,53 @@ test('Moon Prism Loom respects Turkish dotted İ in two different genuine KİTAP
   assert.equal(g.getState().wordsSolved,0);
 });
 
+test('Moon Sequence projects two real ordered CAT drops and a reachable second-column bloom without awarding progress',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['C','A','T']});
+  place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  const before=JSON.stringify(g.toCheckpoint()),s=g.getState();
+  assert.deepEqual(s.sequencePreview,{row:11,column:1,nextRow:11,nextColumn:2,filled:3,total:3,orientation:'horizontal',complete:true});
+  assert.equal(JSON.stringify(g.toCheckpoint()),before,'two-step forecast must not touch saved moves, score or SRS');
+  assert.equal(g.getState().score,0);
+  assert.equal(g.hardDrop().type,'placed');
+  while(g.getState().active.x>2)assert.equal(g.move(-1),true);
+  assert.equal(g.getState().wordPreview.orientation,'horizontal','the predicted second move must be playable with real controls');
+  assert.equal(g.hardDrop().word,'CAT');
+});
+
+test('Moon Sequence extends genuine English and accented Turkish long-word paths one move at a time',()=>{
+  const en=Words.create({language:'en',stage:3,queue:['A','P','P','L','E']});
+  place(en,0);place(en,1);
+  while(en.getState().active.x>2)assert.equal(en.move(-1),true);
+  assert.deepEqual(en.getState().sequencePreview,{row:11,column:2,nextRow:11,nextColumn:3,filled:4,total:5,orientation:'horizontal',complete:false});
+  en.hardDrop();while(en.getState().active.x>3)assert.equal(en.move(-1),true);
+  assert.equal(en.getState().bridgePreview.filled,4);
+  const tr=Words.create({language:'tr',stage:3,practiceWord:'KİTAP',queue:['K','İ','T','A','P']});
+  place(tr,0);
+  while(tr.getState().active.x>1)assert.equal(tr.move(-1),true);
+  assert.deepEqual(tr.getState().sequencePreview,{row:11,column:1,nextRow:11,nextColumn:2,filled:3,total:5,orientation:'horizontal',complete:false});
+  assert.equal(tr.getState().target.word,'KİTAP');
+});
+
+test('negative: Moon Sequence rejects wrong next letters, blocked lanes, rescue bombs and forged forecasts',()=>{
+  const wrong=Words.create({language:'en',queue:['C','A','C','T']});
+  place(wrong,0);while(wrong.getState().active.x>1)assert.equal(wrong.move(-1),true);
+  assert.equal(wrong.getState().bridgePreview.filled,2);
+  assert.equal(wrong.getState().sequencePreview,null,'a queued C cannot pretend to be the next T');
+  const blocked=Words.create({language:'en',queue:['C','C','A','T']});
+  place(blocked,2);place(blocked,0);
+  while(blocked.getState().active.x>1)assert.equal(blocked.move(-1),true);
+  assert.equal(blocked.getState().sequencePreview,null,'T would land above the existing block, not in the row shown');
+  const bomb=Words.create({language:'en',queue:['C','C','C','C','C','C','A','T']});
+  for(let i=0;i<5;i++)place(bomb,7);
+  place(bomb,0);
+  while(bomb.getState().active.x>1)assert.equal(bomb.move(-1),true);
+  assert.equal(bomb.getState().bridgePreview.filled,2);
+  assert.equal(bomb.getState().sequencePreview,null,'the next genuine piece is a bomb, not queued T');
+  const forged={...wrong.toCheckpoint(),sequencePreview:{complete:true,nextColumn:2}};
+  assert.equal(Words.fromCheckpoint(forged).getState().sequencePreview,null,'display-only advice is never trusted from an import');
+});
+
 test('negative: Moon Word Bridge never projects a wrong, diagonal, forged or bomb letter',()=>{
   const g=Words.create({language:'en',queue:['C','T','A']});
   place(g,0);

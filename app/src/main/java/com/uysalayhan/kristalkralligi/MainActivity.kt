@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
@@ -26,6 +27,8 @@ class MainActivity : Activity() {
     @Volatile private var speech: TextToSpeech? = null
     @Volatile private var speechReady = false
     @Volatile private var speechInitialized = false
+    @Volatile private var speechRequestId = ""
+    @Volatile private var speechPlayback = "idle"
     private val assetBase = "file:///android_asset/"
     private val importRequest = 41
     private val exportRequest = 42
@@ -87,6 +90,21 @@ class MainActivity : Activity() {
             speechReady = status == TextToSpeech.SUCCESS
             speechInitialized = true
         }
+        speech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String) {
+                if (utteranceId == speechRequestId) speechPlayback = "speaking"
+            }
+            override fun onDone(utteranceId: String) {
+                if (utteranceId == speechRequestId) speechPlayback = "done"
+            }
+            @Deprecated("Older Android TTS services")
+            override fun onError(utteranceId: String) {
+                if (utteranceId == speechRequestId) speechPlayback = "failed"
+            }
+            override fun onError(utteranceId: String, errorCode: Int) {
+                if (utteranceId == speechRequestId) speechPlayback = "failed"
+            }
+        })
         game.loadUrl("${assetBase}index.html")
     }
 
@@ -115,6 +133,9 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun speechPlaybackStatus(): String = speechPlayback
+
+        @JavascriptInterface
         fun speakWord(language: String, word: String): Boolean {
             if (language != "tr" && language != "en") return false
             if (word.length !in 2..20 || !word.matches(Regex("[A-Za-zÇĞİÖŞÜçğıöşü]+"))) return false
@@ -125,9 +146,14 @@ class MainActivity : Activity() {
             // The WebView JS bridge is on a background thread; TextToSpeech's
             // binder accepts calls here, letting us check both return codes.
             return try {
-                engine.setVoice(localVoice) == TextToSpeech.SUCCESS &&
-                    engine.speak(word.lowercase(requested), TextToSpeech.QUEUE_FLUSH, null, "crystal-word") == TextToSpeech.SUCCESS
-            } catch (_: Exception) { false }
+                val utteranceId = "crystal-word-${System.nanoTime()}"
+                speechRequestId = utteranceId
+                speechPlayback = "pending"
+                val accepted = engine.setVoice(localVoice) == TextToSpeech.SUCCESS &&
+                    engine.speak(word.lowercase(requested), TextToSpeech.QUEUE_FLUSH, null, utteranceId) == TextToSpeech.SUCCESS
+                if (!accepted) speechPlayback = "failed"
+                accepted
+            } catch (_: Exception) { speechPlayback = "failed"; false }
         }
 
         @JavascriptInterface
@@ -197,6 +223,8 @@ class MainActivity : Activity() {
         importCallback?.onReceiveValue(null)
         speechReady = false
         speechInitialized = false
+        speechRequestId = ""
+        speechPlayback = "idle"
         speech?.stop()
         speech?.shutdown()
         speech = null

@@ -24,6 +24,13 @@
       return status==='loading'||status==='ready'?status:'unavailable';
     }catch(_){return 'unavailable';}
   }
+  function playbackStatus(bridge){
+    if(typeof bridge?.speechPlaybackStatus!=='function')return 'unsupported';
+    try{
+      const result=bridge.speechPlaybackStatus();
+      return ['pending','speaking','done'].includes(result)?result:'failed';
+    }catch(_){return 'failed';}
+  }
   function speakLocal(language,word,synth,Utterance){
     if(!guide(language,word)||!synth||typeof synth.getVoices!=='function'||typeof synth.speak!=='function'||typeof Utterance!=='function')return false;
     const voice=synth.getVoices().find(v=>v.localService===true&&typeof v.lang==='string'&&v.lang.toLowerCase().startsWith(language+'-'));
@@ -34,5 +41,5 @@
       synth.cancel?.();synth.speak(utterance);return true;
     }catch(_){return false;}
   }
-  return {guide,speakLocal,speakNative,voiceStatus};
+  return {guide,speakLocal,speakNative,voiceStatus,playbackStatus};
 });

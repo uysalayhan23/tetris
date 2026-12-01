@@ -70,3 +70,18 @@ test('local TTS preparation and absent installed voices have distinct, fail-clos
   assert.match(native,/isLanguageAvailable\(it\.locale\)/,'English US offline voices should still work on devices without a UK voice');
   assert.match(native,/TextToSpeech\.SUCCESS/,'native speech must check whether speak was accepted');
 });
+
+test('Android playback completion and failure are separate from accepted speech requests',()=>{
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=> 'pending'}),'pending');
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=> 'speaking'}),'speaking');
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=> 'done'}),'done');
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=> 'failed'}),'failed');
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=> 'unknown'}),'failed','never announce success for an unrecognized native response');
+  assert.equal(Pronunciation.playbackStatus({speechPlaybackStatus:()=>{throw Error('engine died');}}),'failed');
+  assert.equal(Pronunciation.playbackStatus({}),'unsupported');
+  const fs=require('node:fs'),path=require('node:path');
+  const native=fs.readFileSync(path.join(__dirname,'../app/src/main/java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
+  assert.match(native,/UtteranceProgressListener/,'native audio output must report asynchronous progress');
+  assert.match(native,/@JavascriptInterface\s+fun speechPlaybackStatus\(\): String/);
+  assert.match(native,/override fun onError\(/,'audio callback failure must not silently claim sound');
+});
