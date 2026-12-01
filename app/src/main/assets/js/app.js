@@ -216,9 +216,14 @@
     if($('word-game-region'))$('word-game-region').dataset.prism=String(s.active?.axis==='cross');
     if($('word-game-region'))$('word-game-region').dataset.echo=String(s.prismEcho>0);
     if($('word-game-region'))$('word-game-region').dataset.weave=String(Boolean(s.lastEvent?.weaveBonus));
+    if($('word-game-region'))$('word-game-region').dataset.relay=String(Boolean(s.weaveRelay));
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
       if(s.prismEcho>0){const message=t('words.prismEcho',{n:s.prismEcho});if($('word-prism-echo').textContent!==message)$('word-prism-echo').textContent=message;}
+    }
+    if($('word-weave-relay')){
+      $('word-weave-relay').hidden=!s.weaveRelay;
+      if(s.weaveRelay){const message=t('words.weaveRelay');if($('word-weave-relay').textContent!==message)$('word-weave-relay').textContent=message;}
     }
     const bombSwitch=$('word-bomb-switch');
     if(bombSwitch){bombSwitch.hidden=s.active?.kind!=='bomb';bombSwitch.textContent=t('words.bombSwitch');bombSwitch.setAttribute('aria-label',`${t('words.bombSwitch')} · ${bombName(s.active?.axis)}`);}
@@ -226,7 +231,8 @@
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})} ${s.active.kind==='bomb'?bombName(s.active.axis):''}`:t(s.status==='lost'?'words.lost':'words.finished');
     $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
-    if(s.lastEvent?.weaveBonus)feedback=t('words.foundWeave',{word:s.lastEvent.word,meaning:s.lastEvent.translation,echo:s.lastEvent.echoBonus,weave:s.lastEvent.weaveBonus});
+    if(s.lastEvent?.relayBonus)feedback=t('words.foundRelay',{word:s.lastEvent.word,meaning:s.lastEvent.translation,relay:s.lastEvent.relayBonus});
+    else if(s.lastEvent?.weaveBonus)feedback=t('words.foundWeave',{word:s.lastEvent.word,meaning:s.lastEvent.translation,echo:s.lastEvent.echoBonus,weave:s.lastEvent.weaveBonus});
     else if(s.status==='won')feedback=t('words.finished');
     else if(s.status==='lost')feedback=t('words.lost');
     else if(s.active?.kind==='bomb')feedback=`${bombName(s.active.axis)} · ${t('words.bombSwitch')}`;

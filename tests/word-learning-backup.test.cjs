@@ -77,6 +77,23 @@ test('v2 integrity rejects silent valid-looking edits while still accepting ever
   assert.equal(Backup.VERSION,2);
 });
 
+test('old v2 archives remain byte-canonical without optional relay fields; new relay snapshots migrate safely',()=>{
+  const old=sample();
+  const previousVersionFile=Backup.create(old);
+  assert.equal(JSON.parse(previousVersionFile).version,2);
+  assert.equal(Object.hasOwn(old.progress.sessions.en,'weaveRelay'),false);
+  assert.deepEqual(Backup.parse(previousVersionFile),old,'previous checksum must remain valid after adding relay support');
+  const newLearn=sample(),cp=newLearn.progress.sessions.en;
+  cp.wordsSolved=1;cp.bombsEarned=3;cp.bombsUsed=3;cp.weaveRelay='SUN';
+  cp.queue=['S','U','N'];cp.active={kind:'letter',value:'S',x:3,y:0};
+  newLearn.progress.sessions.en=cp;
+  const roundTrip=Backup.parse(Backup.create(newLearn));
+  assert.equal(roundTrip.progress.sessions.en.weaveRelay,'SUN','an unfinished relay can survive a v2 SAF export');
+  const mismatch=clone(cp);mismatch.weaveRelay='DOG';
+  newLearn.progress.sessions.en=mismatch;
+  assert.throws(()=>Backup.create(newLearn),/backup/i,'a relay cannot be smuggled into a foreign lesson');
+});
+
 test('negative: mastery belonging to an unplayed locked stage cannot be imported',()=>{
   const fixture=sample(),m=Mastery.fromCheckpoint(fixture.mastery);
   assert.equal(m.study('en','GARDEN',t0),true);

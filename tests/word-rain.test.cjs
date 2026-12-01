@@ -433,6 +433,60 @@ test('Prism Moon Weave rewards an actual vertical spelling after a earned cross 
   assert.equal(horizontal.getState().score,380);
 });
 
+test('Moon Weave Relay requires two real consecutive word axes and persists its pending horizontal clue',()=>{
+  const cp=Words.create({language:'en',stage:1}).toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const game=Words.fromCheckpoint(cp);
+  for(const lane of [0,1,2,3,4,5,6])place(game,lane);
+  assert.equal(game.getState().active.axis,'cross');
+  place(game,7);
+  for(let i=0;i<3;i++)place(game,3); // T, A, C stack into actual CAT, top to bottom.
+  assert.equal(game.getState().lastEvent.weaveBonus,40);
+  assert.equal(game.getState().target.word,'SUN');
+  assert.equal(game.getState().weaveRelay,'SUN','the next lesson clue, not a free reward, is charged');
+  const saved=JSON.parse(JSON.stringify(game.toCheckpoint()));
+  const resumed=Words.fromCheckpoint(saved);
+  assert.equal(resumed.getState().weaveRelay,'SUN');
+  solveWord(resumed,'SUN');
+  const event=resumed.getState().lastEvent;
+  assert.equal(event.word,'SUN');assert.equal(event.orientation,'horizontal');
+  assert.equal(event.relayBonus,60,'only a second genuine target on the other axis completes the optical relay');
+  assert.equal(resumed.getState().score,830);
+  assert.equal(resumed.getState().weaveRelay,null,'the relay is not repeatable');
+  assert.equal(resumed.getState().target.word,'DOG');
+  solveWord(resumed,'DOG');
+  assert.equal(resumed.getState().lastEvent.relayBonus,0,'the next ordinary word earns no extra relay');
+});
+
+test('negative: vertical followup, rescue bomb and forged saved relay cannot complete Moon Weave Relay',()=>{
+  const base=Words.create({language:'en',stage:1}).toCheckpoint();
+  for(const forged of [
+    {...base,weaveRelay:'SUN'},
+    {...base,weaveRelay:'DOG'},
+    {...base,weaveRelay:7},
+    {...base,weaveRelay:true},
+    {...base,weaveRelay:'CAT',bombsEarned:3,bombsUsed:3},
+  ])assert.throws(()=>Words.fromCheckpoint(forged),/checkpoint/i);
+  const old=Words.fromCheckpoint(base);
+  assert.equal(old.getState().weaveRelay,null);
+  assert.equal(Object.hasOwn(old.toCheckpoint(),'weaveRelay'),false,'legacy v1 saves must keep their exact checksum-safe shape');
+  // An honest pending relay must never become a win if the learner spells vertically again.
+  const g=Words.create({language:'en',stage:1});solveWord(g,'CAT');
+  const active=g.toCheckpoint();active.bombsEarned=3;active.bombsUsed=3;active.weaveRelay='SUN';
+  active.active={kind:'letter',value:'N',x:3,y:0};active.queue=['U','S'];
+  const vertical=Words.fromCheckpoint(active);
+  for(let i=0;i<3;i++)place(vertical,3);
+  assert.equal(vertical.getState().lastEvent.word,'SUN');
+  assert.equal(vertical.getState().lastEvent.orientation,'vertical');
+  assert.equal(vertical.getState().lastEvent.relayBonus,0);
+  assert.equal(vertical.getState().weaveRelay,null);
+  const interrupted=Words.fromCheckpoint({...active,active:{kind:'letter',value:'S',x:3,y:0},queue:Array(7).fill('S')});
+  for(const lane of [0,1,2,3,4,5,6])place(interrupted,lane);
+  assert.equal(interrupted.getState().active.kind,'bomb');
+  place(interrupted,7);
+  assert.equal(interrupted.getState().weaveRelay,null,'a rescue bomb breaks the planned second-axis streak');
+});
+
 test('negative: a vertical word without earned Prism Echo is not a Moon Weave or a learning shortcut',()=>{
   const game=Words.create({language:'en',stage:1,queue:['T','A','C']});
   for(let i=0;i<3;i++)place(game,3);

@@ -42,7 +42,7 @@
       this.board=Array.from({length:HEIGHT},()=>Array(WIDTH).fill(null));
       this._rng=(seed>>>0)||1;this.queue=queue?queue.slice():[];
       this.wordsSolved=0;this.score=0;this.missStreak=0;this.bombsEarned=0;this.bombsUsed=0;
-      this.combo=0;this.bestCombo=0;this.reviewDue=[];this.prismEcho=0;
+      this.combo=0;this.bestCombo=0;this.reviewDue=[];this.prismEcho=0;this.weaveRelay=null;
       this.status='playing';this.elapsed=0;this.lastEvent=null;this.active=null;this._spawn();
     }
     _random(){this._rng=(Math.imul(1664525,this._rng)+1013904223)>>>0;return this._rng;}
@@ -69,7 +69,7 @@
       return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
-        combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
+        combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,weaveRelay:this.weaveRelay,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};
     }
     _free(x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!this.board[y][x];}
@@ -122,14 +122,18 @@
         // A true vertical word after a genuine two-axis Prism blast is a distinct
         // optional optical spelling puzzle. Horizontal remains fully playable.
         const weaveBonus=echoBonus&&orientation==='vertical'?40:0;
-        const points=coords.length*(target?100:30)+comboBonus+echoBonus+weaveBonus;
+        const relayBonus=target&&n===0&&this.weaveRelay===entry.word&&orientation==='horizontal'?60:0;
+        const points=coords.length*(target?100:30)+comboBonus+echoBonus+weaveBonus+relayBonus;
         this.score+=points;
         if(target){
           if(this.wordsSolved<this.targets.length)this.wordsSolved++;
           else this.reviewDue.shift();
           this.queue=[];
         }
-        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,orientation,points,comboBonus,echoBonus,weaveBonus,combo:this.combo};
+        // The next genuine word must cross back to horizontal; one correct word
+        // (or any rescue) consumes the relay. No score, mastery or stage skip.
+        this.weaveRelay=weaveBonus&&this._target()?this._target().word:null;
+        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,orientation,points,comboBonus,echoBonus,weaveBonus,relayBonus,combo:this.combo};
         if(this.wordsSolved===this.targets.length&&!this.reviewDue.length){this.status='won';break;}
       }
       return first;
@@ -142,7 +146,7 @@
         if(axis==='row'||axis==='cross')this.board[row].fill(null);
         if(axis==='column'||axis==='cross')for(let y=0;y<HEIGHT;y++)this.board[y][column]=null;
         this._settle();this.bombsUsed++;this.missStreak=0;
-        this.combo=0;this.prismEcho=0;
+        this.combo=0;this.prismEcho=0;this.weaveRelay=null;
         if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
         event=axis==='row'?{type:'bomb',axis,row}:axis==='column'?{type:'bomb',axis,column}:{type:'bomb',axis,row,column};
         this._resolve();
@@ -188,10 +192,13 @@
     pause(){if(this.status!=='playing')return false;this.status='paused';return true;}
     resume(){if(this.status!=='paused')return false;this.status='playing';return true;}
     toCheckpoint(){
-      return {version:1,language:this.language,stage:this.stage,practiceWord:this.practiceWord,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
+      const checkpoint={version:1,language:this.language,stage:this.stage,practiceWord:this.practiceWord,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
         queue:this.queue.slice(),rng:this._rng,wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,
         bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),
         status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
+      // Keep absent fields absent in old v1 checkpoints and v2 checksum files.
+      if(this.weaveRelay!==null)checkpoint.weaveRelay=this.weaveRelay;
+      return checkpoint;
     }
   }
   function fromCheckpoint(cp){
@@ -204,9 +211,12 @@
     // The v1 format is deliberately additive; old offline checkpoints omit these fields.
     const combo=cp.combo===undefined?0:cp.combo,bestCombo=cp.bestCombo===undefined?0:cp.bestCombo;
     const prismEcho=cp.prismEcho===undefined?0:cp.prismEcho;
+    const weaveRelay=cp.weaveRelay===undefined?null:cp.weaveRelay;
     const reviewDue=cp.reviewDue===undefined?[]:cp.reviewDue;
     const current=targets[cp.wordsSolved]||targets[reviewDue?.[0]];
     const bombThreshold=current?Math.max(BOMB_AFTER,[...current.word].length+1):BOMB_AFTER;
+    if(weaveRelay!==null&&(typeof weaveRelay!=='string'||weaveRelay!==current?.word||
+      cp.wordsSolved<1||cp.bombsUsed<3||prismEcho!==0||!['playing','paused'].includes(cp.status)))fail();
     if(!integer(combo,0,3)||!integer(bestCombo,combo,3)||!integer(prismEcho,0,Math.min(7,[...(current?.word||'')].length))||
       (prismEcho>0&&(cp.bombsUsed<3||!['playing','paused'].includes(cp.status)))||
       !Array.isArray(reviewDue)||reviewDue.length>targets.length||
@@ -231,7 +241,7 @@
     if(game.active?.kind==='bomb'&&game.active.axis===undefined)game.active.axis='row';
     game.queue=cp.queue.slice();game._rng=cp.rng;
     game.wordsSolved=cp.wordsSolved;game.score=cp.score;game.missStreak=cp.missStreak;game.bombsEarned=cp.bombsEarned;
-    game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.prismEcho=prismEcho;game.reviewDue=reviewDue.slice();
+    game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.prismEcho=prismEcho;game.weaveRelay=weaveRelay;game.reviewDue=reviewDue.slice();
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }

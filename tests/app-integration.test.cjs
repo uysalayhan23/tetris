@@ -167,6 +167,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const priorCampaign=storage.get('crystal-kingdom-active-v1');
   const priorProgress=storage.get('crystal-kingdom-save-v1');
   action('words');
+  assert.equal(elements.get('word-weave-relay').hidden,true,'no relay clue should appear before genuine vertical Prism spelling');
   assert.ok(elements.get('word-backup-panel'),'learning backup panel is present');
   assert.equal(elements.get('word-backup-export').hidden,false);
   assert.equal(elements.get('word-backup-import').hidden,false);
@@ -372,6 +373,19 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('word-drop');
   assert.match(elements.get('word-prism-echo').textContent,/1 harf/,'a real unmatched letter must consume one chance');
   action('home');
+  const relaySave=JSON.parse(storage.get('crystal-word-rain-v1'));
+  const relayCp=context.CrystalWordRain.create({language:'en',stage:1}).toCheckpoint();
+  relayCp.wordsSolved=1;relayCp.bombsEarned=3;relayCp.bombsUsed=3;relayCp.weaveRelay='SUN';
+  relayCp.active={kind:'letter',value:'S',x:3,y:0};relayCp.queue=['U','N'];
+  relaySave.sessions.en=relayCp;relaySave.language='en';
+  storage.set('crystal-word-rain-v1',JSON.stringify(relaySave));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-weave-relay.js'});
+  action('words');
+  assert.equal(elements.get('word-weave-relay').hidden,false,'an honest saved Moon Weave Relay must restore the learning clue');
+  assert.match(elements.get('word-weave-relay').textContent,/yatay.*60/i,'relay directs the player without revealing the spelling');
+  assert.doesNotMatch(elements.get('word-weave-relay').textContent,/SUN/,'hidden target answer must not leak before the lesson is solved');
+  assert.equal(elements.get('word-game-region').dataset.relay,'true');
+  action('home');
   const campaignBeforeCorrupt=storage.get('crystal-kingdom-active-v1');
   const dueAcademy=context.CrystalWordMastery.create();dueAcademy.setEnabled(true);
   assert.equal(dueAcademy.study('en','CAT',Date.now()-86400000),true);
@@ -436,6 +450,9 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(android,/kristal-kralligi-kelimeler-v2\.json/,'the v2 word export must not overwrite the campaign filename');
   assert.match(wordCss,/@media\(max-width:360px\).*word-daily-quest/s,'daily goals must wrap below a 320px phone');
   assert.match(source,/id="word-prism-echo"[^>]*aria-live="polite"/,'the temporary prism echo must be readable without color perception');
+  assert.match(source,/id="word-weave-relay"[^>]*aria-live="polite"/,'a resumed horizontal relay must have an accessible offline prompt');
+  assert.match(wordCss,/word-game-region\[data-relay="true"\]/,'a pending optical relay needs a still, low-cost visual cue');
+  assert.match(wordCss,/@media\(max-width:360px\).*word-weave-relay/s,'the 320px relay clue must wrap without a clipped target');
   assert.match(wordCss,/word-mastery-panel\[data-growth="3"\]/,'learning should visibly restore the word garden through a third still tier');
   assert.match(wordCss,/word-mastery-panel\[data-growth="4"\]/,'a mastered stage should reveal an extra static restoration tier');
   assert.match(wordCss,/word-feedback\[data-weave="true"\]/,'an earned Moon Weave needs a distinct high-contrast and text-led announcement');
