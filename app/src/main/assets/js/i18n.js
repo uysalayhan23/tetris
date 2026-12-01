@@ -49,6 +49,7 @@
     'assist.mirrorEcho':['Ay Rehberi: orta açıklığı köprüle; prizmanın ışığı iki eğik aynadan peş peşe yansıyıp sağdaki filizleri ve kilidi uyandırsın.','Moon Guide: bridge the middle gap; let the prism beam reflect through two diagonal mirrors to awaken the sprouts and lock on the right.'],
     'assist.moonWell':['Ay Rehberi: kuyuda yatay ışık hazır. Sol prizmayı uyandır ve orta köprüyü kur; ayna dikey ışığı kuyuda buluştursun.','Moon Guide: horizontal light already reaches the well. Awaken the left prism and bridge the gap; the mirror will deliver the vertical beam.'],
     'assist.wellSpring':['Ay Rehberi: karanlık kuyu ışığı geçirmez. Sol prizmayı açıp orta boşluğu köprüle; iki yönden buluşan ışık kuyuyu açarak yukarıdaki iki filizi ve kilidi uyandırır.','Moon Guide: a dark well blocks light. Awaken the left prism and bridge the gap; crossing beams open the well, waking both sprouts and the lock above.'],
+    'assist.twinWell':['Ay Rehberi: sol prizmayı ve orta köprüyü etkinleştir; alt kuyu iki ışınla açılsın. Alt kuyudan yükselen ışık üst kuyunun yatay ışınına kavuşsun; üst kuyu açılınca son filiz ve kilit uyanır.','Moon Guide: light the left prism and bridge the middle gap to open the lower well. Its upward beam meets the upper well’s horizontal ray; open the upper well to awaken the final sprout and lock.'],
     'play.ice':['Buz','Ice'],
     'play.locked':['Kilitli','Locked'],
     'play.crystal':['Kristal','Crystal'],
@@ -113,9 +114,11 @@
     'trial.mirrorEcho':['Ay Aynası Yankısı','Moon Mirror Echo'],
     'trial.moonWell':['Ay Işık Kuyusu','Moonlight Well'],
     'trial.wellSpring':['Ay Kaynağı Zinciri','Moon Spring Chain'],
+    'trial.twinWell':['Ay İkiz Kuyuları','Twin Moon Wells'],
     'trial.archive':['Ay Tapınağı Arşivi','Moon Temple Archive'],
     'trial.archiveHint':['Eski ışık yollarını ödülsüz yeniden oyna.','Replay earlier light paths without campaign rewards.'],
     'trial.wellGateCanvas':['Ay Tapınağı tahtası: karanlık kuyu ışını durdurur, iki yönden gelen ışın onu açar.','Moon Temple board: a dark well blocks the beam until two crossing beams open it.'],
+    'trial.twinWellCanvas':['Ay Tapınağı tahtası: iki kuyu sırayla açılır; alt kuyudaki ışık üst kuyunun ikinci ışınını sağlar.','Moon Temple board: two wells open in sequence; the lower well delivers the second beam to the upper well.'],
     'trial.prismSeal':['Prizma','Prism'],
     'trial.lanternSeal':['Fener','Lantern'],
     'trial.mirrorSeal':['Ayna','Mirror'],
@@ -216,6 +219,7 @@
   }
   function tutorial(level,language='tr'){return lang(language)==='en'?tutorials[level.id]||level.tutorial:level.tutorial;}
   function coach(level,language='tr',inTrial=false){
+    if(inTrial==='twin-well')return t('assist.twinWell',language);
     if(inTrial==='well-spring')return t('assist.wellSpring',language);
     if(inTrial==='moon-well')return t('assist.moonWell',language);
     if(inTrial==='mirror-echo')return t('assist.mirrorEcho',language);

@@ -41,7 +41,7 @@
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';$('screen-play').dataset.trial='';}
     screen('play');updateCoach();draw();persistActive();return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -119,7 +119,7 @@
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
-    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';}
+    if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';$('screen-play').dataset.trial='';}
     screen('play'); updateCoach();draw();persistActive();
     if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
@@ -135,8 +135,8 @@
     previousStatus='playing';hideModal();
     $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
-    $('game-canvas')?.setAttribute('aria-label',t(trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'));
-    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);}
+    $('game-canvas')?.setAttribute('aria-label',t(trial.id==='twin-well'?'trial.twinWellCanvas':trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'));
+    if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
@@ -246,7 +246,7 @@
     if(screenName==='map')map();
     if(screenName==='kingdom')kingdom();
     if(screenName==='quests')quests();
-    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?(trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'):'play.board'));updateCoach();draw();}
+    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?(trial.id==='twin-well'?'trial.twinWellCanvas':trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'):'play.board'));updateCoach();draw();}
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));

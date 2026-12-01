@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('nine daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring']);
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,9);
+test('ten daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring','twin-well']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,10);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -14,7 +14,7 @@ test('nine daily Moon Temple trials are deterministic, distinct and checkpoint-c
     const fixture=Trials.make(id);
     assert.equal(fixture.initialBoard.length,20);
     assert.ok(fixture.initialBoard.every(row=>row.length===10));
-    assert.ok(fixture.initialBoard.slice(0,id==='well-spring'?14:['lantern-bloom','mirror-echo'].includes(id)?15:id==='moon-well'?16:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
+    assert.ok(fixture.initialBoard.slice(0,id==='twin-well'?13:id==='well-spring'?14:['lantern-bloom','mirror-echo'].includes(id)?15:id==='moon-well'?16:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
     assert.ok(Object.keys(fixture.objectives).length>=2,'each trial combines independent goals');
     const second=Trials.make(id);
     fixture.initialBoard[19][0]=null;
@@ -340,4 +340,69 @@ test('legacy forty Moon Temple trials remain intact; Moon Spring pressure profil
   assert.equal(JSON.stringify(Trials.make('well-spring').objectives),before);
   assert.ok(stress.every(r=>r.wins>=1),'puzzle must remain reachable under both pressure profiles');
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('MOON_SPRING_PRESSURE_REPORT '+JSON.stringify({legacyWins:40,legacyAttempts:40,profiles:stress}));
+});
+
+test('Twin Moon Wells requires two sequential optical confluences before the final bloom and seal',()=>{
+  const fixture=Trials.make('twin-well');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetMirrors:1,targetWells:2,targetBlooms:2,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[17][6].well,true,'lower shutter');
+  assert.equal(fixture.initialBoard[16][6].seed,true,'first flower between gates');
+  assert.equal(fixture.initialBoard[15][6].well,true,'upper shutter');
+  assert.equal(fixture.initialBoard[15][9].lit,true,'separate horizontal upper ray');
+  assert.equal(fixture.initialBoard[14][6].seed,true,'second flower behind both gates');
+  assert.equal(fixture.initialBoard[13][6].locked,true,'final seal behind both gates');
+  assert.equal(fixture.initialBoard[19][8].locked,true,'decoy preserves the bridge for reversed placements');
+  const e=new Engine({seed:727,...fixture});e.start();
+  assert.ok(e.getLightSegments().some(s=>s.toX===6&&s.toY===15),'upper horizontal ray reaches upper shutter');
+  assert.ok(!e.getLightSegments().some(s=>s.toX===6&&s.toY===14),'closed upper shutter must stop the ray');
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.wellsCharged,e.bloomsGrown,e.locksOpened],[1,0,0,0,0]);
+  const restored=Engine.fromCheckpoint(e.exportCheckpoint());
+  restored._spawn('O');restored.active.x=3;restored.hardDrop();
+  assert.deepEqual([restored.prismsLit,restored.mirrorsLit,restored.wellsCharged,restored.bloomsGrown,restored.locksOpened],[1,1,2,2,1]);
+  assert.equal(restored.board[17][6].charged,true);
+  assert.equal(restored.board[15][6].charged,true);
+  assert.equal(restored.board[19][8].locked,true);
+  assert.equal(restored.status,'won');
+});
+
+test('negative: a dark upper horizontal ray lets only the lower Moon Well charge and blossom',()=>{
+  const fixture=Trials.make('twin-well');fixture.initialBoard[15][9].lit=false;
+  const e=new Engine({seed:729,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.wellsCharged,1);
+  assert.equal(e.board[17][6].charged,true);
+  assert.notEqual(e.board[15][6].charged,true);
+  assert.equal(e.bloomsGrown,1,'only the flower between the two wells can bloom');
+  assert.equal(e.locksOpened,0,'upper shutter must prevent bypass of final seal');
+  assert.equal(e.status,'playing');
+});
+
+test('negative: a dark lower horizontal ray prevents the entire double-well cascade',()=>{
+  const fixture=Trials.make('twin-well');fixture.initialBoard[17][9].lit=false;
+  const e=new Engine({seed:731,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.mirrorsLit,1,'the lower mirror still genuinely receives light');
+  assert.equal(e.wellsCharged,0,'one vertical ray cannot charge the first gate');
+  assert.equal(e.bloomsGrown,0);
+  assert.equal(e.locksOpened,0);
+  assert.equal(e.status,'playing');
+});
+
+test('ten Moon Temple puzzles keep the old forty victories; Twin Wells survives timed novice HOLD and errors',()=>{
+  const seeds=[17,43,97,149,257],legacy=Trials.IDS.slice(0,8).flatMap(id=>seeds.map(seed=>noviceTrial(id,seed,320)));
+  assert.equal(legacy.length,40);assert.equal(legacy.filter(run=>run.won).length,40);
+  const oldSpring=seeds.map(seed=>noviceTrial('well-spring',seed,320));
+  assert.equal(oldSpring.filter(run=>run.won).length,5);
+  const objective=JSON.stringify(Trials.make('twin-well').objectives);
+  const profiles=[{name:'normal',delay:320},{name:'hesitant',delay:360},{name:'heavy',delay:520}].map(profile=>{
+    const trials=seeds.map(seed=>noviceTrial('twin-well',seed,profile.delay));
+    assert.ok(trials.some(run=>run.gravitySteps>0&&run.holdCount>0));
+    assert.ok(trials.some(run=>run.mistakes>0),'actual mistaken inputs must be measured');
+    return {...profile,wins:trials.filter(run=>run.won).length,attempts:trials.length,
+      gravitySteps:trials.reduce((sum,run)=>sum+run.gravitySteps,0)};
+  });
+  assert.equal(JSON.stringify(Trials.make('twin-well').objectives),objective);
+  assert.ok(profiles.every(p=>p.wins>=1),`double-gate must be accessible under all real tick profiles: ${JSON.stringify(profiles)}`);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TWIN_WELL_PRESSURE_REPORT '+JSON.stringify({oldWins:45,oldAttempts:45,profiles}));
 });

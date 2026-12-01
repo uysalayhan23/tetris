@@ -124,6 +124,19 @@ test('Moon Spring Chain has five independent spoken seals and an actionable dark
   }
 });
 
+test('Twin Moon Wells names two ordered optical gates in both languages without hiding five seals',()=>{
+  const trial=MoonTrials.make('twin-well');
+  assert.equal(I18n.t(trial.titleKey,'tr'),'Ay İkiz Kuyuları');
+  assert.equal(I18n.t(trial.titleKey,'en'),'Twin Moon Wells');
+  const seals=MoonTrials.progress({prismsLit:1,mirrorsLit:1,wellsCharged:1,bloomsGrown:1,locksOpened:0},trial.objectives);
+  assert.equal(I18n.trialProgress(seals,'tr'),'Prizma 1/1 · Ayna 1/1 · Kuyu 1/2 · Filiz 1/2 · Kilit 0/1');
+  assert.equal(I18n.trialProgress(seals,'en'),'Prism 1/1 · Mirror 1/1 · Well 1/2 · Sprout 1/2 · Lock 0/1');
+  assert.match(I18n.coach(null,'tr',trial.id),/alt.*kuyu.*üst.*kuyu/i);
+  assert.match(I18n.coach(null,'en',trial.id),/lower.*well.*upper.*well/i);
+  assert.match(I18n.t('trial.twinWellCanvas','tr'),/iki.*kuyu.*sırayla/i);
+  assert.match(I18n.t('trial.twinWellCanvas','en'),/two.*well.*sequence/i);
+});
+
 test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
   for(const id of [44,58,79,86]){
     const stage=LEVELS[id-1];

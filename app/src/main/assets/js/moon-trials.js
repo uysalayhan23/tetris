@@ -1,7 +1,7 @@
-/* Ay Tapınağı: nine offline mixed-material puzzles, separate from campaign saves. */
+/* Ay Tapınağı: ten offline mixed-material puzzles, separate from campaign saves. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalMoonTrials=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring']);
+  const IDS=Object.freeze(['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring','twin-well']);
   const DEFS=Object.freeze({
     'frost-gate':{title:'trial.frost',objectives:{targetIce:1,targetUnlocks:1}},
     'aurora-garden':{title:'trial.aurora',objectives:{targetBlooms:2,targetUnlocks:1}},
@@ -11,7 +11,8 @@
     'lantern-bloom':{title:'trial.lanternBloom',objectives:{targetPrisms:1,targetLanterns:1,targetBlooms:2,targetUnlocks:1}},
     'mirror-echo':{title:'trial.mirrorEcho',objectives:{targetPrisms:1,targetMirrors:2,targetBlooms:2,targetUnlocks:1}},
     'moon-well':{title:'trial.moonWell',objectives:{targetPrisms:1,targetMirrors:1,targetWells:1,targetUnlocks:1}},
-    'well-spring':{title:'trial.wellSpring',objectives:{targetPrisms:1,targetMirrors:1,targetWells:1,targetBlooms:2,targetUnlocks:1}}
+    'well-spring':{title:'trial.wellSpring',objectives:{targetPrisms:1,targetMirrors:1,targetWells:1,targetBlooms:2,targetUnlocks:1}},
+    'twin-well':{title:'trial.twinWell',objectives:{targetPrisms:1,targetMirrors:1,targetWells:2,targetBlooms:2,targetUnlocks:1}}
   });
   const SCORE_FIELDS={targetIce:'iceBroken',targetUnlocks:'locksOpened',targetCrystals:'crystalsCollected',targetBlooms:'bloomsGrown',targetPrisms:'prismsLit',targetLanterns:'lanternsLit',targetMirrors:'mirrorsLit',targetWells:'wellsCharged'};
   function make(id){
@@ -68,7 +69,18 @@
       initialBoard[17][7]={type:'S'};
       initialBoard[17][8]={type:'L'};
       initialBoard[17][9]={type:'I',prism:true,lit:true};
-      if(id==='well-spring'){
+      if(id==='twin-well'){
+        // Lower well opens from the left mirrored ray + lower east prism.
+        // Its released vertical beam joins the independent upper east ray,
+        // charging a second shutter before the final sprout and seal.
+        initialBoard[16][6]={type:'S',seed:true};
+        initialBoard[15][6]={type:'O',well:true};
+        initialBoard[15][7]={type:'J'};
+        initialBoard[15][8]={type:'L'};
+        initialBoard[15][9]={type:'I',prism:true,lit:true};
+        initialBoard[14][6]={type:'S',seed:true};
+        initialBoard[13][6]={type:'T',locked:true};
+      }else if(id==='well-spring'){
         initialBoard[16][6]={type:'S',seed:true};
         initialBoard[15][6]={type:'S',seed:true};
         initialBoard[14][6]={type:'T',locked:true};
