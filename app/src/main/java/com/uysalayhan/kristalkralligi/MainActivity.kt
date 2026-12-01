@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -14,12 +15,15 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import java.nio.charset.StandardCharsets
+import java.util.Locale
 
 /** Offline-only Android host for the bundled game. */
 class MainActivity : Activity() {
     private lateinit var game: WebView
     private var importCallback: ValueCallback<Array<Uri>>? = null
     private var exportBytes: ByteArray? = null
+    @Volatile private var speech: TextToSpeech? = null
+    @Volatile private var speechReady = false
     private val assetBase = "file:///android_asset/"
     private val importRequest = 41
     private val exportRequest = 42
@@ -75,10 +79,35 @@ class MainActivity : Activity() {
             }
         }
         game.addJavascriptInterface(GameBridge(), "AndroidGame")
+        // Native Android WebView does not reliably implement speechSynthesis.
+        // Use only an already-installed, device-local TTS voice; never download.
+        speech = TextToSpeech(this) { status -> speechReady = status == TextToSpeech.SUCCESS }
         game.loadUrl("${assetBase}index.html")
     }
 
     inner class GameBridge {
+        @JavascriptInterface
+        fun speakWord(language: String, word: String): Boolean {
+            if (language != "tr" && language != "en") return false
+            if (word.length !in 2..20 || !word.matches(Regex("[A-Za-zÇĞİÖŞÜçğıöşü]+"))) return false
+            val engine = speech ?: return false
+            if (!speechReady) return false
+            val requested = if (language == "tr") Locale("tr", "TR") else Locale.UK
+            val localVoice = try {
+                if (engine.isLanguageAvailable(requested) < TextToSpeech.LANG_AVAILABLE) return false
+                engine.voices?.firstOrNull {
+                    !it.isNetworkConnectionRequired && it.locale.language == language
+                } ?: return false
+            } catch (_: Exception) { return false }
+            runOnUiThread {
+                try {
+                    engine.voice = localVoice
+                    engine.speak(word.lowercase(requested), TextToSpeech.QUEUE_FLUSH, null, "crystal-word")
+                } catch (_: Exception) { /* Never block the learning screen. */ }
+            }
+            return true
+        }
+
         @JavascriptInterface
         fun exportBackup(json: String) {
             requestExport(json, "kristal-kralligi-yedek.json")
@@ -144,6 +173,10 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         importCallback?.onReceiveValue(null)
+        speechReady = false
+        speech?.stop()
+        speech?.shutdown()
+        speech = null
         game.removeJavascriptInterface("AndroidGame")
         game.destroy()
         super.onDestroy()

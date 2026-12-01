@@ -119,3 +119,18 @@
 .word-path-preview[hidden]{display:none!important}
 .word-game-region[data-word-path="true"] .word-board-frame{border-color:#a6d9d0;box-shadow:0 0 0 2px #6a9f9c,0 9px 0 #28455f,0 16px 24px #051326a8,inset 0 0 13px #a9e9d03a}
 @media(max-width:360px){.word-path-preview{min-height:48px;padding:10px 8px;line-height:1.7;white-space:normal;font-size:11px;overflow-wrap:anywhere}}
+/* Twin Moon Bridge: two earned orthogonal paths, a still premium 2.5D inlay. */
+.word-game-region[data-word-cross="true"] .word-board-frame{border-color:#d1e4c8;box-shadow:0 0 0 2px #a2bcb0,0 9px 0 #29435d,0 16px 24px #051326a8,inset 0 0 14px #e5edbf42}
+.word-game-region[data-word-cross="true"]~.word-path-preview{border-color:#d9e4bb;color:#f5f9dc;background:radial-gradient(circle at 16% 0,#f5f5ba25,transparent 55%),linear-gradient(115deg,#586c80,#3f6378)}
+.word-game-region[data-word-cross="true"][data-tier="5"] .word-board-frame{border-color:#e8e1bb;box-shadow:0 0 0 2px #b8cbb9,0 9px 0 #3a4d68,0 16px 24px #051326a8,inset 0 0 17px #eee8c656}
+@media(max-width:360px){.word-game-region[data-word-cross="true"] .word-board-frame{border-width:3px}.word-game-region[data-word-cross="true"]~.word-path-preview{min-height:48px;line-height:1.7;white-space:normal;overflow-wrap:anywhere}}
+/* The compact learning salon keeps SRS, badges, quests and backups on demand. */
+.word-learning-details{max-width:460px;margin:12px auto 0;border:1px solid #badbd47c;border-radius:16px;background:linear-gradient(130deg,#455e78,#374568);box-shadow:inset 0 1px #ddf8f235,0 4px 0 #263750;overflow:hidden}
+.word-learning-details>summary{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 14px;color:#effcdd;font-size:12px;font-weight:850;line-height:1.5;text-align:center;cursor:pointer;overflow-wrap:anywhere;list-style-position:inside}
+.word-learning-details>summary:focus-visible{outline:3px solid #f4f3c6;outline-offset:-3px}
+.word-learning-details[open]{padding:0 9px 13px}
+.word-learning-details[open]>summary{border-bottom:1px solid #c5e7d663}
+.word-learning-details .word-mastery-panel{margin:13px auto}
+.word-learning-details .word-backup-panel{margin-bottom:0}
+@media(max-width:360px){.word-learning-details{margin-top:9px}.word-learning-details>summary{min-height:52px;font-size:11px;padding:12px 8px}.word-learning-details[open]{padding:0 7px 12px}}
+@media(max-height:740px){#screen-words .word-rain-header{margin:0 0 7px}#screen-words .word-rain-header h2{margin:3px 0;font-size:27px}#screen-words .word-language-group{margin-bottom:6px}#screen-words .word-learning-card{margin-bottom:6px;padding:7px 9px}.word-game-region{max-width:365px}.word-controls{gap:6px;margin-top:8px}.word-controls button{min-height:50px}.word-feedback{min-height:28px;padding:6px 9px;margin-bottom:5px}.word-options{margin-top:10px}.word-board-status{margin:7px 0 5px}}

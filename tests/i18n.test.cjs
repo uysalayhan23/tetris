@@ -80,6 +80,14 @@ test('Moon Word Bridge speaks earned partial progress in two languages without r
     assert.doesNotMatch(I18n.t(key,'en',{n:2,total:3}),/CAT|BAL|GÜL|APPLE/,'a partial route must not reveal the solution');
   }
 });
+
+test('Twin Moon Bridge announces both real axes and fractional progress without a secret answer',()=>{
+  const tr=I18n.t('words.bridgeCross','tr',{n:2,total:3});
+  const en=I18n.t('words.bridgeCross','en',{n:2,total:3});
+  assert.match(tr,/yatay.*dikey.*2.*3/i);
+  assert.match(en,/horizontal.*vertical.*2.*3/i);
+  for(const value of [tr,en])assert.doesNotMatch(value,/CAT|BAL|GÜL|APPLE/,'optical bridges must never leak a target');
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

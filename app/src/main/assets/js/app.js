@@ -8,6 +8,11 @@
   const goalName = stage => locale.goal(stage,store.state.settings.language);
   const touch = CrystalControls.createTouchController();
   const wordTouch = CrystalControls.createTouchController();
+  const audio=CrystalAudio.create({AudioContext:window.AudioContext||window.webkitAudioContext,
+    setInterval:typeof window.setInterval==='function'?window.setInterval.bind(window):undefined,
+    clearInterval:typeof window.clearInterval==='function'?window.clearInterval.bind(window):undefined});
+  const playCue=kind=>audio.play(kind,store.state.settings.sound);
+  const syncMusic=()=>audio.music(store.state.settings.music,screenName==='words'?'words':screenName==='play'?'play':'home');
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
   let engine, level, trial=null, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, previewRegionId=null;
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
@@ -217,8 +222,16 @@
       }
       if(s.bridgePreview){
         ctx.save();
-        // Silver moonstone paths guide partial spelling without flashing.
-        for(const [x,y] of s.bridgePreview.cells){
+        // Dual paths are earned with the same real landing letter. A warm
+        // horizontal inlay and cool vertical inlay never cover legible tiles.
+        if(s.bridgePreview.orientation==='cross'){
+          for(const [orientation,cells] of Object.entries(s.bridgePreview.paths))for(const [x,y] of cells){
+            ctx.fillStyle=orientation==='horizontal'?'rgba(245,219,182,.13)':'rgba(158,228,220,.13)';
+            ctx.fillRect(x*cell,y*cell,cell,cell);
+            ctx.strokeStyle=orientation==='horizontal'?'rgba(250,227,185,.72)':'rgba(181,246,235,.68)';
+            ctx.lineWidth=1.5;ctx.strokeRect(x*cell+3,y*cell+3,cell-6,cell-6);
+          }
+        }else for(const [x,y] of s.bridgePreview.cells){
           ctx.fillStyle='rgba(158,228,220,.11)';ctx.fillRect(x*cell,y*cell,cell,cell);
           ctx.strokeStyle='rgba(181,246,235,.56)';ctx.lineWidth=1.5;
           ctx.strokeRect(x*cell+3,y*cell+3,cell-6,cell-6);
@@ -265,6 +278,7 @@
     if($('word-game-region'))$('word-game-region').dataset.bridge=String(Boolean(s.weaveBridge));
     if($('word-game-region'))$('word-game-region').dataset.bloom=String(Boolean(s.wordPreview));
     if($('word-game-region'))$('word-game-region').dataset.wordPath=String(Boolean(s.bridgePreview));
+    if($('word-game-region'))$('word-game-region').dataset.wordCross=String(s.bridgePreview?.orientation==='cross');
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -284,7 +298,7 @@
       if(bloom&&$('word-bloom-preview').textContent!==bloomText)$('word-bloom-preview').textContent=bloomText;
     }
     const bridge=s.bridgePreview;
-    const bridgeText=bridge?t(bridge.orientation==='vertical'?'words.bridgeVertical':'words.bridgeHorizontal',{n:bridge.filled,total:bridge.total}):'';
+    const bridgeText=bridge?t(bridge.orientation==='cross'?'words.bridgeCross':bridge.orientation==='vertical'?'words.bridgeVertical':'words.bridgeHorizontal',{n:bridge.filled,total:bridge.total}):'';
     if($('word-path-preview')){
       $('word-path-preview').hidden=!bridge;
       if(bridge&&$('word-path-preview').textContent!==bridgeText)$('word-path-preview').textContent=bridgeText;
@@ -376,10 +390,13 @@
     if(!wordGame)return;
     const before=wordGame.getState().target?.word;
     if(action==='word-hint'&&wordGame.getState().target)wordHintLevel=(wordHintLevel+1)%4;
-    if(action==='word-left')wordGame.move(-1);
-    if(action==='word-right')wordGame.move(1);
+    if(action==='word-left'&&wordGame.move(-1))playCue('move');
+    if(action==='word-right'&&wordGame.move(1))playCue('move');
     if(action==='word-down')wordGame.softDrop();
-    if(action==='word-drop')wordGame.hardDrop();
+    if(action==='word-drop'){
+      const result=wordGame.hardDrop();
+      playCue(result?.type==='word'?'word':result?.type==='bomb'?'blast':'drop');
+    }
     if(action==='word-bomb-switch')wordGame.switchBomb();
     observeWordLearning();
     const after=wordGame.getState();
@@ -392,7 +409,8 @@
     if(!word)return;
     const guide=CrystalWordPronunciation.guide(s.language,word);
     if(!guide)return;
-    const spoken=CrystalWordPronunciation.speakLocal(s.language,word,window.speechSynthesis,window.SpeechSynthesisUtterance);
+    const spoken=CrystalWordPronunciation.speakNative(s.language,word,window.AndroidGame)||
+      CrystalWordPronunciation.speakLocal(s.language,word,window.speechSynthesis,window.SpeechSynthesisUtterance);
     if($('word-pronunciation'))$('word-pronunciation').textContent=t(spoken?'words.pronLocal':'words.pronHint',{guide});
     wordPronShown=true;renderWords();
   }
@@ -400,6 +418,7 @@
     touch.cancel();
     wordTouch.cancel();
     screenName = name;
+    syncMusic();
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-'+name));
     if (name === 'home') home();
     if (name === 'map') map();
@@ -409,6 +428,11 @@
   }
   function home() {
     if ($('wallet-coins')) $('wallet-coins').textContent=store.state.coins;
+    if ($('home-tetris-title')) $('home-tetris-title').textContent=t('home.modeTetris');
+    if ($('home-words-title')) $('home-words-title').textContent=t('home.modeWords');
+    if (document.querySelector?.('.mode-choice-grid'))document.querySelector('.mode-choice-grid').setAttribute?.('aria-label',t('home.modeChoose'));
+    if (document.querySelector?.('.mode-choice-words'))document.querySelector('.mode-choice-words').setAttribute?.('aria-label',t('home.modeWords'));
+    if (document.querySelector?.('.mode-choice-tetris'))document.querySelector('.mode-choice-tetris').setAttribute?.('aria-label',t('home.modeTetris'));
     if ($('continue-label')) $('continue-label').textContent=readActive()?t('home.resume'):t('home.waiting',{n:store.getUnlockedLevel()});
   }
   function map() {
@@ -543,6 +567,7 @@
     const progressText=trial?locale.trialProgress(CrystalMoonTrials.progress(s,trial.objectives),store.state.settings.language):level.id===91&&level.objective.type==='lines'?locale.linesStatus(s,level.objective.target,store.state.settings.language):level.objective.type==='combo'?locale.comboStatus(s,level.objective.target,store.state.settings.language):`${Math.min(progressValue(s),level.objective.target)} / ${level.objective.target}`;
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
+      playCue(s.status==='won'?'win':'blast');
       if(!trial)clearActive();
       if(trial){
         showModal(t(s.status==='won'?'trial.complete':'trial.tryAgain'),t(s.status==='won'?'trial.completeHint':'trial.tryAgainHint'),[[t('trial.retry'),'restart'],[t('trial.return'),'trial-quests','secondary-button']],s.status==='won'?'bloom':'default');
@@ -556,6 +581,7 @@
     previousStatus=s.status;
   }
   function act(action,target={dataset:{}}) {
+    if(!document.hidden){audio.activate();syncMusic();}
     switch(action){
       case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
@@ -580,8 +606,12 @@
       case 'begin':hideModal();return draw();
       case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal(t('modal.pause'),t('modal.pauseHint'),[[t('modal.resume'),'resume'],[t('modal.map'),'map','secondary-button']]);}return;
       case 'resume':hideModal();engine?.start();persistActive();return draw();
-      case 'left':engine?.move(-1);break;case 'right':engine?.move(1);break;case 'rotate':engine?.rotate(1);break;
-      case 'down':engine?.softDrop();break;case 'drop':engine?.hardDrop();break;case 'hold':engine?.hold();break;
+      case 'left':if(engine?.move(-1))playCue('move');break;
+      case 'right':if(engine?.move(1))playCue('move');break;
+      case 'rotate':if(engine?.rotate(1))playCue('tap');break;
+      case 'down':engine?.softDrop();break;
+      case 'drop':if(engine){const before=engine.getState().lines;engine.hardDrop();playCue(engine.getState().lines>before?'clear':'drop');}break;
+      case 'hold':if(engine?.hold())playCue('tap');break;
       case 'preview-region':previewRegionId=target.dataset.region;kingdom();return;
       case 'build':previewRegionId=target.dataset.region;store.build(target.dataset.region);kingdom();return;
       case 'claim':store.claimDailyQuest(target.dataset.id);quests();home();return;
@@ -641,7 +671,7 @@
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
-  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);});}
+  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
   function refreshLanguage(){
     locale.apply(document,store.state.settings.language);
     if($('setting-language'))$('setting-language').value=store.state.settings.language;
@@ -667,7 +697,7 @@
     const action=screenName==='words'?{ArrowLeft:'word-left',ArrowRight:'word-right',ArrowDown:'word-down',ArrowUp:'word-bomb-switch',' ':'word-drop',Escape:'home'}[e.key]:screenName==='play'?{ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop',c:'hold',Escape:'pause'}[e.key]:null;
     if(action){e.preventDefault();act(action);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
   window.gameBack=()=>{if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
   function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordGame?.getState().status==='playing'){wordGame.tick(dt);observeWordLearning();renderWords();if(Date.now()-lastWordSaveAt>750)saveWordProgress();}requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);

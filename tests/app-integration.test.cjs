@@ -8,7 +8,7 @@ const assets = path.resolve(__dirname, '../app/src/main/assets');
 test('all offline UI assets and seven screens are bundled locally', () => {
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
   for (const screen of ['home','map','play','kingdom','quests','settings','words']) assert.match(html, new RegExp(`id="screen-${screen}"`));
-  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','app']) {
+  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','audio','app']) {
     assert.match(html, new RegExp(`src="js/${js}\\.js"`));
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
@@ -64,6 +64,51 @@ test('Moon Word Bridge has low-glare, 320px-wrapped, spoken progress without tak
   assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-path-preview/s,'320px progress messages must wrap naturally');
 });
 
+test('Twin Moon Bridge has distinct static two-axis pearl optics and spoken 320px guidance',()=>{
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/bridge\.orientation==='cross'/,'two-axis clue is calculated from a real engine projection');
+  assert.match(app,/\.dataset\.wordCross=/,'the real cross path must change the cosmetic frame');
+  assert.match(css,/word-game-region\[data-word-cross="true"\]/,'twin paths have a distinct still cross-beam ring');
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.word-game-region\[data-word-cross/s,'the ring must remain visible on narrow phones');
+  assert.doesNotMatch(css,/\.word-game-region\[data-word-cross="true"\][^\n]*animation:/,'crossroad must not use pulsing animation');
+});
+
+test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');
+  const i18n=fs.readFileSync(path.join(assets,'js','i18n.js'),'utf8');
+  assert.match(html,/class="mode-choice-grid"[^>]*role="group"/);
+  assert.match(html,/class="mode-choice-grid"[\s\S]*data-action="start"[\s\S]*data-action="words"[\s\S]*class="quick-grid"/);
+  assert.match(css,/\.mode-choice-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2/);
+  assert.match(css,/@media\(max-width:360px\)[^{]*\{[^}]*\.mode-choice-grid/s,'both modes stay balanced on 320px');
+  assert.match(i18n,/home\.modeTetris/);
+  assert.match(i18n,/home\.modeWords/);
+});
+
+test('offline audio script, independent settings and accessible voice feedback are wired into both modes',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  assert.match(html,/id="setting-music"[^>]*type="checkbox"/);
+  assert.match(html,/<script src="js\/audio\.js"><\/script>/);
+  assert.match(app,/CrystalAudio\.create/);
+  assert.match(app,/playCue\(result\?\.type==='word'/);
+  assert.match(app,/playCue\(engine\.getState\(\)\.lines>before/);
+  assert.match(app,/speakNative\(s\.language,word,window\.AndroidGame\)/);
+  assert.match(html,/id="word-pronunciation"[^>]*role="status"[^>]*aria-live="polite"/);
+});
+
+test('compact Word Rain keeps the board first while preserving all extended learning features in a disclosure',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(html,/<details id="word-learning-details"[^>]*><summary[^>]*>[^<]*<\/summary>/);
+  const start=html.indexOf('<details id="word-learning-details"');
+  const mastery=html.indexOf('id="word-mastery-panel"'),backup=html.indexOf('id="word-backup-panel"'),end=html.indexOf('</details>',backup);
+  assert.ok(start>0&&mastery>start&&backup>mastery&&end>backup,'all learning, rewards and backup are still accessible');
+  assert.match(css,/\.word-learning-details\s*\{/,'closed extra features should avoid a several-screen scroll');
+  assert.match(css,/@media\(max-height:740px\)[^\n]*\.word-game-region/,'short mobile screens preserve a compact board');
+});
+
 test('frontend boots, starts a stage and applies real controls without DOM exceptions', () => {
   const html = fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
@@ -93,7 +138,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
   context.window=context;
-  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','audio','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
   function action(name,id) {
     const target={disabled:false,dataset:{action:name,id},closest:()=>target};
     listeners.click({target});

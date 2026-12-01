@@ -62,6 +62,42 @@ test('Moon Word Bridge teaches actual Turkish bottom-up suffixes and longer Engl
   assert.deepEqual(en.getState().bridgePreview,{row:11,column:2,orientation:'horizontal',part:'prefix',filled:3,total:5,cells:[[0,11],[1,11],[2,11]]},'a longer word must show honest three-of-five progress');
 });
 
+test('Twin Moon Bridge reveals two real unfinished CAT paths sharing one falling A',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['T','T','C','A']});
+  place(g,1);place(g,0);place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  const checkpoint=JSON.stringify(g.toCheckpoint()),before=g.getState();
+  assert.equal(before.wordPreview,null,'two genuine partial paths are not a full word');
+  assert.deepEqual(before.bridgePreview,{
+    row:10,column:1,orientation:'cross',part:'cross',filled:2,total:3,
+    cells:[[0,10],[1,10],[1,11]],
+    paths:{horizontal:[[0,10],[1,10]],vertical:[[1,10],[1,11]]},
+    parts:{horizontal:'prefix',vertical:'suffix'}
+  });
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'the second optical path cannot alter a save');
+  assert.equal(Object.hasOwn(g.toCheckpoint(),'bridgePreview'),false);
+  assert.equal(g.hardDrop().type,'placed','a dual scaffold must not falsely clear the target');
+  assert.equal(g.getState().wordsSolved,0);
+  assert.equal(g.getState().score,0,'partial crossing grants no score or learning shortcut');
+});
+
+test('Twin Moon Bridge accepts real Turkish BAL crossroads while rejecting a false perpendicular axis',()=>{
+  const tr=Words.create({language:'tr',stage:1,queue:['L','L','B','A']});
+  place(tr,1);place(tr,0);place(tr,0);while(tr.getState().active.x>1)assert.equal(tr.move(-1),true);
+  const result=tr.getState().bridgePreview;
+  assert.equal(result.orientation,'cross');
+  assert.deepEqual(result.parts,{horizontal:'prefix',vertical:'suffix'});
+  assert.deepEqual(result.cells,[[0,10],[1,10],[1,11]],'BA and AL intersect only at the real landing A');
+  assert.equal(tr.getState().target.word,'BAL');
+  const wrong=Words.create({language:'en',stage:1,queue:['C','T','C','A']});
+  place(wrong,1);place(wrong,0);place(wrong,0);while(wrong.getState().active.x>1)assert.equal(wrong.move(-1),true);
+  assert.deepEqual(wrong.getState().bridgePreview,{
+    row:10,column:1,orientation:'horizontal',part:'prefix',filled:2,total:3,cells:[[0,10],[1,10]]
+  },'a valid horizontal CA plus a wrong vertical AC must never fake a twin path');
+  const forged={...wrong.toCheckpoint(),bridgePreview:result};
+  assert.notEqual(Words.fromCheckpoint(forged).getState().bridgePreview?.orientation,'cross');
+});
+
 test('negative: Moon Word Bridge never projects a wrong, diagonal, forged or bomb letter',()=>{
   const g=Words.create({language:'en',queue:['C','T','A']});
   place(g,0);

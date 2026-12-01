@@ -32,3 +32,24 @@ test('offline optional speech chooses only a verified local native voice, otherw
   assert.equal(Pronunciation.speakLocal('en','CAT',null,null),false);
   assert.equal(Pronunciation.speakLocal('en','BANANA',synth,Utterance),false);
 });
+
+test('Android offline TTS uses a real native bridge when locally installed, never a network voice',()=>{
+  const called=[];
+  const native={speakWord:(lang,word)=>{called.push([lang,word]);return true;}};
+  assert.equal(Pronunciation.speakNative('en','CAT',native),true);
+  assert.deepEqual(called,[['en','CAT']]);
+  assert.equal(Pronunciation.speakNative('tr','GÜNEŞ',native),true);
+  assert.equal(Pronunciation.speakNative('en','BANANA',native),false,'only verified offline vocabulary may speak');
+  assert.equal(Pronunciation.speakNative('en','CAT',null),false);
+  assert.equal(Pronunciation.speakNative('en','CAT',{speakWord:()=>{throw Error('unavailable');}}),false);
+});
+
+test('Android native bridge declares local-only TextToSpeech, validates short words and shuts down safely',()=>{
+  const fs=require('node:fs');const path=require('node:path');
+  const file=fs.readFileSync(path.join(__dirname,'../app/src/main/java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
+  assert.match(file,/import android\.speech\.tts\.TextToSpeech/);
+  assert.match(file,/@JavascriptInterface\s+fun speakWord\(language: String, word: String\): Boolean/);
+  assert.match(file,/isNetworkConnectionRequired/,'never speak using a network TTS voice');
+  assert.match(file,/word\.length\s*>\s*20|word\.length\s*!in\s*2\.\.20/);
+  assert.match(file,/speech\?\.shutdown\(\)/,'destroy native TTS cleanly with WebView');
+});
