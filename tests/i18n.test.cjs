@@ -101,6 +101,18 @@ test('Moon Sequence and real Android playback feedback teach in both languages w
     }
   }
 });
+test('Twin Moon Route explains both directions and columns in Turkish and English without leaking a word',()=>{
+  for(const lang of ['tr','en']){
+    const message=I18n.t('words.sequenceChoices',lang,{
+      first:2,second:1,n:3,total:3,
+      firstAxis:I18n.t('words.axisVertical',lang),secondAxis:I18n.t('words.axisHorizontal',lang)
+    });
+    assert.match(message,/2.*1/,'both playable lanes must be named');
+    assert.match(message,lang==='tr'?/yatay.*dikey|dikey.*yatay/i:/horizontal.*vertical|vertical.*horizontal/i);
+    assert.match(message,/3.*3/,'actual word length is an honest clue');
+    assert.doesNotMatch(message,/CAT|BAL|APPLE|KİTAP/,'route hint may not spell out the target');
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

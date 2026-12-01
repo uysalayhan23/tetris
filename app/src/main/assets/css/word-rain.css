@@ -17,6 +17,9 @@
 .word-game-region[data-sequence="true"] .word-board-frame{box-shadow:0 0 0 2px #9eaaad,0 9px 0 #314563,0 16px 24px #07152dae,inset 0 0 14px #fff0c92d}
 .word-game-region[data-tier="4"][data-sequence="true"] .word-board-frame{border-color:#c6bcd9;box-shadow:0 0 0 2px #989bbc,0 9px 0 #3d456f,0 16px 25px #07152dae,inset 0 0 16px #e4e1ff34}
 .word-game-region[data-tier="5"][data-sequence="true"] .word-board-frame{border-color:#eee1b6;box-shadow:0 0 0 2px #b1bcb6,0 9px 0 #485775,0 16px 25px #07152dae,inset 0 0 18px #fff1c93b}
+.word-game-region[data-sequence-choices="true"] .word-board-frame{border-color:#b6dbd6;box-shadow:0 0 0 2px #86aeb9,0 9px 0 #314563,0 16px 24px #07152dae,inset 0 0 15px #c3eae52a}
+.word-game-region[data-tier="4"][data-sequence-choices="true"] .word-board-frame{border-color:#d4cbdc;box-shadow:0 0 0 2px #aba7c7,0 9px 0 #3c4a70,0 16px 25px #07152dae,inset 0 0 18px #ceecff32}
+.word-game-region[data-tier="5"][data-sequence-choices="true"] .word-board-frame{border-color:#f0e1c9;box-shadow:0 0 0 2px #b7c9b7,0 9px 0 #465a75,0 16px 25px #07152dae,inset 0 0 20px #e5f9e93a}
 @media(max-width:360px){.word-game-region[data-sequence="true"] .word-board-frame{border-color:#c2cdbf}.word-path-preview{overflow-wrap:anywhere;line-height:1.5}}
 /* A still, source-free optical restoration: higher learning tiers reveal moonstone inlays. */
 .word-skill-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px;margin:0 auto 9px;gap:8px}

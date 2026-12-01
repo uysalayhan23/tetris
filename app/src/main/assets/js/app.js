@@ -239,14 +239,19 @@
         ctx.restore();
       }
       if(s.sequencePreview){
-        const {nextColumn,nextRow}=s.sequencePreview;
         ctx.save();
-        // A quiet, secondary moonstone landing: this outlines an achievable
-        // second drop without hiding actual letters or animating a hint.
-        ctx.fillStyle='rgba(250,228,176,.09)';
-        ctx.fillRect(nextColumn*cell,nextRow*cell,cell,cell);
-        ctx.strokeStyle='rgba(255,230,169,.72)';ctx.lineWidth=1.5;
-        ctx.strokeRect(nextColumn*cell+5,nextRow*cell+5,cell-10,cell-10);
+        // Warm horizontal / cool vertical moonstone: either second drop is
+        // physically achievable. No flashing, guess-only cells or extra HUD.
+        const routes=s.sequencePreview.choices?.length===2?s.sequencePreview.choices:[
+          {column:s.sequencePreview.nextColumn,row:s.sequencePreview.nextRow,orientation:s.sequencePreview.orientation}
+        ];
+        for(const route of routes){
+          const horizontal=route.orientation==='horizontal';
+          ctx.fillStyle=horizontal?'rgba(250,228,176,.09)':'rgba(177,234,235,.09)';
+          ctx.fillRect(route.column*cell,route.row*cell,cell,cell);
+          ctx.strokeStyle=horizontal?'rgba(255,230,169,.72)':'rgba(181,248,239,.7)';ctx.lineWidth=1.5;
+          ctx.strokeRect(route.column*cell+5,route.row*cell+5,cell-10,cell-10);
+        }
         ctx.restore();
       }
       s.board.forEach((row,y)=>row.forEach((letter,x)=>{if(letter)drawWordTile(ctx,x,y,cell,letter);}));
@@ -291,6 +296,7 @@
     if($('word-game-region'))$('word-game-region').dataset.wordPath=String(Boolean(s.bridgePreview));
     if($('word-game-region'))$('word-game-region').dataset.wordCross=String(s.bridgePreview?.orientation==='cross');
     if($('word-game-region'))$('word-game-region').dataset.sequence=String(Boolean(s.sequencePreview));
+    if($('word-game-region'))$('word-game-region').dataset.sequenceChoices=String(s.sequencePreview?.choices?.length===2);
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -313,7 +319,12 @@
     const bridgeText=bridge?t(bridge.axisFilled? 'words.bridgeAsymmetric':bridge.orientation==='cross'?'words.bridgeCross':bridge.orientation==='vertical'?'words.bridgeVertical':'words.bridgeHorizontal',
       {n:bridge.filled,total:bridge.total,h:bridge.axisFilled?.horizontal,v:bridge.axisFilled?.vertical}):'';
     const sequence=s.sequencePreview;
-    const sequenceText=sequence?t(sequence.complete?'words.sequenceComplete':'words.sequenceExtend',
+    const choices=sequence?.choices;
+    const sequenceText=choices?.length===2?t('words.sequenceChoices',{
+      first:choices[0].column+1,second:choices[1].column+1,n:sequence.filled,total:sequence.total,
+      firstAxis:t(choices[0].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal'),
+      secondAxis:t(choices[1].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal')
+    }):sequence?t(sequence.complete?'words.sequenceComplete':'words.sequenceExtend',
       {column:sequence.nextColumn+1,n:sequence.filled,total:sequence.total}):'';
     const pathText=sequenceText?`${bridgeText} · ${sequenceText}`:bridgeText;
     if($('word-path-preview')){

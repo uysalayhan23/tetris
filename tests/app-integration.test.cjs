@@ -98,6 +98,19 @@ test('Moon Sequence uses the existing 320px hint strip, two language-specific me
   assert.doesNotMatch(html,/id="word-sequence-preview"/,'no extra tall status panel is needed on 320px phones');
 });
 
+test('Twin Moon Route draws two distinguishable physical landing cells and speaks from the same compact accessible strip',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/sequence\?\.choices/,'real engine routes must be used, not hard-coded guess cells');
+  assert.match(app,/words\.sequenceChoices/,'TR/EN route instructions belong to the existing text strip');
+  assert.match(app,/\.dataset\.sequenceChoices=/,'the board frame must reflect when both honest paths exist');
+  assert.match(css,/word-game-region\[data-sequence-choices="true"\]/,'dual inlays use static lightweight 2.5D styling');
+  assert.match(css,/@media\(max-width:360px\)/,'320px remains a supported compact mode');
+  assert.match(html,/id="word-path-preview"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(html,/id="word-route-preview"/,'never lengthen page with a second status component');
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');

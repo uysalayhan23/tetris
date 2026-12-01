@@ -186,6 +186,7 @@
       const spawn=[3,4,2,5,1,6,0,7].find(x=>board[0][x]===null);
       if(spawn===undefined)return remember(null);
       let best=null;
+      const routes=[];
       for(let column=0;column<WIDTH;column++){
         let reachable=true;
         for(let x=spawn;x!==column;x+=Math.sign(column-spawn))if(board[0][x]!==null){reachable=false;break;}
@@ -207,11 +208,28 @@
             !cells.some(([x,y])=>x===column&&y===nextRow))continue;
           const result={row,column:active.x,nextRow,nextColumn:column,filled:cells.length,
             total:[...this._target().word].length,orientation,complete:Boolean(full)};
+          routes.push(result);
           const better=!best||Number(result.complete)>Number(best.complete)||
             result.complete===best.complete&&(result.filled>best.filled||
               result.filled===best.filled&&Math.abs(column-spawn)<Math.abs(best.nextColumn-spawn));
           if(better)best=result;
         }
+      }
+      if(best){
+        // Twin Moon Route presents genuine alternative landings of *equal*
+        // learning value. Each is physically steerable, gravity-checked and
+        // independently solves/extends the same optical bridge. Never award
+        // points or store these ephemeral options in a checkpoint.
+        const options=routes.filter(route=>route.complete===best.complete&&route.filled===best.filled)
+          .sort((a,b)=>Math.abs(a.nextColumn-spawn)-Math.abs(b.nextColumn-spawn)||a.nextColumn-b.nextColumn);
+        const distinct=[];
+        for(const option of options){
+          if(distinct.some(item=>item.column===option.nextColumn))continue;
+          distinct.push({column:option.nextColumn,row:option.nextRow,orientation:option.orientation,
+            filled:option.filled,complete:option.complete});
+          if(distinct.length===2)break;
+        }
+        if(distinct.length===2)best.choices=distinct;
       }
       return remember(best);
     }

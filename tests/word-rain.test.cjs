@@ -169,6 +169,54 @@ test('Moon Sequence extends genuine English and accented Turkish long-word paths
   assert.equal(tr.getState().target.word,'KİTAP');
 });
 
+test('Twin Moon Route offers two honest CAT completion lanes and both resolve with real controls',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['T','T','T','T','A','C']});
+  place(g,2);place(g,2);place(g,1);place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  const before=JSON.stringify(g.toCheckpoint()),state=g.getState();
+  assert.equal(state.bridgePreview.orientation,'cross');
+  assert.equal(state.sequencePreview?.complete,true);
+  assert.deepEqual(state.sequencePreview?.choices,[
+    {column:1,row:9,orientation:'vertical',filled:3,complete:true},
+    {column:0,row:10,orientation:'horizontal',filled:3,complete:true}
+  ],'two separate reachable lanes must each finish the same word');
+  assert.equal(JSON.stringify(g.toCheckpoint()),before,'branching advice is purely read-only');
+  g.hardDrop();const afterFirst=g.toCheckpoint();
+  for(const choice of state.sequencePreview.choices){
+    const fork=Words.fromCheckpoint(afterFirst);
+    place(fork,choice.column);
+    assert.equal(fork.getState().wordsSolved,1,'either branch must truly solve CAT');
+    assert.equal(fork.getState().score>0,true);
+  }
+  assert.equal(Object.hasOwn(afterFirst,'sequencePreview'),false,'branch hints cannot enter v1/v2 records');
+});
+
+test('Twin Moon Route works for genuine Turkish BAL crossword without revealing the answer',()=>{
+  const g=Words.create({language:'tr',stage:1,queue:['L','L','L','L','A','B']});
+  place(g,2);place(g,2);place(g,1);place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  const routes=g.getState().sequencePreview?.choices;
+  assert.deepEqual(routes?.map(choice=>[choice.column,choice.orientation]),[[1,'vertical'],[0,'horizontal']]);
+  assert.equal(g.getState().target.word,'BAL');
+  g.hardDrop();
+  const safe=g.toCheckpoint();
+  for(const route of routes){
+    const fork=Words.fromCheckpoint(safe);
+    place(fork,route.column);
+    assert.equal(fork.getState().wordsSolved,1,'both Turkish lanes must clear BAL');
+  }
+});
+
+test('negative: Twin Moon Route never invents two routes from the wrong next letter or forged save fields',()=>{
+  const g=Words.create({language:'en',stage:1,queue:['T','T','T','T','A','T']});
+  place(g,2);place(g,2);place(g,1);place(g,0);
+  while(g.getState().active.x>1)assert.equal(g.move(-1),true);
+  assert.equal(g.getState().bridgePreview?.orientation,'cross');
+  assert.equal(g.getState().sequencePreview?.choices,undefined,'T must not fake the next C');
+  const forged={...g.toCheckpoint(),sequencePreview:{complete:true,choices:[{column:0,row:10,complete:true}]}};
+  assert.equal(Words.fromCheckpoint(forged).getState().sequencePreview?.choices,undefined,'imports must recompute all optical branches');
+});
+
 test('negative: Moon Sequence rejects wrong next letters, blocked lanes, rescue bombs and forged forecasts',()=>{
   const wrong=Words.create({language:'en',queue:['C','A','C','T']});
   place(wrong,0);while(wrong.getState().active.x>1)assert.equal(wrong.move(-1),true);
