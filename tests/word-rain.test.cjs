@@ -343,6 +343,127 @@ test('synthetic slow-thumb and time-pressure profiles can follow either honest B
   }
 });
 
+test('long APPLE earns two genuine five-letter Moon Constellation routes after two actual rescue cycles',()=>{
+  const g=Words.create({language:'en',stage:3,queue:[
+    'P','P','L','P','P','E','E', 'L','P','P','P','P','P','P', 'P','P','A'
+  ]});
+  for(const x of [3,3,3,4,4,4,2])place(g,x);
+  assert.equal(g.getState().active.kind,'bomb');
+  assert.equal(g.switchBomb(),true);place(g,7);
+  for(const x of [2,1,1,0,0,7,7])place(g,x);
+  assert.equal(g.getState().active.kind,'bomb');
+  assert.equal(g.getState().active.axis,'column');place(g,7);
+  assert.equal(g.getState().missStreak,0);
+  while(g.getState().active.x>2)g.move(-1);
+  const checkpoint=JSON.stringify(g.toCheckpoint()),state=g.getState();
+  assert.deepEqual(state.chainPreview?.branches?.map(path=>[path.nextColumn,path.lastColumn,path.orientation,path.filled]),[
+    [2,2,'vertical',5],[1,0,'horizontal',5]
+  ]);
+  assert.equal(JSON.stringify(g.toCheckpoint()),checkpoint,'long-word optics cannot change the rescue/save state');
+  g.hardDrop();const afterFirst=g.toCheckpoint();
+  for(const route of state.chainPreview.branches){
+    const fork=Words.fromCheckpoint(afterFirst);
+    place(fork,route.nextColumn);
+    assert.equal(fork.getState().wordsSolved,0);
+    assert.equal(place(fork,route.lastColumn).word,'APPLE');
+  }
+});
+
+test('accent-safe KİTAP builds two real five-letter constellation forks without altering old checkpoint format',()=>{
+  const g=Words.create({language:'tr',stage:3,practiceWord:'KİTAP',queue:[
+    'T','T','A','T','T','P','P', 'A','T','T','T','T','T','T', 'T','İ','K'
+  ]});
+  for(const x of [3,3,3,4,4,4,2])place(g,x);
+  assert.equal(g.switchBomb(),true);place(g,7);
+  for(const x of [2,1,1,0,0,7,7])place(g,x);
+  place(g,7);
+  while(g.getState().active.x>2)g.move(-1);
+  const state=g.getState(),branches=state.chainPreview?.branches;
+  assert.deepEqual(branches?.map(path=>[path.nextColumn,path.lastColumn,path.orientation,path.filled]),[
+    [2,2,'vertical',5],[1,0,'horizontal',5]
+  ]);
+  assert.equal(Object.hasOwn(g.toCheckpoint(),'chainPreview'),false);
+  g.hardDrop();const saved=g.toCheckpoint();
+  for(const route of branches){
+    const fork=Words.fromCheckpoint(saved);
+    place(fork,route.nextColumn);
+    assert.equal(place(fork,route.lastColumn).word,'KİTAP');
+  }
+});
+
+test('six-letter GARDEN splits into two truthful 5/6 triple chains, then each needs its own final G drop',()=>{
+  const g=Words.create({language:'en',stage:5,queue:[
+    'D','D','E','D','D','N','N', 'E','D','D','D','D','D','D', 'D','R','A','G'
+  ]});
+  for(const x of [4,4,4,5,5,5,3])place(g,x);
+  assert.equal(g.switchBomb(),true);place(g,7);
+  for(const x of [3,2,2,1,1,0,0])place(g,x);
+  place(g,7);
+  while(g.getState().active.x>3)g.move(-1);
+  const savedBefore=JSON.stringify(g.toCheckpoint()),s=g.getState();
+  assert.deepEqual(s.chainPreview?.branches?.map(path=>[path.nextColumn,path.lastColumn,path.orientation,path.filled,path.complete]),[
+    [3,3,'vertical',5,false],[2,1,'horizontal',5,false]
+  ]);
+  assert.equal(JSON.stringify(g.toCheckpoint()),savedBefore);
+  g.hardDrop();const saved=g.toCheckpoint();
+  for(const route of s.chainPreview.branches){
+    const fork=Words.fromCheckpoint(saved);
+    place(fork,route.nextColumn);place(fork,route.lastColumn);
+    assert.equal(fork.getState().wordsSolved,0,'a 5/6 path may not be reported as a word');
+    const last=route.orientation==='vertical'?3:0;
+    assert.equal(place(fork,last).word,'GARDEN');
+  }
+});
+
+test('six-letter Turkish YAĞMUR keeps Ğ distinct and both 5/6 optical forks require final Y',()=>{
+  const tr=Words.create({language:'tr',stage:5,practiceWord:'YAĞMUR',queue:[
+    'M','M','U','M','M','R','R', 'U','M','M','M','M','M','M', 'M','Ğ','A','Y'
+  ]});
+  for(const x of [4,4,4,5,5,5,3])place(tr,x);
+  assert.equal(tr.switchBomb(),true);place(tr,7);
+  for(const x of [3,2,2,1,1,0,0])place(tr,x);
+  place(tr,7);while(tr.getState().active.x>3)tr.move(-1);
+  const routes=tr.getState().chainPreview?.branches;
+  assert.deepEqual(routes?.map(path=>[path.nextColumn,path.lastColumn,path.filled,path.complete]),[
+    [3,3,5,false],[2,1,5,false]
+  ]);
+  tr.hardDrop();const after=tr.toCheckpoint();
+  for(const route of routes){
+    const fork=Words.fromCheckpoint(after);
+    place(fork,route.nextColumn);place(fork,route.lastColumn);
+    assert.equal(fork.getState().wordsSolved,0);
+    assert.equal(place(fork,route.orientation==='vertical'?3:0).word,'YAĞMUR');
+  }
+});
+
+test('synthetic novice and 950ms pressure inputs resolve both long Turkish and English fork paths without premature awards',()=>{
+  for(const [language,word,queue] of [
+    ['en','GARDEN',['D','D','E','D','D','N','N','E','D','D','D','D','D','D','D','R','A','G']],
+    ['tr','YAĞMUR',['M','M','U','M','M','R','R','U','M','M','M','M','M','M','M','Ğ','A','Y']]
+  ]){
+    const base=Words.create({language,stage:5,...(language==='tr'?{practiceWord:word}:{}),queue});
+    for(const x of [4,4,4,5,5,5,3])place(base,x);
+    base.switchBomb();place(base,7);
+    for(const x of [3,2,2,1,1,0,0])place(base,x);
+    place(base,7);
+    const saved=base.toCheckpoint();
+    for(const delay of [350,950])for(const path of [{second:3,third:3,last:3},{second:2,third:1,last:0}]){
+      const game=Words.fromCheckpoint(saved);
+      const slowDrop=column=>{
+        while(game.getState().active.x!==column){
+          assert.equal(game.tick(delay),true);
+          assert.equal(game.move(Math.sign(column-game.getState().active.x)),true);
+        }
+        game.tick(delay);
+        return game.hardDrop();
+      };
+      slowDrop(3);slowDrop(path.second);slowDrop(path.third);
+      assert.equal(game.getState().wordsSolved,0,'even the pressured 5/6 path is incomplete');
+      assert.equal(slowDrop(path.last).word,word,'the final real drop must be required');
+    }
+  }
+});
+
 test('negative: Moon Constellation refuses wrong third letters, blocked landings and forged route checkpoints',()=>{
   const wrong=Words.create({language:'en',stage:3,queue:['A','P','P','L','P']});
   place(wrong,0);place(wrong,1);while(wrong.getState().active.x>2)wrong.move(-1);

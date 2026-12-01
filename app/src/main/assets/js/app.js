@@ -319,6 +319,7 @@
     if($('word-game-region'))$('word-game-region').dataset.sequenceChoices=String(s.sequencePreview?.choices?.length===2);
     if($('word-game-region'))$('word-game-region').dataset.chain=String(Boolean(s.chainPreview));
     if($('word-game-region'))$('word-game-region').dataset.chainChoices=String(s.chainPreview?.branches?.length===2);
+    if($('word-game-region'))$('word-game-region').dataset.chainOpen=String(s.chainPreview?.branches?.length===2&&!s.chainPreview.complete);
     if($('word-game-region'))$('word-game-region').dataset.twin=String(s.wordPreview?.orientation==='cross');
     if($('word-prism-echo')){
       $('word-prism-echo').hidden=s.prismEcho<=0;
@@ -343,7 +344,7 @@
     const sequence=s.sequencePreview;
     const chain=s.chainPreview;
     const choices=sequence?.choices;
-    const sequenceText=chain?.branches?.length===2?t('words.chainChoices',{
+    const sequenceText=chain?.branches?.length===2?t(chain.complete?'words.chainChoices':'words.chainChoicesExtend',{
       firstNext:chain.branches[0].nextColumn+1,firstLast:chain.branches[0].lastColumn+1,
       secondNext:chain.branches[1].nextColumn+1,secondLast:chain.branches[1].lastColumn+1,
       firstAxis:t(chain.branches[0].orientation==='vertical'?'words.axisVertical':'words.axisHorizontal'),

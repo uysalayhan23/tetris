@@ -136,6 +136,18 @@ test('Moon Constellation Fork describes two ordered next+last columns and axes i
     assert.doesNotMatch(message,/BOOK|ELMA|CAT|BAL|APPLE/,'never publish the hidden target');
   }
 });
+test('long six-letter fork explains 5/6 unfinished learning without a false success in TR/EN',()=>{
+  for(const lang of ['tr','en']){
+    const message=I18n.t('words.chainChoicesExtend',lang,{
+      firstNext:4,firstLast:4,secondNext:3,secondLast:2,n:5,total:6,
+      firstAxis:I18n.t('words.axisVertical',lang),secondAxis:I18n.t('words.axisHorizontal',lang)
+    });
+    assert.match(message,/4.*4.*3.*2/);
+    assert.match(message,/5.*6/);
+    assert.match(message,lang==='tr'?/henüz.*bitmedi|eksik/i:/unfinished|not yet complete/i);
+    assert.doesNotMatch(message,/YAĞMUR|GARDEN|KİTAP|APPLE/);
+  }
+});
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
     const goal=I18n.goal(level,'en');

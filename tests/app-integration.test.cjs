@@ -140,6 +140,18 @@ test('Moon Constellation Fork highlights real second and third alternatives in o
   assert.doesNotMatch(html,/id="word-chain-choice-preview"/,'never add a vertically costly second panel');
 });
 
+test('six-letter constellation fork keeps an honest incomplete state in one 320px screen-reader strip',()=>{
+  const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
+  const app=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  const css=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
+  assert.match(app,/chain\.complete\?'words\.chainChoices':'words\.chainChoicesExtend'/,
+    'five of six letters must not be announced as a completed fork');
+  assert.match(app,/\.dataset\.chainOpen=/,'only truthful 5/6 forecasts gain subdued visual depth');
+  assert.match(css,/word-game-region\[data-chain-open="true"\]/);
+  assert.match(html,/id="word-path-preview"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(html,/id="word-chain-open-panel"/);
+});
+
 test('home presents Tetris and Word Rain as equal first-class modes on 320px with both language labels',()=>{
   const html=fs.readFileSync(path.join(assets,'index.html'),'utf8');
   const css=fs.readFileSync(path.join(assets,'css','style.css'),'utf8');
