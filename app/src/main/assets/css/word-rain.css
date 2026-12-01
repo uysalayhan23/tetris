@@ -20,3 +20,23 @@
 .word-game-region[data-tier="5"] .word-board-frame:after{content:'✦';color:#fff2c4;text-shadow:0 1px 8px #c2fff9a6}
 .word-stagebar button:focus-visible,.word-controls button:focus-visible,.word-language-group button:focus-visible{outline:3px solid #d3ffec;outline-offset:2px}
 @media(max-width:360px){.word-stagebar{gap:4px;font-size:10px}.word-stagebar>span{margin-right:0;flex:0 0 auto}.word-stagebar button{width:44px;height:44px;flex:0 0 44px}.word-skill-strip{gap:5px}.word-skill-strip span{font-size:10px;padding:5px 4px;min-height:36px}.word-learning-card strong{font-size:12px;letter-spacing:.5px}.word-controls{gap:6px}.word-controls button{min-height:56px}}
+/* In-world learning garden: five still moonstone arches, no animated sprites or remote textures. */
+.word-bomb-switch{min-height:48px;flex:1 1 100%!important;border-color:#ffe4ae!important;background:linear-gradient(145deg,#936780,#5a648a)!important;color:#fff9df!important;box-shadow:inset 0 2px #ffead457,0 3px 0 #34415f}
+.word-pronunciation{max-width:460px;margin:9px auto 0;padding:9px 12px;border-radius:12px;background:linear-gradient(120deg,#3a6275,#354568);border:1px solid #b4eddb8f;color:#effbef;font-size:12px;line-height:1.5;text-align:center;overflow-wrap:anywhere}
+.word-pronunciation[hidden]{display:none}
+.word-mastery-panel{max-width:460px;margin:17px auto 18px;padding:12px;border:1px solid #afdde16b;border-radius:19px;background:radial-gradient(ellipse at 50% 0,#9fd4d820,transparent 55%),linear-gradient(140deg,#354969,#283a60);box-shadow:inset 0 2px #ffffff24,0 7px 17px #10162d5c}
+.word-mastery-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.word-mastery-heading strong{font-size:13px;color:#e6f8e5;letter-spacing:.2px}.word-mastery-heading button{min-height:48px;max-width:54%;padding:8px 10px;border:1px solid #b8d6eeb0;border-radius:12px;background:linear-gradient(#596c9b,#3c5076);font-size:11px;font-weight:900;color:#fff6e2;line-height:1.2}.word-mastery-heading button[aria-pressed="true"]{background:linear-gradient(#d5ead8,#8bcec0);color:#244960;border-color:#d9fff0}
+.word-mastery-summary{margin:8px 0 10px;font-size:11px;color:#c9e7e8;line-height:1.5}
+.word-mastery-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.word-mastery-stage{min-width:0;padding:7px 4px 8px;border:1px solid #b2d5e277;border-radius:13px;background:linear-gradient(160deg,#5c7193,#354761);box-shadow:inset 0 2px #f7ffff29,0 4px 0 #24334f;text-align:center}
+.word-mastery-stage strong{display:block;color:#fff0c6;font-size:12px}.word-mastery-stage small{display:block;margin:3px 0 5px;color:#ddf7f1;font-size:9px;line-height:1.2}.word-mastery-stage span{display:block;margin-top:4px;font-size:9px;font-weight:850;line-height:1.35;color:#eef7ff;overflow-wrap:anywhere;letter-spacing:0}
+.word-mastery-stage span[data-level="0"]{color:#c1cce3}.word-mastery-stage span[data-level="1"],.word-mastery-stage span[data-level="2"]{color:#ffedbd}.word-mastery-stage span[data-level="3"],.word-mastery-stage span[data-level="4"],.word-mastery-stage span[data-level="5"]{color:#abf9df}
+.word-mastery-stage span[data-due="true"]{border-radius:6px;background:#ffe0ad1f;outline:1px solid #f4d39a;color:#ffecbf}
+.word-mastery-stage[data-locked="true"]{opacity:.66;filter:saturate(.65)}
+.word-mastery-stage[data-stage="4"]{border-color:#cab4e4;background:linear-gradient(145deg,#676d9b,#45446d)}
+.word-mastery-stage[data-stage="5"]{border-color:#e5d6ab;background:linear-gradient(145deg,#788ca0,#4a687f);box-shadow:inset 0 2px #fff4d252,0 4px 0 #243a52}
+.word-mastery-map[data-tier="5"] .word-mastery-stage[data-stage="5"]{background:radial-gradient(circle at 50% 5%,#f8e4ab35,transparent 65%),linear-gradient(155deg,#708d94,#384e75)}
+.word-review-start{width:100%;min-height:48px;margin-top:12px;border:1px solid #f5e8b7;border-radius:12px;background:linear-gradient(#d4edcd,#8bcbbd);color:#294a5b;font-size:12px;font-weight:900}
+.word-review-start[hidden]{display:none}
+.word-mastery-heading button:focus-visible,.word-review-start:focus-visible,.word-bomb-switch:focus-visible{outline:3px solid #fff1c8;outline-offset:2px}
+@media(max-width:360px){.word-mastery-panel{padding:10px 8px}.word-mastery-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.word-mastery-stage{padding:8px 6px}.word-mastery-stage:last-child{grid-column:1/-1}.word-mastery-stage span{font-size:10px}.word-mastery-heading strong{font-size:11px}.word-mastery-heading button{font-size:10px;min-height:48px}}

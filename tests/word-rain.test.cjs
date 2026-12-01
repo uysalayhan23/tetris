@@ -313,3 +313,54 @@ test('strict word checkpoint round-trips a live puzzle and rejects corrupted/for
     {...source,queue:['X']}
   ])assert.throws(()=>Words.fromCheckpoint(broken),/checkpoint/i);
 });
+
+test('surprise bombs alternate row/column, may be switched at 320px, and never counterfeit a target',()=>{
+  const game=Words.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  for(const lane of [0,0,1,2,3,4,5])place(game,lane);
+  assert.equal(game.getState().active.axis,'row','first rescue preserves historical row behavior');
+  assert.equal(game.switchBomb(),true);
+  assert.equal(game.getState().active.axis,'column');
+  const saved=Words.fromCheckpoint(JSON.parse(JSON.stringify(game.toCheckpoint())));
+  assert.equal(saved.getState().active.axis,'column','bomb orientation survives offline restart');
+  const result=place(saved,0),board=saved.getState().board;
+  assert.equal(result.type,'bomb');assert.equal(result.axis,'column');assert.equal(result.column,0);
+  assert.ok(board.every(row=>row[0]===null),'vertical ray erases its column');
+  assert.equal(board[11][1],'C','neighboring columns must survive vertical blast');
+  assert.equal(saved.getState().wordsSolved,0);
+  assert.equal(saved.getState().combo,0);
+  assert.deepEqual(saved.getState().reviewDue,[0]);
+  const second=saved.toCheckpoint();
+  second.board=Array.from({length:12},()=>Array(8).fill(null));
+  second.queue=Array(7).fill('C');second.active={kind:'letter',value:'C',x:3,y:0};second.missStreak=0;
+  const replay=Words.fromCheckpoint(second);
+  for(const lane of [0,1,2,3,4,5,6])place(replay,lane);
+  assert.equal(replay.getState().active.axis,'column','second rescue defaults to a different blast type');
+  assert.equal(replay.switchBomb(),true);assert.equal(replay.getState().active.axis,'row');
+  assert.equal(replay.switchBomb(),true);assert.equal(replay.getState().active.axis,'column');
+  assert.equal(replay.getState().bombsEarned,2);
+});
+
+test('negative: bomb orientation is only permitted on actual bombs, and old row-bomb saves still load',()=>{
+  const g=Words.create({language:'tr',stage:1});
+  assert.equal(g.switchBomb(),false);
+  const cp=g.toCheckpoint();
+  assert.throws(()=>Words.fromCheckpoint({...cp,active:{...cp.active,axis:'column'}}),/checkpoint/i);
+  const bomb=Words.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  for(let i=0;i<7;i++)place(bomb,i);
+  const old=bomb.toCheckpoint();delete old.active.axis;
+  assert.equal(Words.fromCheckpoint(old).getState().active.axis,'row');
+  for(const axis of ['diagonal','',0,null])assert.throws(()=>Words.fromCheckpoint({...bomb.toCheckpoint(),active:{...bomb.toCheckpoint().active,axis}}),/checkpoint/i);
+});
+
+test('one-target memory review uses the real falling-letter engine without touching three-target campaigns',()=>{
+  const game=Words.create({language:'tr',stage:5,practiceWord:'KELEBEK',seed:17});
+  assert.equal(game.getState().targets.length,1);
+  assert.equal(game.getState().practiceWord,'KELEBEK');
+  const restored=Words.fromCheckpoint(JSON.parse(JSON.stringify(game.toCheckpoint())));
+  assert.equal(restored.getState().practiceWord,'KELEBEK');
+  solveWord(restored,'KELEBEK');
+  assert.equal(restored.getState().status,'won');assert.equal(restored.getState().wordsSolved,1);
+  assert.equal(Words.create({language:'tr',stage:5}).getState().targets.length,3);
+  assert.throws(()=>Words.create({language:'tr',stage:5,practiceWord:'CAT'}),/word/i);
+  assert.throws(()=>Words.fromCheckpoint({...game.toCheckpoint(),practiceWord:'CAT'}),/checkpoint/i);
+});

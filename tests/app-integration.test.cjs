@@ -8,7 +8,7 @@ const assets = path.resolve(__dirname, '../app/src/main/assets');
 test('all offline UI assets and seven screens are bundled locally', () => {
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
   for (const screen of ['home','map','play','kingdom','quests','settings','words']) assert.match(html, new RegExp(`id="screen-${screen}"`));
-  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','app']) {
+  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-pronunciation','app']) {
     assert.match(html, new RegExp(`src="js/${js}\\.js"`));
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
@@ -29,6 +29,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     insertAdjacentHTML:(_,content)=>{legend.html+=content;}};
   const boardAttrs=new Map();elements.get('game-canvas').setAttribute=(key,value)=>boardAttrs.set(key,value);
   const wordCanvasAttrs=new Map();elements.get('word-canvas').setAttribute=(key,value)=>wordCanvasAttrs.set(key,value);
+  const masteryAttrs=new Map();elements.get('word-mastery-toggle').setAttribute=(key,value)=>masteryAttrs.set(key,value);
   elements.get('game-canvas').getBoundingClientRect=()=>({width:200,height:400}); // Simulate a narrow Android viewport.
   const goal=elements.get('hud-progress');let announcements=0,goalText='';
   Object.defineProperty(goal,'textContent',{get:()=>goalText,set:value=>{announcements++;goalText=value;}});
@@ -43,7 +44,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
   context.window=context;
-  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-pronunciation','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
   function action(name,id) {
     const target={disabled:false,dataset:{action:name,id},closest:()=>target};
     listeners.click({target});
@@ -166,6 +167,15 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const priorCampaign=storage.get('crystal-kingdom-active-v1');
   const priorProgress=storage.get('crystal-kingdom-save-v1');
   action('words');
+  assert.equal(masteryAttrs.get('aria-pressed'),'false','day-spaced memory must never track without explicit opt-in');
+  assert.match(elements.get('word-mastery-map').innerHTML,/data-master-stage="5"/,'mastery garden maps all five learning tiers');
+  assert.doesNotMatch(elements.get('word-mastery-map').innerHTML,/GARDEN|KELEBEK/,'still-locked lessons must not expose advanced answers');
+  assert.equal(elements.get('word-review-start').hidden,true,'review cannot be started with no due word');
+  action('word-pronounce');
+  assert.match(elements.get('word-pronunciation').textContent,/kæt/,'offline IPA must work without a TTS voice or network');
+  action('word-mastery-toggle');
+  assert.equal(masteryAttrs.get('aria-pressed'),'true');
+  assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).enabled,true);
   assert.match(elements.get('word-clue').textContent,/KEDİ/,'English learning starts with a Turkish meaning');
   assert.match(elements.get('word-progress').textContent,/0\s*\/\s*3/);
   assert.match(elements.get('word-combo').textContent,/Seri\s+0/,'combo indicator should have a readable non-color state');
@@ -266,7 +276,57 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('word-stagebar').dataset.stage,'5','a valid offline unlocked stage must be reachable after reload');
   assert.equal(elements.get('word-game-region').dataset.tier,'5','the advanced optical restoration must follow actual lesson selection');
   assert.match(elements.get('word-clue').textContent,/GARDEN/,'Turkish stage five must teach the source-verified garden translation');
+  assert.match(elements.get('word-mastery-map').innerHTML,/KELEBEK/,'once unlocked, the full stage becomes readable in the mastery garden');
   assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.tr.stage,5);
+  const academy=context.CrystalWordMastery.create();academy.setEnabled(true);
+  assert.equal(academy.study('tr','BAHÇE',Date.now()-86400000),true);
+  storage.set('crystal-word-mastery-v1',JSON.stringify(academy.toCheckpoint()));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-mastered.js'});
+  action('words');
+  assert.equal(elements.get('word-review-start').hidden,false,'a genuinely due word must unlock the optional review');
+  assert.match(elements.get('word-mastery-map').innerHTML,/BAHÇE/);
+  const lesson=storage.get('crystal-word-rain-v1');
+  action('word-review-start');
+  assert.match(elements.get('word-progress').textContent,/0\s*\/\s*1/,'review reconstructs one actual falling-word target');
+  assert.equal(storage.get('crystal-word-rain-v1'),lesson,'optional review must never overwrite a three-word lesson checkpoint');
+  const placed=new Set();
+  for(let turn=0;turn<12&&/0\s*\/\s*1/.test(elements.get('word-progress').textContent);turn++){
+    const letter=elements.get('word-active').textContent;
+    const lane=[...'BAHÇE'].findIndex((char,index)=>char===letter&&!placed.has(index));
+    assert.ok(lane>=0,`real review should yield a usable ${letter} piece`);
+    let cursor=Number(/Sütun\s+(\d+)/.exec(wordCanvasAttrs.get('aria-label'))[1])-1;
+    while(cursor!==lane){action(cursor>lane?'word-left':'word-right');cursor+=Math.sign(lane-cursor);}
+    action('word-drop');placed.add(lane);
+  }
+  assert.match(elements.get('word-progress').textContent,/1\s*\/\s*1/,'the correct word must actually be reconstructed');
+  assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).records.tr.BAHÇE.level,2,'real practice should schedule a longer next interval');
+  assert.equal(elements.get('word-review-start').hidden,true,'review is no longer due today');
+  action('word-review-return');
+  assert.equal(elements.get('word-stagebar').dataset.stage,'5');
+  assert.equal(storage.get('crystal-word-rain-v1'),lesson,'returning from review must restore the untouched main lesson');
+  const pending=JSON.parse(storage.get('crystal-word-rain-v1'));
+  const bombFixture=context.CrystalWordRain.create({language:'en',stage:1,queue:Array(7).fill('C')});
+  for(let i=0;i<7;i++){
+    let current=bombFixture.getState().active.x;
+    while(current!==i){const step=Math.sign(i-current);assert.equal(bombFixture.move(step),true);current+=step;}
+    bombFixture.hardDrop();
+  }
+  pending.sessions.en=bombFixture.toCheckpoint();pending.language='en';
+  storage.set('crystal-word-rain-v1',JSON.stringify(pending));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-bomb-switch.js'});
+  action('words');
+  assert.equal(elements.get('word-bomb-switch').hidden,false,'a real bomb reveals the 48px orientation button');
+  assert.match(wordCanvasAttrs.get('aria-label'),/Satır bombası/);
+  action('word-bomb-switch');
+  assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.active.axis,'column');
+  assert.match(wordCanvasAttrs.get('aria-label'),/Sütun bombası/);
+  action('home');
+  const campaignBeforeCorrupt=storage.get('crystal-kingdom-active-v1');
+  storage.set('crystal-word-mastery-v1','{"version":1,"enabled":true,"records":null}');
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-corrupt-memory.js'});
+  action('words');
+  assert.equal(elements.get('word-mastery-toggle').textContent.includes('aç'),true,'corrupt optional mastery must reset to opt-out without blocking game');
+  assert.equal(storage.get('crystal-kingdom-active-v1'),campaignBeforeCorrupt,'foreign mastery data may not corrupt campaign');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -316,9 +376,15 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(source,/data-action="word-stage" data-id="5"/,'both extra bilingual lessons must be selectable after unlocking');
   assert.match(source,/id="word-combo"[^>]+aria-live="polite"/,'word combo must be conveyed without relying on color');
   assert.match(source,/id="word-review"/,'word repetition must have a visible and accessible count');
+  assert.match(source,/data-action="word-bomb-switch"/,'explosive strategy needs a large row/column toggle');
+  assert.match(source,/data-action="word-mastery-toggle"/,'opt-in daily repetition must be an explicit control');
+  assert.match(source,/id="word-mastery-map"/,'five-stage mastery map must be visible offline');
+  assert.match(source,/data-action="word-pronounce"/,'offline pronunciation fallback must be discoverable');
   assert.match(source,/css\/word-rain\.css/,'new mode must work with bundled offline styles');
   assert.match(wordCss,/word-rain/,'word mode should have a distinct calm 2.5D aesthetic');
   assert.match(wordCss,/max-width:\s*360px/,'small screen word controls should not overflow');
   assert.match(wordCss,/\.word-game-region\[data-tier="5"\]/,'advanced word tiers should restore a still optical crown');
   assert.match(wordCss,/@media\(max-width:360px\).*word-stagebar/s,'five stage buttons must fit at 320px');
+  assert.match(wordCss,/\.word-mastery-map\[data-tier="5"\]|\.word-mastery-stage\[data-stage="5"\]/,'mastery map must reveal a still fifth-tier restoration');
+  assert.match(wordCss,/\.word-bomb-switch[^\n]*min-height:\s*48px/,'row/column selection must have a 320px thumb-sized touch area');
 });

@@ -1,0 +1,74 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const Words=require('../app/src/main/assets/js/word-rain.js');
+const Mastery=require('../app/src/main/assets/js/word-mastery.js');
+
+const DAY=24*60*60*1000;
+const t0=Date.UTC(2026,11,1,8);
+
+test('SRS is explicitly opt-in, starts after a real completion and is language-independent',()=>{
+  const m=Mastery.create();
+  assert.equal(m.getSummary('en',t0).total,15);
+  assert.equal(m.getSummary('tr',t0).total,15);
+  assert.equal(m.study('en','CAT',t0),false,'default-off must not collect learning history');
+  assert.equal(m.getSummary('en',t0).learned,0);
+  m.setEnabled(true);
+  assert.equal(m.study('en','CAT',t0),true);
+  assert.equal(m.study('en','CAT',t0+1),false,'replaying a stage must not skip due-date checks');
+  assert.equal(m.getDue('en',t0+DAY-1).length,0);
+  assert.equal(m.getDue('en',t0+DAY)[0].word,'CAT');
+  assert.equal(m.getSummary('tr',t0+DAY).due,0,'Turkish practice is independent');
+  assert.equal(m.getSummary('en',t0+DAY).stages[0].learned,1);
+  assert.equal(m.getSummary('en',t0+DAY).stages[0].due,1);
+});
+
+test('real day gaps grow 1, 3, 7, 14, 30; early reviews, time rewind and repeats never speed up time',()=>{
+  const m=Mastery.create();m.setEnabled(true);
+  assert.equal(m.study('tr','KELEBEK',t0),true);
+  let due=t0+DAY;
+  assert.equal(m.review('tr','KELEBEK',due-1),false);
+  for(const [level,days] of [[2,3],[3,7],[4,14],[5,30],[5,30]]){
+    assert.equal(m.review('tr','KELEBEK',due),true);
+    const record=m.toCheckpoint().records.tr.KELEBEK;
+    assert.equal(record.level,level);
+    assert.equal(record.dueAt,due+days*DAY);
+    assert.equal(m.review('tr','KELEBEK',due-DAY),false,'old clock cannot advance a review');
+    due+=days*DAY;
+  }
+  assert.equal(m.getSummary('tr',due).mastered,1);
+  assert.equal(m.getSummary('tr',due).due,1);
+  m.setEnabled(false);
+  assert.equal(m.review('tr','KELEBEK',due),false,'opt-out must immediately stop SRS writes');
+  assert.equal(m.toCheckpoint().records.tr.KELEBEK.level,5);
+});
+
+test('mastery saves round-trip deterministically without affecting falling-letter, campaign or review records',()=>{
+  const m=Mastery.create();m.setEnabled(true);
+  for(const language of ['en','tr'])for(const {word} of Words.PACKS[language][0])assert.equal(m.study(language,word,t0),true);
+  const saved=JSON.parse(JSON.stringify(m.toCheckpoint()));
+  const restored=Mastery.fromCheckpoint(saved);
+  assert.deepEqual(restored.toCheckpoint(),saved);
+  assert.equal(restored.getDue('en',t0+DAY).length,3);
+  assert.equal(restored.getSummary('en',t0+DAY).stages[0].learned,3);
+  assert.equal(restored.getSummary('en',t0+DAY).stages[4].learned,0);
+  assert.equal(restored.review('en','CAT',t0+DAY),true);
+  assert.equal(saved.records.en.CAT.level,1,'a restored schedule may not alias input JSON');
+});
+
+test('negative: invalid words, timestamps, forged tiers and malformed SRS records are rejected',()=>{
+  const m=Mastery.create();m.setEnabled(true);
+  assert.equal(m.study('en','KELEBEK',t0),false);
+  assert.equal(m.study('de','CAT',t0),false);
+  assert.equal(m.study('en','CAT',-1),false);
+  assert.equal(m.study('en','CAT',t0),true);
+  assert.equal(m.review('en','DOG',t0+DAY),false);
+  const cp=m.toCheckpoint();
+  for(const broken of [
+    {...cp,version:2},{...cp,enabled:1},
+    {...cp,records:{en:{CAT:{level:99,lastAt:t0,dueAt:t0+DAY}},tr:{}}},
+    {...cp,records:{en:{BANANA:cp.records.en.CAT},tr:{}}},
+    {...cp,records:{en:{CAT:{...cp.records.en.CAT,dueAt:t0-1}},tr:{}}},
+    {...cp,records:{en:{CAT:{...cp.records.en.CAT,lastAt:NaN}},tr:{}}},
+    {...cp,records:{en:[],tr:{}}},
+  ])assert.throws(()=>Mastery.fromCheckpoint(broken),/mastery/i);
+});

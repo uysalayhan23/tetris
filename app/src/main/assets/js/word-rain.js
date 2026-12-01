@@ -25,18 +25,20 @@
     for(const letter of entry.word)ALPHABETS[language].add(letter);
   }
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
-  function parameters({language='en',stage=1,seed=1,queue}={}){
+  function parameters({language='en',stage=1,seed=1,queue,practiceWord=null}={}){
     if(language!=='en'&&language!=='tr')throw new RangeError('Invalid word language');
     if(!integer(stage,1,MAX_STAGE))throw new RangeError('Invalid word stage');
     if(!integer(seed,0,0xffffffff))throw new RangeError('Invalid word seed');
-    const allowed=new Set([...PACKS[language][stage-1][0].word]);
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!PACKS[language][stage-1].some(entry=>entry.word===practiceWord)))throw new RangeError('Invalid practice word');
+    const allowed=new Set([...(practiceWord||PACKS[language][stage-1][0].word)]);
     if(queue!==undefined&&(!Array.isArray(queue)||queue.length>96||!queue.every(letter=>typeof letter==='string'&&[...letter].length===1&&allowed.has(letter))))throw new RangeError('Invalid letter queue');
-    return {language,stage,seed,queue};
+    return {language,stage,seed,queue,practiceWord};
   }
   class FallingWords{
     constructor(opts){
-      const {language,stage,seed,queue}=parameters(opts);
-      this.language=language;this.stage=stage;this.targets=PACKS[language][stage-1].map(item=>({...item}));
+      const {language,stage,seed,queue,practiceWord}=parameters(opts);
+      this.language=language;this.stage=stage;this.practiceWord=practiceWord;
+      this.targets=(practiceWord?PACKS[language][stage-1].filter(entry=>entry.word===practiceWord):PACKS[language][stage-1]).map(item=>({...item}));
       this.board=Array.from({length:HEIGHT},()=>Array(WIDTH).fill(null));
       this._rng=(seed>>>0)||1;this.queue=queue?queue.slice():[];
       this.wordsSolved=0;this.score=0;this.missStreak=0;this.bombsEarned=0;this.bombsUsed=0;
@@ -61,9 +63,10 @@
       if(x===undefined){this.active=null;this.status='lost';this.lastEvent={type:'lost'};return;}
       if(bomb)this.bombsEarned++;
       this.active={kind:bomb?'bomb':'letter',value,x,y:0};
+      if(bomb)this.active.axis=this.bombsEarned%2?'row':'column';
     }
     getState(){
-      return {language:this.language,stage:this.stage,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
+      return {language:this.language,stage:this.stage,practiceWord:this.practiceWord,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
         board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
         combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
@@ -74,6 +77,10 @@
       if(this.status!=='playing'||!this.active||![-1,1].includes(dx))return false;
       if(!this._free(this.active.x+dx,this.active.y))return false;
       this.active.x+=dx;return true;
+    }
+    switchBomb(){
+      if(this.status!=='playing'||this.active?.kind!=='bomb')return false;
+      this.active.axis=this.active.axis==='column'?'row':'column';return true;
     }
     _findMatch(){
       const candidates=[];
@@ -124,11 +131,13 @@
       if(!this.active)return {type:'lost'};
       let event;
       if(this.active.kind==='bomb'){
-        const row=this.active.y;
-        this.board[row].fill(null);this._settle();this.bombsUsed++;this.missStreak=0;
+        const axis=this.active.axis||'row',row=this.active.y,column=this.active.x;
+        if(axis==='row')this.board[row].fill(null);
+        else for(let y=0;y<HEIGHT;y++)this.board[y][column]=null;
+        this._settle();this.bombsUsed++;this.missStreak=0;
         this.combo=0;
         if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
-        event={type:'bomb',row};
+        event=axis==='row'?{type:'bomb',axis,row}:{type:'bomb',axis,column};
         this._resolve();
       }else{
         this.board[this.active.y][this.active.x]=this.active.value;
@@ -163,7 +172,7 @@
     pause(){if(this.status!=='playing')return false;this.status='paused';return true;}
     resume(){if(this.status!=='paused')return false;this.status='playing';return true;}
     toCheckpoint(){
-      return {version:1,language:this.language,stage:this.stage,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
+      return {version:1,language:this.language,stage:this.stage,practiceWord:this.practiceWord,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
         queue:this.queue.slice(),rng:this._rng,wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,
         bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),
         status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
@@ -172,7 +181,10 @@
   function fromCheckpoint(cp){
     const fail=()=>{throw new RangeError('Invalid Word Rain checkpoint');};
     if(!cp||typeof cp!=='object'||Array.isArray(cp)||cp.version!==1||!['en','tr'].includes(cp.language)||!integer(cp.stage,1,MAX_STAGE))fail();
-    const allowed=ALPHABETS[cp.language],targets=PACKS[cp.language][cp.stage-1];
+    const practiceWord=cp.practiceWord===undefined?null:cp.practiceWord;
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!PACKS[cp.language][cp.stage-1].some(entry=>entry.word===practiceWord)))fail();
+    const allowed=ALPHABETS[cp.language];
+    const targets=practiceWord?PACKS[cp.language][cp.stage-1].filter(entry=>entry.word===practiceWord):PACKS[cp.language][cp.stage-1];
     // The v1 format is deliberately additive; old offline checkpoints omit these fields.
     const combo=cp.combo===undefined?0:cp.combo,bestCombo=cp.bestCombo===undefined?0:cp.bestCombo;
     const reviewDue=cp.reviewDue===undefined?[]:cp.reviewDue;
@@ -190,12 +202,15 @@
     if(cp.status==='playing'||cp.status==='paused'){
       const a=cp.active;
       if(!a||!integer(a.x,0,WIDTH-1)||!integer(a.y,0,HEIGHT-1)||!['letter','bomb'].includes(a.kind)||
-        (a.kind==='letter'?!current?.word.includes(a.value)||cp.missStreak>=bombThreshold:
-          a.value!=='💣'||cp.missStreak!==bombThreshold||cp.bombsEarned!==cp.bombsUsed+1)||cp.board[a.y][a.x]!==null)fail();
+        (a.kind==='letter'?!current?.word.includes(a.value)||cp.missStreak>=bombThreshold||a.axis!==undefined:
+          a.value!=='💣'||cp.missStreak!==bombThreshold||cp.bombsEarned!==cp.bombsUsed+1||
+          (a.axis!==undefined&&!['row','column'].includes(a.axis)))||cp.board[a.y][a.x]!==null)fail();
     }else if(cp.active!==null)fail();
     if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)))fail();
-    const game=new FallingWords({language:cp.language,stage:cp.stage});
-    game.board=cp.board.map(row=>row.slice());game.active=cp.active?{...cp.active}:null;game.queue=cp.queue.slice();game._rng=cp.rng;
+    const game=new FallingWords({language:cp.language,stage:cp.stage,practiceWord});
+    game.board=cp.board.map(row=>row.slice());game.active=cp.active?{...cp.active}:null;
+    if(game.active?.kind==='bomb'&&game.active.axis===undefined)game.active.axis='row';
+    game.queue=cp.queue.slice();game._rng=cp.rng;
     game.wordsSolved=cp.wordsSolved;game.score=cp.score;game.missStreak=cp.missStreak;game.bombsEarned=cp.bombsEarned;
     game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.reviewDue=reviewDue.slice();
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;

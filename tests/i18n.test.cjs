@@ -14,7 +14,7 @@ test('TR/EN interface dictionaries have parity and safe fallback for invalid lan
   assert.equal(I18n.t('__unknown__','en'),'__unknown__');
 });
 test('Word Rain is fully bilingual, with named bomb, clue, letter, and accessible control guidance',()=>{
-  for(const key of ['words.title','words.home','words.eyebrow','words.subtitle','words.english','words.turkish','words.clue','words.next','words.progress','words.score','words.hint','words.hidden','words.bomb','words.bombReady','words.bombUsed','words.found','words.finished','words.lost','words.restart','words.nextStage','words.left','words.right','words.down','words.drop','words.board','words.column','words.practice','words.combo','words.reviewDue','words.reviewing','words.bombNote','words.foundCombo']){
+  for(const key of ['words.title','words.home','words.eyebrow','words.subtitle','words.english','words.turkish','words.clue','words.next','words.progress','words.score','words.hint','words.hidden','words.bomb','words.bombReady','words.bombUsed','words.found','words.finished','words.lost','words.restart','words.nextStage','words.left','words.right','words.down','words.drop','words.board','words.column','words.practice','words.combo','words.reviewDue','words.reviewing','words.bombNote','words.foundCombo','words.bombRow','words.bombColumn','words.bombSwitch','words.bombColumnUsed','words.masteryToggleOn','words.masteryToggleOff','words.masteryStatus','words.masteryStage','words.masteryEntry','words.reviewStart','words.reviewReturn','words.pronounce','words.pronHint','words.pronLocal']){
     assert.notEqual(I18n.t(key,'tr'),key);
     assert.notEqual(I18n.t(key,'en'),key);
     assert.ok(I18n.t(key,'en').trim());
@@ -24,6 +24,8 @@ test('Word Rain is fully bilingual, with named bomb, clue, letter, and accessibl
   assert.match(I18n.t('words.found','en',{word:'CAT',meaning:'cat'}),/CAT.*cat/);
   assert.match(I18n.t('words.foundCombo','tr',{word:'KEDİ',meaning:'CAT',combo:2,bonus:50}),/50/);
   assert.match(I18n.t('words.reviewDue','en',{n:1}),/1.*review/i);
+  assert.match(I18n.t('words.bombColumnUsed','tr',{n:2}),/sütun/i);
+  assert.match(I18n.t('words.masteryStatus','en',{learned:2,total:15,mastered:1,due:1}),/2.*15.*1/i);
 });
 test('all 100 saved level identities retain their stable numeric IDs while goals translate',()=>{
   for(const level of LEVELS){
