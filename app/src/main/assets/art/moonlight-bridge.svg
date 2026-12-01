@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 104" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FBFFED"/><stop offset=".35" stop-color="#C5EAF1"/><stop offset=".7" stop-color="#91B6D4"/><stop offset="1" stop-color="#5D719C"/></linearGradient>
+    <linearGradient id="rims" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF1C9"/><stop offset=".5" stop-color="#D9CCFA"/><stop offset="1" stop-color="#819BC5"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#D5FFEA" stop-opacity=".6"/><stop offset="1" stop-color="#5C9CBA" stop-opacity=".12"/></linearGradient>
+  </defs>
+  <!-- A vaulted bridge whose negative space preserves the garden below. -->
+  <path d="M23 78Q150-3 277 78L269 90Q150 26 31 90Z" fill="url(#arch)" stroke="#F9F7E9" stroke-width="2"/>
+  <path d="M37 81Q150 12 263 81Q150 40 37 91Z" fill="#486D91" opacity=".6"/>
+  <path d="M32 78Q150 4 268 78" stroke="#FFF8DD" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30 84Q150 9 270 84" stroke="#9BB6D9" stroke-width="2"/>
+  <g id="crystal-arc">
+    <path d="M31 74Q150-17 269 74L272 81Q150-1 28 81Z" fill="url(#rims)" stroke="#FFF8E0" stroke-width="1.5"/>
+    <path d="M36 68Q150-11 264 68" stroke="#FBFAE9" stroke-width="2" opacity=".72"/>
+    <path d="M50 63L49 79M81 43L82 57M116 25L118 41M150 19V33M184 25L182 41M219 43L218 57M250 63L251 79" stroke="#FFF9E7" stroke-width="1.7" opacity=".78"/>
+  </g>
+  <g id="pearl-rail" stroke-linejoin="round">
+    <path d="M30 73L30 51Q150-43 270 51L270 73" stroke="#EAF5EE" stroke-width="2.5"/>
+    <path d="M30 56Q150-36 270 56" stroke="#98CAD4" stroke-width="2"/>
+    <path d="M38 70L38 52M66 51L66 35M94 37L94 22M122 27L122 14M150 23V10M178 27L178 14M206 37L206 22M234 51L234 35M262 70L262 52" stroke="#D9EAF0" stroke-width="3"/>
+    <path d="M28 43L38 24L48 43L38 57ZM252 43L262 24L272 43L262 57Z" fill="url(#rims)" stroke="#FFF7D8" stroke-width="1.6"/>
+    <path d="M144 14L150 0L156 14L150 27Z" fill="#E8D5FF" stroke="#FFF8DF" stroke-width="1.5"/>
+  </g>
+  <path d="M22 80L31 90L40 94L40 73L31 65Z" fill="#708FB2" stroke="#EAF8E6" stroke-width="1.4"/>
+  <path d="M278 80L269 90L260 94L260 73L269 65Z" fill="#708FB2" stroke="#EAF8E6" stroke-width="1.4"/>
+  <path d="M37 91Q150 34 263 91L256 96Q150 47 44 96Z" fill="url(#glass)"/>
+  <g id="bridge-reflections" stroke="#E5FBF3" stroke-linecap="round" opacity=".7">
+    <path d="M24 97H60M77 96H97M222 96H241M251 100H281" stroke-width="1.8"/>
+    <path d="M135 88H165M115 96H128M170 96H184" stroke-width="1.2"/>
+  </g>
+</svg>

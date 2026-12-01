@@ -300,6 +300,75 @@ body{color:var(--moonlight-ivory)}
 }
 .reduce-motion .moonlight-citadel-art{animation:none!important;transition:none!important}
 
+/* Moonlight Edition III — hand-drawn, still, offline living gardens and a
+   pearl-railed crystal footbridge. Real region.stage reveals each layer;
+   nothing runs a permanent animation or relies on a network texture. */
+.moonlight-grove,.moonlight-bridge{display:block;pointer-events:none;user-select:none}
+#screen-home .moonlight-grove{
+  position:absolute;z-index:4;left:-19px;top:59px;width:268px;height:95px;
+  object-fit:contain;filter:drop-shadow(0 4px 3px #132d4880);
+}
+#screen-home .moonlight-bridge{
+  position:absolute;z-index:5;left:17px;top:86px;width:194px;height:68px;
+  object-fit:contain;filter:drop-shadow(0 3px 4px #1a315678);
+}
+#kingdom-scene .moonlight-restoration-garden,#kingdom-scene .moonlight-restoration-bridge{
+  position:absolute;left:50%;pointer-events:none;
+  opacity:0;visibility:hidden;
+  transition:opacity .32s ease,visibility .32s ease;
+}
+#kingdom-scene .moonlight-restoration-garden{
+  z-index:4;bottom:15px;width:100%;max-width:360px;height:121px;
+  transform:translateX(-50%);
+  filter:hue-rotate(var(--moon-grove-hue,0deg)) drop-shadow(0 3px 5px #203a5570);
+}
+#kingdom-scene .moonlight-restoration-bridge{
+  z-index:5;bottom:15px;width:88%;max-width:300px;height:100px;
+  transform:translateX(-50%);
+  filter:drop-shadow(0 4px 5px #1e345a70);
+}
+#kingdom-scene .moonlight-grove,#kingdom-scene .moonlight-bridge{
+  object-fit:contain;width:100%;height:100%;
+}
+#kingdom-scene:is([data-stage="2"],[data-stage="3"],[data-stage="4"],[data-stage="5"]) .moonlight-restoration-garden{
+  opacity:1;visibility:visible;
+}
+#kingdom-scene:is([data-stage="3"],[data-stage="4"],[data-stage="5"]) .moonlight-restoration-bridge{
+  opacity:1;visibility:visible;
+}
+#kingdom-scene[data-stage="4"] .moonlight-restoration-garden{
+  filter:hue-rotate(var(--moon-grove-hue,0deg)) saturate(1.14) drop-shadow(0 3px 6px #b8efe04b);
+}
+#kingdom-scene[data-stage="5"] .moonlight-restoration-garden{
+  filter:hue-rotate(var(--moon-grove-hue,0deg)) saturate(1.24) brightness(1.08) drop-shadow(0 4px 7px #daf9db8a);
+}
+#kingdom-scene[data-stage="5"] .moonlight-restoration-bridge{
+  filter:saturate(1.18) brightness(1.12) drop-shadow(0 4px 7px #f4e1b67a);
+}
+#kingdom-scene[data-region="royal-garden"]{--moon-grove-hue:0deg}
+#kingdom-scene[data-region="crystal-forest"]{--moon-grove-hue:16deg}
+#kingdom-scene[data-region="cloud-castle"]{--moon-grove-hue:52deg}
+#kingdom-scene[data-region="star-harbor"]{--moon-grove-hue:-18deg}
+#kingdom-scene[data-region="moon-kingdom"]{--moon-grove-hue:73deg}
+#kingdom-scene .kingdom-label{z-index:9}
+/* The vector bridge supersedes the tiny CSS placeholder at earned tier 3. */
+#kingdom-scene .restoration-fountain:after{display:none}
+@media(max-width:360px){
+  #screen-home .moonlight-grove{left:-18px;width:266px}
+  #screen-home .moonlight-bridge{left:18px;width:190px}
+  #kingdom-scene .moonlight-restoration-garden{max-width:320px;bottom:17px}
+  #kingdom-scene .moonlight-restoration-bridge{max-width:252px;bottom:18px}
+}
+@media(max-height:740px){
+  #screen-home .moonlight-grove{top:57px}
+  #screen-home .moonlight-bridge{top:83px}
+}
+@media(prefers-reduced-motion:reduce){
+  #kingdom-scene .moonlight-restoration-garden,#kingdom-scene .moonlight-restoration-bridge{transition:none!important}
+}
+.reduce-motion #kingdom-scene .moonlight-restoration-garden,
+.reduce-motion #kingdom-scene .moonlight-restoration-bridge{transition:none!important}
+
 /* Six distinct Tetris actions are 48px wide even on a 320px phone:
    (320 - 2*8) >= 6*48 + 5*3, without a horizontally scrolling control rail. */
 @media(max-width:360px){

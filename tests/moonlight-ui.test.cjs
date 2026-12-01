@@ -10,6 +10,9 @@ const cssPath = path.join(assets, 'css', 'moonlight.css');
 const css = () => fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : '';
 const citadelPath = path.join(assets, 'art', 'moonlight-citadel.svg');
 const citadel = () => fs.existsSync(citadelPath) ? fs.readFileSync(citadelPath, 'utf8') : '';
+const grovePath = path.join(assets, 'art', 'moonlight-grove.svg');
+const bridgePath = path.join(assets, 'art', 'moonlight-bridge.svg');
+const artwork = file => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
 
 test('Moonlight Edition is an offline final-layer design system with original CSS-only materials', () => {
   assert.match(html, /<link rel="stylesheet" href="css\/moonlight\.css">/);
@@ -126,4 +129,62 @@ test('both equal game doors have readable high-contrast labels on calm jewel sur
   assert.match(css(), /#screen-home \.mode-choice-words\s*\{[^}]*color:#283c70/s);
   assert.ok(ratio('1d5368','a7e7d7')>=4.5,'Tetris label must contrast against its soft mint door');
   assert.ok(ratio('283c70','d6c8ef')>=4.5,'Word Rain label must contrast against its soft lavender door');
+});
+
+test('phase III moon grove and crystal footbridge are small original offline vectors with identifiable structures', () => {
+  for (const [file, motifs] of [[grovePath,['moon-orchids','pearl-leaves','seed-crystals']], [bridgePath,['crystal-arc','pearl-rail','bridge-reflections']]]) {
+    const source=artwork(file);
+    assert.ok(source.startsWith('<svg '), `${path.basename(file)} must be bundled`);
+    assert.ok(Buffer.byteLength(source,'utf8') < 12000, 'low-memory vector budgets apply independently');
+    assert.match(source,/viewBox="0 0 \d+ \d+"/);
+    for(const motif of motifs) assert.match(source,new RegExp(`id="${motif}"`));
+    const safe=source.replace('xmlns="http://www.w3.org/2000/svg"','');
+    assert.doesNotMatch(safe,/<script|<foreignObject|<image|<animate|<set|https?:|xlink:href|@import/i);
+  }
+});
+
+test('both scenes showcase the same living garden and bridge without making decorative artwork speak or intercept play', () => {
+  for (const name of ['moonlight-grove','moonlight-bridge']) {
+    const instances=[...html.matchAll(new RegExp(`<img class="${name}" src="art/${name}\\.svg" alt=""[^>]*>`, 'g'))];
+    assert.equal(instances.length,2,`${name} must be shared in home and kingdom`);
+  }
+  assert.match(html,/class="hero-art" aria-hidden="true"/);
+  assert.match(html,/class="moonlight-restoration-garden" aria-hidden="true"/);
+  assert.match(html,/class="moonlight-restoration-bridge" aria-hidden="true"/);
+  assert.match(css(),/\.moonlight-grove,\.moonlight-bridge\s*\{[^}]*pointer-events:none/s);
+  const doors=[...html.matchAll(/<button[^>]*class="[^"]*mode-choice-(?:tetris|words)[^"]*"[^>]*data-action="(?:start|words)"[^>]*>/g)];
+  assert.equal(doors.length,2,'exactly two equally primary game doors, never a third duplicate');
+  assert.match(html,/mode-choice-tetris[^>]*data-action="start"/);
+  assert.match(html,/mode-choice-words[^>]*data-action="words"/);
+});
+
+test('stage zero and one keep moon grove and bridge hidden; earned stage two plants, three bridges, four blooms and five glows', () => {
+  const source=css();
+  assert.match(source,/#kingdom-scene \.moonlight-restoration-garden,#kingdom-scene \.moonlight-restoration-bridge\s*\{[^}]*opacity:0;visibility:hidden/s);
+  assert.match(source,/#kingdom-scene:is\(\[data-stage="2"\],\[data-stage="3"\],\[data-stage="4"\],\[data-stage="5"\]\) \.moonlight-restoration-garden\s*\{[^}]*opacity:1;visibility:visible/s);
+  assert.match(source,/#kingdom-scene:is\(\[data-stage="3"\],\[data-stage="4"\],\[data-stage="5"\]\) \.moonlight-restoration-bridge\s*\{[^}]*opacity:1;visibility:visible/s);
+  assert.match(source,/#kingdom-scene\[data-stage="4"\] \.moonlight-restoration-garden/);
+  assert.match(source,/#kingdom-scene\[data-stage="5"\] \.moonlight-restoration-bridge/);
+  const kingdomJs=fs.readFileSync(path.join(assets,'js','app.js'),'utf8');
+  assert.match(kingdomJs,/scene\.dataset\.stage=String\(region\.stage\)/,'restoration tiers must be drawn from real progression');
+});
+
+test('garden and bridge remain scene-bound at 320px and never cover the speaking kingdom label', () => {
+  const source=css();
+  assert.match(source,/#kingdom-scene \.moonlight-restoration-garden\s*\{[^}]*width:100%;max-width:360px/s);
+  assert.match(source,/#kingdom-scene \.moonlight-restoration-bridge\s*\{[^}]*max-width:300px/s);
+  assert.match(source,/#kingdom-scene \.kingdom-label\s*\{[^}]*z-index:9/s);
+  assert.match(source,/@media\(max-width:360px\)[\s\S]*?#kingdom-scene \.moonlight-restoration-bridge/s);
+  assert.match(source,/#screen-home \.moonlight-grove/);
+  assert.match(source,/#screen-home \.moonlight-bridge/);
+});
+
+test('the five campaign regions tint gardens with a calm palette without altering stage data or currency', () => {
+  const source=css();
+  for(const region of ['royal-garden','crystal-forest','cloud-castle','star-harbor','moon-kingdom']) {
+    assert.match(source,new RegExp(`#kingdom-scene\\[data-region="${region}"\\]`));
+  }
+  assert.doesNotMatch(source,/url\s*\(\s*['"]?https?:|@import|@font-face/);
+  assert.match(source,/prefers-reduced-motion:reduce/);
+  assert.match(source,/\.reduce-motion #kingdom-scene \.moonlight-restoration-bridge/);
 });
