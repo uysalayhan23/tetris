@@ -1,0 +1,258 @@
+/*
+ * Moonlight Edition — an original, fully offline pearl-and-sapphire art direction.
+ * This final CSS layer changes neither game physics nor saved progression.
+ * The still geometry and layered gradients are deliberate: no remote textures,
+ * web fonts, endless shimmer, or expensive animated filters.
+ */
+:root{
+  --moonlight-ivory:#f9f4e7;
+  --moonlight-sapphire:#101b38;
+  --moonlight-pearl:#d6f8ee;
+  --moonlight-lilac:#d9c9fb;
+  --moonlight-gold:#f2d39a;
+  --moonlight-outline:#c9e8e7a6;
+  --moonlight-shadow:#071027a8;
+}
+html{background:var(--moonlight-sapphire)}
+body{color:var(--moonlight-ivory)}
+.app-shell{
+  background:
+    radial-gradient(ellipse 85% 34% at 50% 8%,#7999bd51,transparent 78%),
+    radial-gradient(ellipse 55% 27% at 0 45%,#7282bd22,transparent 90%),
+    radial-gradient(ellipse 58% 30% at 100% 78%,#60a6a227,transparent 90%),
+    linear-gradient(160deg,#28375d 0%,#151e3e 45%,#111a34 100%);
+}
+.app-shell:before{background:radial-gradient(circle,#b6a5fa1a,transparent 67%)}
+.app-shell:after{background:radial-gradient(circle,#a7ebd918,transparent 68%)}
+.topbar{
+  border-bottom:1px solid #d6e8f41d;
+  background:linear-gradient(180deg,#141e3ce8,#202b4a91);
+}
+.brand{font-weight:950;letter-spacing:.95px;color:#f9f5ef;text-shadow:0 2px 11px #080f2480}
+.brand span{
+  display:inline-grid;place-items:center;width:32px;height:32px;margin-right:5px;
+  border:1px solid #fff3cc9e;border-radius:11px;
+  background:linear-gradient(140deg,#f7ecd2,#bdaddd 51%,#759cc4);
+  box-shadow:inset 0 2px #fff9,0 4px 9px #090f2780;
+  color:#485983;text-shadow:0 1px #fff9;font-size:23px;
+}
+.brand b{color:#f8dba3}
+.wallet{
+  min-height:40px;border-color:#e7dfbb81;color:#fbe1a1;
+  background:linear-gradient(140deg,#4e5975e8,#283953);
+  box-shadow:inset 0 1px #fff6,0 3px 8px #070f2878;
+}
+.icon-button{
+  min-width:44px;min-height:44px;width:44px;height:44px;
+  background:linear-gradient(145deg,#64799a,#344466);
+  border:1px solid #d2eaf8a8;box-shadow:inset 0 2px #ffffff56,0 4px 0 #182743;
+}
+
+/* A genuine still crystal citadel, without bitmap downloads. */
+#screen-home .hero-art{height:clamp(166px,23svh,218px);max-width:480px;margin:0 auto;isolation:isolate}
+#screen-home .halo{
+  top:43%;width:210px;height:210px;
+  border-color:#fff7d455;
+  background:radial-gradient(circle,#e4d9ff30 0,#bcb7f61e 44%,transparent 73%);
+  box-shadow:0 0 0 18px #c0dbff08,inset 0 0 26px #f4f2ef22;
+}
+.moonlight-disc{
+  position:absolute;top:7%;left:calc(50% + 52px);z-index:0;
+  width:83px;height:83px;border-radius:50%;
+  background:radial-gradient(circle at 30% 27%,#fffcf1,#f7eac7 51%,#d1c9db 81%,#94a9c8);
+  box-shadow:0 0 0 5px #fff8e318,0 0 32px #f4e7cb62,inset -7px -8px 14px #a7a0bb75;
+  pointer-events:none;
+}
+.moonlight-orbit{
+  position:absolute;z-index:0;top:22%;left:calc(50% - 156px);
+  width:312px;height:118px;border:1px solid #c9ede75e;border-radius:50%;
+  transform:rotate(-12deg);box-shadow:0 0 16px #b9e7e820;
+  pointer-events:none;
+}
+.moonlight-orbit:after{
+  content:"✦";position:absolute;top:11px;left:27px;font-size:17px;color:#fff3c3;
+  text-shadow:0 0 9px #fffaec;
+}
+.moonlight-facet{
+  position:absolute;z-index:1;bottom:15%;width:57px;height:87px;
+  clip-path:polygon(50% 0,88% 25%,98% 68%,50% 100%,3% 66%,12% 25%);
+  background:linear-gradient(112deg,#f3ffef 0,#d7d3f2 18%,#95bbdc 42%,#5c74b0 71%,#a2f1e6 100%);
+  filter:drop-shadow(0 7px 9px #192e6280);opacity:.93;
+  pointer-events:none;
+}
+.moonlight-facet:after{content:"";position:absolute;inset:8px 20px 10px 6px;clip-path:polygon(60% 0,100% 25%,50% 100%,0 68%);background:linear-gradient(125deg,#fffef8bf,#b5eaf02a 70%,transparent)}
+.moonlight-facet.facet-left{left:18%;transform:rotate(-13deg) scale(.78)}
+.moonlight-facet.facet-right{right:15%;bottom:10%;transform:rotate(18deg) scale(.63);background:linear-gradient(115deg,#fffbdf,#e9c4e8 30%,#9a9cc9 65%,#9de2d8)}
+#screen-home .floating-island{z-index:2;top:48%;filter:drop-shadow(0 8px 9px #07132e85)}
+#screen-home .island-top{
+  background:linear-gradient(180deg,#e8fbd5,#abd9ca 39%,#75aaa7 76%,#487c8e);
+  box-shadow:0 8px 0 #336b819c,0 13px 20px #0b1e3e73,inset 0 3px #f9fff1b0;
+}
+#screen-home .island-rock{background:linear-gradient(105deg,#d6def5,#8297bb 42%,#526989 76%,#334c70)}
+#screen-home .castle{filter:drop-shadow(0 7px 5px #1a2c567e)}
+#screen-home .palace,#screen-home .tower{
+  background:linear-gradient(92deg,#9dc1d4 0,#fff8e7 43%,#e3d4ee 64%,#93accd 100%);
+  box-shadow:inset -4px 0 #788db52b,inset 3px 0 #ffffffa1;
+}
+#screen-home .palace:before{
+  background:linear-gradient(#f4e9c1,#97c5d1 30%,#4b668f 84%);
+  box-shadow:inset 2px 1px #fff9;
+}
+#screen-home .roof,#screen-home .tower:before{
+  background:linear-gradient(120deg,#fff5d1,#e6c5e7 34%,#b3a0cd 74%,#7989b8);
+}
+#screen-home .gate{background:linear-gradient(100deg,#3e567d,#91bed0 50%,#35496e);box-shadow:inset 2px 0 #ddf9e7aa}
+#screen-home .tree{background:radial-gradient(circle at 25% 20%,#f4f3c0,#adddc5 39%,#6aabb0 75%,#4e8999)}
+#screen-home .star{color:#f9eed1;text-shadow:0 0 11px #f8efedbf}
+#screen-home .cloud{background:#e2edf12b;filter:blur(5px)}
+
+/* Gameplay receives equal emphasis; secondary screens form a single four-item dock. */
+#screen-home .hero-copy{position:relative;z-index:2;margin-top:-3px}
+#screen-home .eyebrow{color:#c7e9e1;letter-spacing:2px;font-size:10px}
+#screen-home .hero-copy h1{
+  margin:7px auto 5px;font-size:clamp(27px,6.3vw,40px);
+  color:#fcf8f0;letter-spacing:-1.1px;line-height:1.12;
+  text-shadow:0 4px 13px #10193b8c;
+}
+#screen-home .hero-copy h1 em{color:#ead6ff;text-shadow:0 0 15px #d8c9fa65}
+#screen-home .hero-copy p{color:#dae8f0;max-width:360px;margin:6px auto;font-size:12px;line-height:1.4}
+#screen-home .home-actions{max-width:480px;margin:13px auto 0}
+#screen-home .mode-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#screen-home .mode-choice{
+  min-height:151px;border-radius:21px;gap:8px;padding:14px 9px 12px;
+  box-shadow:0 6px 0 #20365f,0 13px 18px #070f279c,inset 0 2px #ffffffbd;
+}
+#screen-home .mode-choice:after{
+  content:"";position:absolute;inset:4px;border:1px solid #ffffff57;border-radius:17px;
+  pointer-events:none;
+}
+#screen-home .mode-choice-tetris{
+  color:#1d5368;border-color:#ebfff4;
+  background:radial-gradient(ellipse at 13% 0,#ffffffb3,transparent 47%),linear-gradient(145deg,#e3fff3 0,#a7e7d7 40%,#74bfc1 74%,#598ba7);
+}
+#screen-home .mode-choice-words{
+  color:#283c70;border-color:#fcf2ff;
+  background:radial-gradient(ellipse at 15% 0,#ffffffa6,transparent 45%),linear-gradient(145deg,#f5eafa 0,#d6c8ef 43%,#aaafd7 75%,#7a9cc1);
+}
+#screen-home .mode-choice .play-icon,#screen-home .mode-choice .word-entry-glyph{
+  border-radius:15px;border:1px solid #ffffffd4;width:53px;height:53px;
+  background:linear-gradient(145deg,#fffdf2e8,#a3dee0 61%,#668cb0);
+  box-shadow:inset 0 2px #fffc,0 4px 0 #587e999c,0 8px 12px #23496c70;
+  color:#335a80;
+}
+#screen-home .mode-choice .word-entry-glyph{
+  color:#574477;background:linear-gradient(145deg,#fff9ea,#d9ccf4 53%,#9ba6d5);
+}
+#screen-home .mode-choice .word-entry-glyph i{color:#315e88}
+#screen-home .mode-choice-copy b{font-size:clamp(12px,3.55vw,16px);font-weight:950;text-shadow:0 1px #ffffff75}
+#screen-home .mode-choice-copy small{color:#365f71;font-weight:800;opacity:1}
+#screen-home .mode-choice-words .mode-choice-copy small{color:#454773}
+#screen-home .mode-choice>span:last-child{color:#455f81;font-size:22px;right:12px;bottom:7px}
+#screen-home .quick-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;margin-top:15px;
+}
+#screen-home .quick-tile{
+  height:79px;min-width:0;padding:8px 3px 7px;gap:3px;
+  align-items:center;justify-content:center;text-align:center;
+  border:1px solid #e9e9f37b;border-radius:17px;
+  background:linear-gradient(150deg,#53698b,#344767 73%,#2a3a5d);
+  box-shadow:inset 0 2px #ffffff4d,0 4px 0 #1a2b4c,0 8px 12px #070f2775;
+}
+#screen-home .quick-tile:nth-child(2){background:linear-gradient(150deg,#688d95,#3c607c 73%,#304e66)}
+#screen-home .quick-tile:nth-child(3){background:linear-gradient(150deg,#877b9e,#554d7b 73%,#393961)}
+#screen-home .quick-tile:nth-child(4){background:linear-gradient(150deg,#63759c,#394a74 73%,#2a3a61)}
+#screen-home .quick-tile span{font-size:23px;line-height:1}
+#screen-home .quick-tile b{font-size:10px;line-height:1.25;color:#f6f4ed;overflow-wrap:anywhere}
+#screen-home .quick-tile small{display:none}
+#screen-home .offline-note{margin:15px 0 0;color:#c7dcdd;letter-spacing:.25px}
+
+/* Restful HUD, tactile frames and clear focus on both equally important modes. */
+.heading h2,.play-heading h2,.word-rain-header h2{color:#fcf6ed;text-shadow:0 3px 12px #0a14318c}
+.chapter-banner,.target-bar,.word-learning-card,.word-skill-strip span{
+  border-color:#cbdde59e;
+  background:linear-gradient(135deg,#546986,#364867 61%,#2b3d60);
+  box-shadow:inset 0 2px #f7f9ff2d,0 6px 13px #07152b61;
+}
+#screen-play .board-frame,#screen-words .word-board-frame{
+  border:4px solid #acc9d1;background:#111c38;
+  border-radius:17px;
+  box-shadow:0 0 0 2px #627fa0,0 8px 0 #253c60,0 16px 23px #050d22a3,inset 0 0 15px #ddfff341;
+}
+#screen-play .board-frame{border-color:#b3c7db}
+#screen-words .word-board-frame{border-color:#b7d9d4}
+.piece-card,.stat-card,.word-side-card{
+  border-color:#cde5e080;
+  background:linear-gradient(155deg,#586f8f,#344b70 65%,#293f63);
+  box-shadow:inset 0 1px #ffffff45,0 4px 0 #1c2d4d;
+}
+.word-learning-card strong,.word-side-card b,.stat-card b{color:#ffebc6}
+.game-controls button,.word-controls button{
+  min-height:48px;border:1px solid #cde7e8b0;border-radius:13px;
+  color:#fffefa;background:linear-gradient(160deg,#657e9f,#415777 69%,#344763);
+  box-shadow:inset 0 2px #ffffff3d,0 4px 0 #1c2e4b;
+}
+.game-controls button:nth-child(3),.word-controls button:nth-child(4){
+  background:linear-gradient(150deg,#f6e3bc,#d9bc90 66%,#a88d7d);
+  color:#394563;border-color:#fff1c6;
+}
+.game-controls button:focus-visible,.word-controls button:focus-visible,
+#screen-home .mode-choice:focus-visible,#screen-home .quick-tile:focus-visible{
+  outline:3px solid #fff1c3;outline-offset:3px;
+}
+.word-language-group button[aria-pressed="true"],.word-stagebar button[aria-current="step"]{
+  border-color:#f8f0c4;box-shadow:inset 0 2px #fff9,0 3px 0 #6a7f90;
+}
+.modal-card{background:linear-gradient(145deg,#647896,#3e5075 58%,#2c3d62);border-color:#eadfcabb;box-shadow:0 25px 50px #04091cc9,inset 0 2px #ffffff64}
+.modal-emblem{background:linear-gradient(130deg,#fff4d2,#d8badc 65%,#97b6cb);color:#526187;border-color:#fff4da}
+
+/* Restoration rewards are actually earned; dusk starts quieter than tier five. */
+#kingdom-scene{
+  border-color:#e1e9e3a3;
+  background:radial-gradient(circle at 75% 17%,#f8eac49b,transparent 28%),linear-gradient(140deg,#9cbbc5,#6585ac 56%,#456a83);
+  box-shadow:inset 0 1px #ffffffac,0 15px 24px #07142b82;
+}
+#kingdom-scene[data-stage="0"] .kingdom-castle{filter:grayscale(.55) brightness(.8) drop-shadow(0 11px 7px #21395488)}
+#kingdom-scene[data-stage="5"]{border-color:#f9e8b9;box-shadow:inset 0 1px #fff8d5,0 14px 25px #07172c8a,0 0 24px #f5e5b032}
+#kingdom-scene[data-stage="5"] .kingdom-castle{filter:brightness(1.1) drop-shadow(0 10px 13px #ffecc07e)}
+#kingdom-scene .restoration-garden{filter:drop-shadow(0 2px 5px #d7fff63a)}
+#kingdom-scene .restoration-crown{color:#fff0bb;text-shadow:0 0 14px #f7e0b5b0}
+.kingdom-label{background:#213d5fd6;border-color:#e0ede2a6;color:#fff9e9}
+.resource-strip{border-color:#c8ded88c;background:linear-gradient(145deg,#465b79d9,#344662d9)}
+
+/* Physical 320px Android viewports: no secondary scroll marathon on the home page. */
+@media(max-width:360px){
+  .topbar{padding-left:10px;padding-right:10px}
+  .brand{font-size:10px;letter-spacing:.3px}
+  .brand span{width:29px;height:29px;margin-right:2px;font-size:20px}
+  .wallet{padding:6px 8px;font-size:12px}
+  #screen-home .mode-choice-grid{gap:8px}
+  #screen-home .mode-choice{min-height:142px;padding:12px 6px;border-radius:17px}
+  #screen-home .mode-choice-copy b{font-size:12px}
+  #screen-home .mode-choice-copy small{font-size:9px}
+  #screen-home .quick-grid{gap:6px;margin-top:12px}
+  #screen-home .quick-tile{height:70px;border-radius:13px}
+  #screen-home .quick-tile span{font-size:20px}
+  #screen-home .quick-tile b{font-size:9px}
+  #screen-home .moonlight-facet.facet-left{left:10%}
+  #screen-home .moonlight-facet.facet-right{right:7%}
+}
+@media(max-height:740px){
+  #screen-home .hero-art{height:138px}
+  #screen-home .moonlight-disc{width:68px;height:68px}
+  #screen-home .hero-copy h1{margin:4px 0;font-size:clamp(25px,6vw,34px)}
+  #screen-home .hero-copy p{margin:3px auto;font-size:11px}
+  #screen-home .home-actions{margin-top:9px}
+  #screen-home .mode-choice{min-height:134px;gap:5px}
+  #screen-home .quick-grid{margin-top:11px}
+  #screen-home .offline-note{margin-top:10px}
+  #screen-words .word-rain-header p{display:none}
+  #screen-words .word-rain-header h2{margin:2px 0}
+  #screen-play .game-region{margin:10px auto}
+  #screen-play .game-controls{margin-top:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  #screen-home .hero-art *,#kingdom-scene *,#screen-home .mode-choice{animation:none!important;transition:none!important}
+}
+.reduce-motion #screen-home .hero-art *,.reduce-motion #kingdom-scene *,
+.reduce-motion #screen-home .mode-choice{animation:none!important;transition:none!important}
