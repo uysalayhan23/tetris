@@ -94,6 +94,37 @@ test('old v2 archives remain byte-canonical without optional relay fields; new r
   assert.throws(()=>Backup.create(newLearn),/backup/i,'a relay cannot be smuggled into a foreign lesson');
 });
 
+test('v1 and v2 offline archives transport a pending Moon Weave Gate without changing older checksums',()=>{
+  const old=sample(),unchanged=Backup.create(old);
+  assert.equal(Object.hasOwn(old.progress.sessions.en,'weaveBridge'),false);
+  assert.deepEqual(Backup.parse(unchanged),old);
+  const pending=sample(),cp=pending.progress.sessions.en;
+  cp.wordsSolved=2;cp.bombsEarned=3;cp.bombsUsed=3;cp.combo=2;cp.bestCombo=2;
+  cp.weaveBridge='DOG';cp.active={kind:'letter',value:'G',x:3,y:0};cp.queue=['O','D'];
+  pending.progress.sessions.en=cp;
+  const v1=JSON.stringify({format:Backup.FORMAT,version:1,learning:pending});
+  assert.equal(Backup.parse(v1).progress.sessions.en.weaveBridge,'DOG');
+  const v2=Backup.create(Backup.parse(v1));
+  assert.equal(Backup.parse(v2).progress.sessions.en.weaveBridge,'DOG');
+  const s=storage({'crystal-kingdom-save-v1':'priceless campaign'});
+  assert.equal(Backup.install(s,Backup.parse(v2)),true);
+  assert.equal(JSON.parse(s.data.get(KEYS[0])).sessions.en.weaveBridge,'DOG');
+  assert.equal(s.data.get('crystal-kingdom-save-v1'),'priceless campaign');
+  const tampered=clone(pending);tampered.progress.sessions.en.weaveBridge='SUN';
+  assert.throws(()=>Backup.create(tampered),/backup/i);
+});
+
+test('oversized previous private learning records cannot strand an unrecoverable import journal',()=>{
+  const tooLarge='x'.repeat(Backup.MAX_LENGTH+1);
+  const original={'crystal-kingdom-save-v1':'untouched',[KEYS[0]]:tooLarge,[KEYS[1]]:'old mastery'};
+  const s=storage(original);
+  assert.throws(()=>Backup.install(s,Backup.parse(Backup.create(sample()))),/backup/i);
+  assert.equal(s.data.get(KEYS[0]),tooLarge);
+  assert.equal(s.data.get(KEYS[1]),'old mastery');
+  assert.equal(s.data.has(JOURNAL),false,'reject before writing a journal that cannot be recovered');
+  assert.equal(s.data.get('crystal-kingdom-save-v1'),'untouched');
+});
+
 test('negative: mastery belonging to an unplayed locked stage cannot be imported',()=>{
   const fixture=sample(),m=Mastery.fromCheckpoint(fixture.mastery);
   assert.equal(m.study('en','GARDEN',t0),true);

@@ -458,6 +458,75 @@ test('Moon Weave Relay requires two real consecutive word axes and persists its 
   assert.equal(resumed.getState().lastEvent.relayBonus,0,'the next ordinary word earns no extra relay');
 });
 
+test('Moon Weave Gate opens only after genuine vertical Prism, horizontal Relay, vertical target sequence',()=>{
+  const cp=Words.create({language:'en',stage:1}).toCheckpoint();
+  cp.bombsEarned=2;cp.bombsUsed=2;cp.reviewDue=[0];cp.queue=Array(7).fill('C');cp.active={kind:'letter',value:'C',x:3,y:0};
+  const game=Words.fromCheckpoint(cp);
+  for(const lane of [0,1,2,3,4,5,6])place(game,lane);
+  assert.equal(game.getState().active.axis,'cross');
+  place(game,7);
+  for(let i=0;i<3;i++)place(game,3); // True T-A-C drops vertically into CAT.
+  assert.equal(game.getState().lastEvent.weaveBonus,40);
+  solveWord(game,'SUN'); // True horizontal second target earns the prior +60 Relay.
+  assert.equal(game.getState().lastEvent.relayBonus,60);
+  assert.equal(game.getState().weaveBridge,'DOG','a third clue now invites a final vertical crossing');
+  const paused=game.toCheckpoint();
+  assert.equal(paused.weaveBridge,'DOG');
+  const resumed=Words.fromCheckpoint(JSON.parse(JSON.stringify(paused)));
+  assert.equal(resumed.getState().weaveBridge,'DOG');
+  const planned=resumed.toCheckpoint();
+  planned.active={kind:'letter',value:'G',x:3,y:0};planned.queue=['O','D']; // Legal falling letters; only placement earns points.
+  const final=Words.fromCheckpoint(planned);
+  for(let i=0;i<3;i++)place(final,3);
+  assert.equal(final.getState().lastEvent.word,'DOG');
+  assert.equal(final.getState().lastEvent.orientation,'vertical');
+  assert.equal(final.getState().lastEvent.bridgeBonus,30);
+  assert.equal(final.getState().score,1260);
+  assert.equal(final.getState().weaveBridge,null,'gate is consumed and cannot reward a second word');
+  assert.deepEqual(final.getState().reviewDue,[0],'the earlier rescue still requires a genuine review');
+  const horizontal=Words.fromCheckpoint(paused);
+  solveWord(horizontal,'DOG');
+  assert.equal(horizontal.getState().lastEvent.bridgeBonus,0,'ordinary horizontal spelling stays possible, without extra gate points');
+  assert.equal(horizontal.getState().weaveBridge,null);
+});
+
+test('Moon Weave Gate respects Turkish letter accents and refuses forged or interrupted saves',()=>{
+  const base=Words.create({language:'tr',stage:1}).toCheckpoint();
+  for(const fake of [
+    {...base,weaveBridge:'GÜL'},
+    {...base,weaveBridge:'KAR',wordsSolved:1,bombsEarned:3,bombsUsed:3,combo:2,bestCombo:2},
+    {...base,weaveBridge:'BAL',wordsSolved:2,bombsEarned:3,bombsUsed:3,combo:2,bestCombo:2},
+    {...base,weaveBridge:'GÜL',wordsSolved:2,bombsEarned:3,bombsUsed:3,combo:0,bestCombo:2},
+    {...base,weaveBridge:'GÜL',wordsSolved:2,bombsEarned:3,bombsUsed:3,combo:2,bestCombo:2,prismEcho:1}
+  ])assert.throws(()=>Words.fromCheckpoint(fake),/checkpoint/i);
+  assert.equal(Object.hasOwn(base,'weaveBridge'),false,'v1 save bytes remain unchanged without an earned gate');
+  const prep={...base,bombsEarned:2,bombsUsed:2,reviewDue:[0],queue:Array(7).fill('B'),active:{kind:'letter',value:'B',x:3,y:0}};
+  const game=Words.fromCheckpoint(prep);
+  for(const lane of [0,1,2,3,4,5,6])place(game,lane);
+  place(game,7);
+  for(let i=0;i<3;i++)place(game,3); // L-A-B -> BAL.
+  solveWord(game,'KAR');
+  assert.equal(game.getState().weaveBridge,'GÜL');
+  const old=game.toCheckpoint();
+  old.active={kind:'letter',value:'L',x:3,y:0};old.queue=['Ü','G'];
+  const played=Words.fromCheckpoint(old);
+  for(let i=0;i<3;i++)place(played,3);
+  assert.equal(played.getState().lastEvent.word,'GÜL');
+  assert.equal(played.getState().lastEvent.bridgeBonus,30,'native Ü is not replaced by ASCII U');
+  const broken=Words.fromCheckpoint(game.toCheckpoint());
+  const blocked=broken.toCheckpoint();blocked.active={kind:'bomb',value:'💣',x:3,y:0,axis:'cross'};
+  blocked.missStreak=broken.getState().bombThreshold;blocked.bombsEarned=4;
+  assert.throws(()=>Words.fromCheckpoint(blocked),/checkpoint/i,'invalid bomb saves must not bypass safety checks');
+  // A real future rescue always breaks the gate, even if the answer was almost complete.
+  const interrupted=Words.fromCheckpoint(game.toCheckpoint());
+  const snapshot=interrupted.toCheckpoint();snapshot.active={kind:'letter',value:'G',x:3,y:0};snapshot.queue=Array(8).fill('G');
+  const misses=Words.fromCheckpoint(snapshot);
+  for(const lane of [0,1,2,3,4,5,6])place(misses,lane);
+  assert.equal(misses.getState().active.kind,'bomb');
+  place(misses,7);
+  assert.equal(misses.getState().weaveBridge,null);
+});
+
 test('negative: vertical followup, rescue bomb and forged saved relay cannot complete Moon Weave Relay',()=>{
   const base=Words.create({language:'en',stage:1}).toCheckpoint();
   for(const forged of [

@@ -68,6 +68,7 @@
 .word-mastery-panel[data-growth="4"]{border-color:#e8e9badd;background:radial-gradient(circle at 50% 0,#f9f4cf6e,transparent 42%),radial-gradient(ellipse at 100% 85%,#99f8de3a,transparent 58%),linear-gradient(140deg,#60748d,#345b70);box-shadow:inset 0 2px #fffce5a6,0 7px 0 #2c455f,0 16px 23px #0e1b3659}
 .word-game-region[data-weave="true"] .word-board-frame{border-color:#f5ebba;box-shadow:0 0 0 2px #c0d7a0,0 9px 0 #415771,0 16px 22px #09162ab3,inset 0 0 19px #eeffe258}
 .word-game-region[data-relay="true"] .word-board-frame{border-color:#bceacf;box-shadow:0 0 0 2px #7fb8b6,0 9px 0 #2e4669,0 16px 22px #09162ab3,inset 0 0 18px #d1f6e047}
+.word-game-region[data-bridge="true"] .word-board-frame{border-color:#ffebbb;box-shadow:0 0 0 2px #9abbba,0 9px 0 #2e4669,0 16px 22px #09162ab3,inset 0 0 17px #fcebc84a}
 .word-weave-relay{max-width:460px;min-height:44px;margin:0 auto 11px;padding:10px 12px;border:1px solid #d0edd09e;border-radius:12px;background:linear-gradient(130deg,#476d75,#4b567c);color:#efffd7;text-align:center;font-size:11px;line-height:1.55;font-weight:850;overflow-wrap:anywhere;box-shadow:inset 0 2px #edfff025,0 4px 0 #213950}
 .word-weave-relay[hidden]{display:none}
 .word-feedback[data-weave="true"]{background:linear-gradient(130deg,#556f79,#5a6583);border-color:#fff0b2;color:#fff6d1;font-weight:850;overflow-wrap:anywhere}

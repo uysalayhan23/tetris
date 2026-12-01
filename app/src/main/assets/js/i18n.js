@@ -55,6 +55,8 @@
     'words.foundWeave':['✣ {word} = {meaning} · Dikey Çift Işın! +{echo} Yankı ve +{weave} Dokuma puanı!','✣ {word} = {meaning} · Vertical Moon Weave! +{echo} Echo and +{weave} Weave points!'],
     'words.weaveRelay':['✧ Ay Dokuması Rölesi: sıradaki ipucundaki kelimeyi yatay kur, +60 puan!','✧ Moon Weave Relay: spell the next clue word horizontally for +60 points!'],
     'words.foundRelay':['✧ {word} = {meaning} · Ay Dokuması Rölesi +{relay} puan!','✧ {word} = {meaning} · Moon Weave Relay +{relay} points!'],
+    'words.weaveBridge':['✦ Ay Dokuması Üçlü Kapı: sıradaki ipucundaki kelimeyi dikey kur, +30 puan!','✦ Moon Weave Gate: spell the next clue word vertically for +30 points!'],
+    'words.foundBridge':['✦ {word} = {meaning} · Ay Dokuması Üçlü Kapı +{bridge} puan!','✦ {word} = {meaning} · Moon Weave Gate +{bridge} points!'],
     'words.prismEcho':['✣ Ay Prizması Yankısı: {n} harf içinde yatay +80; dikey Çift Işın +120 puan!','✣ Moon Prism Echo: within {n} letters, horizontal +80 or vertical Moon Weave +120 points!'],
     'words.finished':['Üç sözcük tamamlandı! Yeni kademe açıldı.','Three words complete! A new stage is unlocked.'],
     'words.lost':['Tahta doldu. Kelimeleri yeniden deneyebilirsin.','The board filled up. Try the words again.'],

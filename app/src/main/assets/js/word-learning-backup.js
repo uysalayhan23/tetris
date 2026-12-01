@@ -103,8 +103,15 @@
     if(values.some(value=>value!==null&&value.length>MAX_LENGTH))bad();
     try{
       recover(storage);
-      const previous={};for(const key of KEYS){previous[key]=storage.getItem(key);if(previous[key]!==null&&typeof previous[key]!=='string')bad();}
-      storage.setItem(JOURNAL,JSON.stringify({version:1,previous}));
+      const previous={};for(const key of KEYS){
+        previous[key]=storage.getItem(key);
+        if(previous[key]!==null&&(typeof previous[key]!=='string'||previous[key].length>MAX_LENGTH))bad();
+      }
+      // Do not begin a transaction if its undo record itself exceeds the
+      // size accepted by recover(): otherwise a restart could strand a journal.
+      const journal=JSON.stringify({version:1,previous});
+      if(journal.length>MAX_LENGTH*3)bad();
+      storage.setItem(JOURNAL,journal);
       for(let i=0;i<KEYS.length;i++){
         if(values[i]===null)storage.removeItem(KEYS[i]);else storage.setItem(KEYS[i],values[i]);
       }
