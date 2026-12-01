@@ -3,10 +3,10 @@ const assert=require('node:assert/strict');
 const Engine=require('../app/src/main/assets/js/engine.js');
 const Trials=require('../app/src/main/assets/js/moon-trials.js');
 
-test('ten daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
-  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring','twin-well']);
-  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09'];
-  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,10);
+test('eleven daily Moon Temple trials are deterministic, distinct and checkpoint-compatible',()=>{
+  assert.deepEqual(Trials.IDS,['frost-gate','aurora-garden','prism-bloom','moon-bridge','lantern-turn','lantern-bloom','mirror-echo','moon-well','well-spring','twin-well','frost-relay']);
+  const days=['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06','2026-12-07','2026-12-08','2026-12-09','2026-12-10'];
+  assert.equal(new Set(days.map(day=>Trials.forDay(day).id)).size,11);
   assert.equal(Trials.forDay(days[0]).id,Trials.forDay(days[0]).id);
   assert.throws(()=>Trials.forDay('not-a-day'),/date/i);
   assert.throws(()=>Trials.make('unknown'),/trial/i);
@@ -14,7 +14,7 @@ test('ten daily Moon Temple trials are deterministic, distinct and checkpoint-co
     const fixture=Trials.make(id);
     assert.equal(fixture.initialBoard.length,20);
     assert.ok(fixture.initialBoard.every(row=>row.length===10));
-    assert.ok(fixture.initialBoard.slice(0,id==='twin-well'?13:id==='well-spring'?14:['lantern-bloom','mirror-echo'].includes(id)?15:id==='moon-well'?16:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
+    assert.ok(fixture.initialBoard.slice(0,['twin-well','frost-relay'].includes(id)?13:id==='well-spring'?14:['lantern-bloom','mirror-echo'].includes(id)?15:id==='moon-well'?16:id==='lantern-turn'?17:18).every(row=>row.every(cell=>cell===null)));
     assert.ok(Object.keys(fixture.objectives).length>=2,'each trial combines independent goals');
     const second=Trials.make(id);
     fixture.initialBoard[19][0]=null;
@@ -405,4 +405,71 @@ test('ten Moon Temple puzzles keep the old forty victories; Twin Wells survives 
   assert.equal(JSON.stringify(Trials.make('twin-well').objectives),objective);
   assert.ok(profiles.every(p=>p.wins>=1),`double-gate must be accessible under all real tick profiles: ${JSON.stringify(profiles)}`);
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TWIN_WELL_PRESSURE_REPORT '+JSON.stringify({oldWins:45,oldAttempts:45,profiles}));
+});
+
+test('Frost Lantern Relay sends the upper beam through a 90-degree lantern and then two wells',()=>{
+  const fixture=Trials.make('frost-relay');
+  assert.deepEqual(fixture.objectives,{targetPrisms:1,targetMirrors:1,targetLanterns:1,targetWells:2,targetBlooms:2,targetUnlocks:1});
+  assert.equal(fixture.initialBoard[17][6].well,true);
+  assert.equal(fixture.initialBoard[15][6].well,true);
+  assert.equal(fixture.initialBoard[15][7].lantern,true);
+  assert.equal(fixture.initialBoard[18][7].lit,true,'a second independent prism powers the upper lantern');
+  assert.equal(fixture.initialBoard[15][8].ice,2,'the unused lantern branch meets real two-hit ice');
+  assert.equal(fixture.initialBoard[19][6].mirror,'slash','the lower beam must still turn through a diagonal mirror');
+  assert.equal(fixture.initialBoard[13][6].locked,true);
+  const e=new Engine({seed:805,...fixture});e.start();
+  assert.ok(e.getLightSegments().some(s=>s.toX===7&&s.toY===15),'upper lantern is reached from below');
+  assert.ok(e.getLightSegments().some(s=>s.toX===6&&s.toY===15),'upper well receives one horizontal ray');
+  assert.ok(!e.getLightSegments().some(s=>s.toX===8&&s.toY===15),'two-hit ice must physically stop the wrong lantern branch');
+  e._spawn('O');e.active.x=0;e.hardDrop();
+  assert.deepEqual([e.prismsLit,e.mirrorsLit,e.lanternsLit,e.wellsCharged,e.bloomsGrown,e.locksOpened],[1,0,1,0,0,0]);
+  const restored=Engine.fromCheckpoint(e.exportCheckpoint());
+  restored._spawn('O');restored.active.x=3;restored.hardDrop();
+  assert.deepEqual([restored.prismsLit,restored.mirrorsLit,restored.lanternsLit,restored.wellsCharged,restored.bloomsGrown,restored.locksOpened],[1,1,1,2,2,1]);
+  assert.equal(restored.board[15][8].ice,2,'optical light must not silently break an ice block');
+  assert.equal(restored.board[19][8].locked,true,'decoy protects the bridge without counting as final seal');
+  assert.equal(restored.status,'won');
+});
+
+test('negative: an unlit lantern source keeps only the lower optical well charged',()=>{
+  const fixture=Trials.make('frost-relay');fixture.initialBoard[18][7].lit=false;
+  const e=new Engine({seed:807,...fixture});e.start();
+  e._spawn('O');e.active.x=0;e.hardDrop();e._spawn('O');e.active.x=3;e.hardDrop();
+  assert.equal(e.lanternsLit,0);
+  assert.equal(e.mirrorsLit,1);
+  assert.equal(e.wellsCharged,1);
+  assert.equal(e.bloomsGrown,1);
+  assert.equal(e.locksOpened,0);
+  assert.equal(e.status,'playing');
+});
+
+test('negative: frost on the lantern feeder blocks the upper well; thawing restores only the correct branch',()=>{
+  const fixture=Trials.make('frost-relay');fixture.initialBoard[16][7]={type:'J',ice:2};
+  const blocked=new Engine({seed:809,...fixture});blocked.start();
+  blocked._spawn('O');blocked.active.x=0;blocked.hardDrop();blocked._spawn('O');blocked.active.x=3;blocked.hardDrop();
+  assert.equal(blocked.lanternsLit,0);
+  assert.equal(blocked.wellsCharged,1);
+  assert.equal(blocked.bloomsGrown,1);
+  assert.equal(blocked.status,'playing');
+  const clear=Trials.make('frost-relay');clear.initialBoard[15][8]='J';
+  const open=new Engine({seed:811,...clear});open.start();
+  assert.ok(open.getLightSegments().some(s=>s.toX===8&&s.toY===15));
+  assert.ok(open.getLightSegments().some(s=>s.toX===9&&s.toY===15),'without ice the stray branch extends, proving frost is a real optical barrier');
+  assert.ok(!open.getLightSegments().some(s=>s.toX===6&&s.toY===14),'upper shutter still prevents the final beam before the lower confluence');
+});
+
+test('Frost Lantern Relay preserves older 50/50 Moon Temple novice seeds and survives actual pressure ticks',()=>{
+  const seeds=[17,43,97,149,257],old=Trials.IDS.slice(0,10).flatMap(id=>seeds.map(seed=>noviceTrial(id,seed,320)));
+  assert.equal(old.length,50);assert.equal(old.filter(run=>run.won).length,50);
+  const original=JSON.stringify(Trials.make('frost-relay').objectives);
+  const profiles=[{name:'normal',delay:320},{name:'hesitant',delay:360},{name:'heavy',delay:520}].map(profile=>{
+    const attempts=seeds.map(seed=>noviceTrial('frost-relay',seed,profile.delay));
+    assert.ok(attempts.some(r=>r.gravitySteps>0&&r.holdCount>0));
+    assert.ok(attempts.some(r=>r.mistakes>0));
+    return {...profile,wins:attempts.filter(r=>r.won).length,trials:attempts.length,
+      gravitySteps:attempts.reduce((total,r)=>total+r.gravitySteps,0)};
+  });
+  assert.equal(JSON.stringify(Trials.make('frost-relay').objectives),original);
+  assert.ok(profiles.every(p=>p.wins>=1),`players must have a route under each pressure profile: ${JSON.stringify(profiles)}`);
+  if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('FROST_RELAY_PRESSURE_REPORT '+JSON.stringify({oldWins:50,oldTrials:50,profiles}));
 });

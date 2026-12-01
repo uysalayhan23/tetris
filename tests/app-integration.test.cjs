@@ -105,6 +105,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('quest-list').innerHTML,/data-action="trial"/,'offline Moon Temple must be discoverable');
   assert.match(elements.get('quest-list').innerHTML,/data-action="trial" data-id="well-spring"/,'offline archive must offer the ninth mixed puzzle without waiting nine days');
   assert.match(elements.get('quest-list').innerHTML,/data-action="trial" data-id="twin-well"/,'all ten offline puzzles must be replayable in the archive');
+  assert.match(elements.get('quest-list').innerHTML,/data-action="trial" data-id="frost-relay"/,'frost optical relay must be available offline immediately');
   const savedCampaign=storage.get('crystal-kingdom-active-v1');
   let savedProgress=storage.get('crystal-kingdom-save-v1');
   action('trial');
@@ -115,6 +116,17 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('hud-progress').textContent,/(Buz|Kilit|Filiz|Kristal|Prizma|Fener)\s+\d+\s*\/\s*\d+.*\d+\s*\/\s*\d+/,'both independent goals must be named, not just numbered');
   elementEvents.get('setting-language:change')({target:{value:'en'}});
   assert.match(elements.get('hud-progress').textContent,/(Ice|Lock|Sprout|Crystal|Prism|Lantern)\s+\d+\s*\/\s*\d+/,'live status must translate without resetting the trial');
+  elementEvents.get('setting-language:change')({target:{value:'tr'}});
+  action('trial','frost-relay');
+  assert.equal(elements.get('screen-play').dataset.trial,'frost-relay');
+  assert.equal(elements.get('screen-play').dataset.seals,'6','six goals require the denser small-screen layout');
+  assert.match(elements.get('play-level-title').textContent,/Ay Donuk Fener Rölesi/);
+  assert.match(elements.get('hud-progress').textContent,/Prizma 0\/1.*Ayna 0\/1.*Fener 0\/1.*Kuyu 0\/2.*Filiz 0\/2.*Kilit 0\/1/);
+  assert.match(boardAttrs.get('aria-label'),/buz.*fener.*kuyu/i);
+  assert.match(coachElement.textContent,/fener.*buz.*üst.*kuyu/i);
+  elementEvents.get('setting-language:change')({target:{value:'en'}});
+  assert.match(elements.get('hud-progress').textContent,/Prism 0\/1.*Mirror 0\/1.*Lantern 0\/1.*Well 0\/2.*Sprout 0\/2.*Lock 0\/1/);
+  assert.match(boardAttrs.get('aria-label'),/ice.*lantern.*well/i);
   elementEvents.get('setting-language:change')({target:{value:'tr'}});
   action('trial','twin-well');
   assert.equal(elements.get('screen-play').dataset.trial,'twin-well');
@@ -235,6 +247,9 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(css,/\.moon-archive/,'nine replayable offline trials need thumb-sized buttons');
   assert.match(css,/\.restoration-fountain:before/,'final restoration needs a still moonlit spring ripple');
   assert.match(css,/data-trial="twin-well"/,'twin gates need a calm distinct board-frame cue');
+  assert.match(css,/data-trial="frost-relay"/,'frost lantern board needs a distinct nonanimated cue');
+  assert.match(css,/data-seals="6"/,'six independent goals must wrap on 320px screens');
   assert.match(css,/data-stage="5"\].*restoration-path:before/,'fifth-tier 2.5D water garden needs a second nonanimated reflection');
+  assert.match(css,/data-stage="5"\].*restoration-garden:before/,'final restoration should add a still frost blossom');
   assert.match(app,/cell\.charged\?'#d9ffeb'/,'charged well must remain visually distinguishable from closed shutter');
 });

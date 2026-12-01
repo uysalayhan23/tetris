@@ -137,6 +137,19 @@ test('Twin Moon Wells names two ordered optical gates in both languages without 
   assert.match(I18n.t('trial.twinWellCanvas','en'),/two.*well.*sequence/i);
 });
 
+test('Frost Lantern Relay speaks six distinct seals and explains the ice-blocked lantern branch',()=>{
+  const trial=MoonTrials.make('frost-relay');
+  assert.equal(I18n.t(trial.titleKey,'tr'),'Ay Donuk Fener Rölesi');
+  assert.equal(I18n.t(trial.titleKey,'en'),'Frost Lantern Relay');
+  const seals=MoonTrials.progress({prismsLit:1,mirrorsLit:1,lanternsLit:1,wellsCharged:1,bloomsGrown:1,locksOpened:0},trial.objectives);
+  assert.equal(I18n.trialProgress(seals,'tr'),'Prizma 1/1 · Ayna 1/1 · Fener 1/1 · Kuyu 1/2 · Filiz 1/2 · Kilit 0/1');
+  assert.equal(I18n.trialProgress(seals,'en'),'Prism 1/1 · Mirror 1/1 · Lantern 1/1 · Well 1/2 · Sprout 1/2 · Lock 0/1');
+  assert.match(I18n.coach(null,'tr',trial.id),/fener.*buz.*üst.*kuyu/i);
+  assert.match(I18n.coach(null,'en',trial.id),/lantern.*ice.*upper.*well/i);
+  assert.match(I18n.t('trial.frostRelayCanvas','tr'),/buz.*fener.*kuyu/i);
+  assert.match(I18n.t('trial.frostRelayCanvas','en'),/ice.*lantern.*well/i);
+});
+
 test('four difficult combo stages expose the current chain; level 91 retains its long-lines goal',()=>{
   for(const id of [44,58,79,86]){
     const stage=LEVELS[id-1];

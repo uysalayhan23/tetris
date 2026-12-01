@@ -181,3 +181,26 @@ Başlangıç canlı `main` SHA **fe4a34ae0712477c9e8ca8263930ce2c34eccf26**, tre
 **Test-first RED→GREEN:** Günlük döngüde on eşsiz bulmaca, iki sıralı kapı ve kontrol noktasından devam etme, üst yatay kaynağı kapatınca yalnız alt kuyu+bir filizin etkinleşmesi, alt yatay kaynağı kapatınca hiçbir kuyunun/filizin/üst kilidin geçmemesi, bağımsız sahte kilit ve gerçek 7-bag + `tick`/HOLD/yanlış dokunuş izleri. Eski sekiz bulmaca **40/40**, dokuzuncu **5/5**; toplam önceki dokuz **45/45** korunur. Yeni çift-kuyu beş seed × 3 gerçek zaman profili: 320ms **5/5**, 360ms **5/5**, 520ms **5/5**; gözlenen yerçekimi adımı sırasıyla **20 / 24 / 38**. Bu profiller çözümü bilen botlardır, insan başarısı değildir. Yeni TR/EN `Ay Rehberi`, 5 mühürlü `aria-live` alanı, 320px Arşiv erişimi ve hareketsiz ikinci sedef su yansıması eklendi; mevcut kayıt şeması ve hedefler değişmedi.
 
 **Denge dondurma doğrulaması:** Normal 12-bag **684/696**, özel **504/504**, temkinli normal **168/174**, temkinli özel **126/126**, düşük beceri normal **88/116**, düşük beceri özel **126/126**, 44/58/79/86 combo2 + 91 satır12 odak tıklama botu **13/60**, ayrı 320px kaydırma botu **14/60**. Hedefler yalnız bot başarısı nedeniyle düşürülmedi. Tam Node **96/96 PASS**. Gerçek Android/TalkBack/Chromium görsel kalite/APK **NOT_RUN**.
+
+## On dördüncü doğrulama: Ay Donuk Fener Rölesi, iki ışık kuyusu ve gerçek buz yalıtımı
+
+Canlı başlangıç `main` SHA **54076b8f985e1666c3afb0e2eb50e5f8b643c4b4**, tree **2c45d22bce6bba6ff69fdac36bfc78397ddec198**, parent **fe4a34ae0712477c9e8ca8263930ce2c34eccf26**; 2026-12-01 **06:59 TRT** saatlik koşu tamamlanmış, otomasyon ve `main` yerel doğrulamada yerinde duruyordu. Önceki **96/96** test temizdi; tüm 100 bölümün kimliği, ödülü, kayıt şeması ve görev hedefi değiştirilmeden saklandı.
+
+On birinci çevrimdışı/Arşiv **Ay Donuk Fener Rölesi** (`frost-relay`) alışılmış düz yolun yerine **dört farklı optik olayın sırasını** zorunlu kılar:
+
+1. Önceden aydınlanmış bağımsız üst prizma, dolu hücre zinciri boyunca `◈` feneri dikey besler. Fener 90° iki yana döner; sağdaki `ice:2` hücresinde ışın kesilir, soldaki ışın üst kuyunun yatay eksenine ulaşır.
+2. Oyuncu iki gerçek `O` yerleşimiyle sol prizmayı açar, orta köprüyü tamamlar, `╱` aynayı besler ve alttaki `◎` kuyuda yatay+dikey ışığı birleştirir. Karanlık kuyu ileri ışın sızdırmaz.
+3. İlk `◎` kuyunun şarjlı dikey ışığı, üst kuyunun önceden bekleyen fener ışığıyla buluşur. İkinci kuyu şarj olmadan üst filiz/kilit açılamaz. Alt kuyu önündeki filiz, aşama sırasının ayrı görünür teyididir.
+4. Gerçek motorun bağımsız `targetPrisms:1`, `targetMirrors:1`, `targetLanterns:1`, `targetWells:2`, `targetBlooms:2`, `targetUnlocks:1` alanları **altı farklı mühür** olarak tamamlanır. Buz yalnız ışık yalıtımıdır: ışığın kendisi iki kat buz dayanıklılığını silemez.
+
+**Test-first pozitif/negatif:** İki yerleştirme ve `version:1` eski checkpoint üzerinden gerçek `Engine.fromCheckpoint` kazanımı; üst prizmayı söndürünce **yalnız 1/2 kuyu ve 1/2 filiz**, fener besleyicisine `ice:2` eklenince **kapalı üst kuyu**, sağdaki gerçek `ice:2` çıkarılınca ise yalnız **yanlış ışın kolunun fiziksel devamı**, kapalı kuyudan üst kilide kısa yol yok. İlk on bulmacanın beşer seed'i **50/50** korunur: ilk sekiz **40/40**, dokuzuncu **5/5**, onuncu **5/5**. Yeni görevin üç gecikmeli gerçek `tick`+HOLD+yanlış yön profili:
+
+| Sentetik düşük beceri profili | Gecikme | Kazanım | Yerçekimi adımı |
+| --- | ---: | ---: | ---: |
+| Olağan | 320 ms | **5/5** | 20 |
+| Temkinli | 360 ms | **5/5** | 24 |
+| Ağır zaman baskısı | 520 ms | **5/5** | 38 |
+
+Altı TR/EN adlandırılmış `aria-live` mühür, fener-buz-kuyu yönlü Ay Rehberi ve Canvas ekran okuyucu etiketi, 320px altı hedef satırının sarılması, son restorasyon evresinde GPU yükü/animasyon/harici doku gerektirmeyen hareketsiz sedef-buz çiçeği sanal DOM/CSS testinde doğrulandı; gerçek cihaz görsel/TalkBack testi **NOT_RUN**.
+
+**Değişmeyen kampanya denge tabanı:** 12-bag normal **684/696**, özel **504/504**, temkinli zamanlı normal **168/174**, zamanlı özel **126/126**, düşük beceri normal **88/116**, düşük beceri özel **126/126**. Bölüm 44/58/79/86 hedefi hâlâ **combo2**, bölüm 91 **12 satır**; tıklama botu **13/60**, 320px kaydırma botu **14/60**. Bunlar **insan kazanım oranı değildir** ve hedefleri düşürmek için gerekçe sayılamaz. Tam `CRYSTAL_BALANCE_REPORT=1 node --test tests/*.cjs` **101/101 PASS**, negatifler dahil sıfır başarısızlık. GitHub Actions kullanılmadı, saatlik otomasyon değiştirilmedi; Android SDK/Gradle/gerçek WebView/TalkBack/APK QA **NOT_RUN**.

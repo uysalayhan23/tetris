@@ -127,6 +127,10 @@
     const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal',targetWells:'trial.wellSeal'};
     return Object.keys(trial.objectives).map(key=>t(keys[key])).join(' + ');
   }
+  function trialBoardLabel(){
+    const special={'frost-relay':'trial.frostRelayCanvas','twin-well':'trial.twinWellCanvas','well-spring':'trial.wellGateCanvas'};
+    return t(special[trial?.id]||'trial.canvas');
+  }
   function startTrial(id){
     if(!trial&&engine)persistActive();
     trial=id?CrystalMoonTrials.make(id):CrystalMoonTrials.forDay(store.state.daily.day||new Date().toISOString().slice(0,10));
@@ -135,7 +139,7 @@
     previousStatus='playing';hideModal();
     $('play-level-title').textContent=t(trial.titleKey);$('hud-goal').textContent=trialLabel();
     if($('play-chapter'))$('play-chapter').textContent=t('trial.name');
-    $('game-canvas')?.setAttribute('aria-label',t(trial.id==='twin-well'?'trial.twinWellCanvas':trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'));
+    $('game-canvas')?.setAttribute('aria-label',trialBoardLabel());
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
@@ -246,7 +250,7 @@
     if(screenName==='map')map();
     if(screenName==='kingdom')kingdom();
     if(screenName==='quests')quests();
-    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',t(trial?(trial.id==='twin-well'?'trial.twinWellCanvas':trial.id==='well-spring'?'trial.wellGateCanvas':'trial.canvas'):'play.board'));updateCoach();draw();}
+    if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',trial?trialBoardLabel():t('play.board'));updateCoach();draw();}
   }
   $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
