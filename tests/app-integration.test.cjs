@@ -8,7 +8,7 @@ const assets = path.resolve(__dirname, '../app/src/main/assets');
 test('all offline UI assets and seven screens are bundled locally', () => {
   const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
   for (const screen of ['home','map','play','kingdom','quests','settings','words']) assert.match(html, new RegExp(`id="screen-${screen}"`));
-  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-pronunciation','app']) {
+  for (const js of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','app']) {
     assert.match(html, new RegExp(`src="js/${js}\\.js"`));
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
@@ -44,7 +44,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     window:{scrollTo:noOp}, URL:{createObjectURL:()=>'',revokeObjectURL:noOp}, Blob:class {},
   });
   context.window=context;
-  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-pronunciation','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
+  for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','app']) vm.runInContext(fs.readFileSync(path.join(assets,'js',`${name}.js`),'utf8'),context,{filename:name+'.js'});
   function action(name,id) {
     const target={disabled:false,dataset:{action:name,id},closest:()=>target};
     listeners.click({target});
@@ -167,6 +167,10 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const priorCampaign=storage.get('crystal-kingdom-active-v1');
   const priorProgress=storage.get('crystal-kingdom-save-v1');
   action('words');
+  assert.ok(elements.get('word-backup-panel'),'learning backup panel is present');
+  assert.equal(elements.get('word-backup-export').hidden,false);
+  assert.equal(elements.get('word-backup-import').hidden,false);
+  assert.equal(elements.get('word-lesson-recap').hidden,true,'unfinished words must not reveal the answer sheet');
   assert.equal(masteryAttrs.get('aria-pressed'),'false','day-spaced memory must never track without explicit opt-in');
   assert.match(elements.get('word-mastery-map').innerHTML,/data-master-stage="5"/,'mastery garden maps all five learning tiers');
   assert.match(elements.get('word-daily-quests').innerHTML,/0\/2/,'new offline study quests begin with zero progress');
@@ -206,6 +210,11 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('word-slots').textContent,/CAT/,'optional hint reveals correct spelling');
   action('word-drop');
   assert.ok(storage.has('crystal-word-rain-v1'),'word puzzle must checkpoint separately');
+  let exportedLearning='';
+  context.window.AndroidGame={exportWordBackup:json=>{exportedLearning=json;}};
+  action('word-backup-export');
+  assert.match(exportedLearning,/"format":"crystal-word-learning"/,'Android SAF should receive only a learning-specific JSON document');
+  assert.doesNotMatch(exportedLearning,/"format":"crystal-kingdom"|"coins":/,'word backup must not collect campaign coins');
   const wordState=JSON.parse(storage.get('crystal-word-rain-v1'));
   assert.equal(wordState.sessions.en.language,'en');
   action('word-lang','tr');
@@ -321,11 +330,14 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
     action('word-drop');placed.add(lane);
   }
   assert.match(elements.get('word-progress').textContent,/1\s*\/\s*1/,'the correct word must actually be reconstructed');
+  assert.equal(elements.get('word-lesson-recap').hidden,false,'a genuine winning path should reveal its offline lesson recap');
+  assert.match(elements.get('word-lesson-recap-items').innerHTML,/BAHÇE.*GARDEN.*BAH-ÇE/,'review recap teaches meaning and locally packed reading guidance');
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).records.tr.BAHÇE.level,2,'real practice should schedule a longer next interval');
   assert.match(elements.get('word-next-review').textContent,/gün sonra/i,'finishing review must announce a later date, not a reward claim');
   assert.equal(storage.has('crystal-word-review-v1'),false,'successful review must clear the temporary practice snapshot');
   assert.equal(elements.get('word-review-start').hidden,true,'review is no longer due today');
   action('word-review-return');
+  assert.equal(elements.get('word-lesson-recap').hidden,true,'returning to an active lesson must hide the completed review answer');
   assert.equal(elements.get('word-stagebar').dataset.stage,'5');
   assert.equal(storage.get('crystal-word-rain-v1'),lesson,'returning from review must restore the untouched main lesson');
   const pending=JSON.parse(storage.get('crystal-word-rain-v1'));
@@ -373,6 +385,20 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('words');
   assert.equal(elements.get('word-mastery-toggle').textContent.includes('aç'),true,'corrupt optional mastery must reset to opt-out without blocking game');
   assert.equal(storage.get('crystal-kingdom-active-v1'),campaignBeforeCorrupt,'foreign mastery data may not corrupt campaign');
+  const beforeLearning=storage.get('crystal-word-rain-v1');
+  context.window.importWordLearningBackup('not-json');
+  assert.equal(storage.get('crystal-word-rain-v1'),beforeLearning,'invalid backup must never overwrite current lessons');
+  context.window.importWordLearningBackup(exportedLearning);
+  assert.match(elements.get('modal-actions').innerHTML,/data-action="word-backup-confirm"/,'the player must explicitly confirm a destructive restore');
+  assert.equal(storage.get('crystal-word-rain-v1'),beforeLearning,'previewing a valid backup must be read-only');
+  action('word-backup-cancel');
+  assert.equal(storage.get('crystal-word-rain-v1'),beforeLearning,'cancel must keep the old progress');
+  context.window.importWordLearningBackup(exportedLearning);
+  action('word-backup-confirm');
+  assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).language,'en','confirmed import restores the original learning slot');
+  assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).enabled,true,'confirmed import also restores consented learning history');
+  assert.equal(storage.has('crystal-word-import-journal-v1'),false,'successful import cleans up crash-recovery journal');
+  assert.equal(storage.get('crystal-kingdom-active-v1'),campaignBeforeCorrupt,'restoring learning must not touch the campaign');
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -382,6 +408,13 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   const wordCss=fs.readFileSync(path.join(assets,'css','word-rain.css'),'utf8');
   assert.match(source,/id="word-achievement-garden"/,'achievements must be included in the offline document');
   assert.match(source,/id="word-guide"/,'instructions must remain bundled for offline readers');
+  assert.match(source,/id="word-backup-panel"/,'learning backup controls must be packaged for offline Android');
+  assert.match(source,/id="word-lesson-recap"/,'successful word lessons need a bundled offline teaching recap');
+  assert.match(wordCss,/@media\(max-width:360px\).*word-recap-items/s,'the completed lesson recap must wrap on narrow screens');
+  assert.match(wordCss, /word-backup-action\{[^}]*min-height:48px/s,'small screen backup buttons must offer a thumb-sized hit target');
+  const android=fs.readFileSync(path.resolve(assets,'../java/com/uysalayhan/kristalkralligi/MainActivity.kt'),'utf8');
+  assert.match(android,/fun exportWordBackup\(json: String\)/,'native SAF must expose a separately named learning export');
+  assert.match(android,/kristal-kralligi-kelimeler-v1\.json/,'the word export must not overwrite the campaign filename');
   assert.match(wordCss,/@media\(max-width:360px\).*word-daily-quest/s,'daily goals must wrap below a 320px phone');
   assert.match(source,/id="word-prism-echo"[^>]*aria-live="polite"/,'the temporary prism echo must be readable without color perception');
   assert.match(wordCss,/word-mastery-panel\[data-growth="3"\]/,'learning should visibly restore the word garden through a third still tier');

@@ -81,13 +81,28 @@ class MainActivity : Activity() {
     inner class GameBridge {
         @JavascriptInterface
         fun exportBackup(json: String) {
+            requestExport(json, "kristal-kralligi-yedek.json")
+        }
+
+        /** Separate SAF document name; the learning file never becomes a campaign backup. */
+        @JavascriptInterface
+        fun exportWordBackup(json: String) {
+            if (json.length > 60_000 || !json.startsWith("{\"format\":\"crystal-word-learning\"")) return
+            requestExport(json, "kristal-kralligi-kelimeler-v1.json")
+        }
+
+        private fun requestExport(json: String, filename: String) {
             if (json.length > 4_000_000) return
             runOnUiThread {
+                if (exportBytes != null) {
+                    Toast.makeText(this@MainActivity, "Önce açık dosya seçimini tamamlayın", Toast.LENGTH_SHORT).show()
+                    return@runOnUiThread
+                }
                 exportBytes = json.toByteArray(StandardCharsets.UTF_8)
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
-                    putExtra(Intent.EXTRA_TITLE, "kristal-kralligi-yedek.json")
+                    putExtra(Intent.EXTRA_TITLE, filename)
                 }
                 try { startActivityForResult(intent, exportRequest) }
                 catch (_: ActivityNotFoundException) {

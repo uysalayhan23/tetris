@@ -18,6 +18,8 @@
   let wordGame=null,wordShowHint=false,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false;
   let reviewMemoKey='',reviewMemoGame=null;
+  let pendingWordImport=null;
+  try{CrystalWordLearningBackup.recover(store.storage);}catch(_){/* Do not guess or erase learning records if a damaged journal cannot be recovered. */}
   function loadWordProgress(){
     try{
       const raw=store.storage?.getItem(WORD_KEY);
@@ -235,6 +237,16 @@
     if($('word-review-return')){$('word-review-return').hidden=!wordPractice;$('word-review-return').textContent=t('words.reviewReturn');}
     if($('word-pronounce')){$('word-pronounce').textContent=t('words.pronounce');$('word-pronounce').disabled=!s.target;}
     if($('word-pronunciation'))$('word-pronunciation').hidden=!wordPronShown;
+    const lessonRecap=$('word-lesson-recap');
+    if(lessonRecap){
+      lessonRecap.hidden=s.status!=='won';
+      lessonRecap.setAttribute('aria-label',t('words.recapTitle'));
+      if(!lessonRecap.hidden&&$('word-lesson-recap-items')){
+        const entries=s.targets.map(target=>`<article class="word-recap-item" role="listitem"><strong>${html(target.word)}</strong><span>${html(target.translation)}</span><small>${html(CrystalWordPronunciation.guide(s.language,target.word)||'')}</small></article>`).join('');
+        if($('word-lesson-recap-items').innerHTML!==entries)$('word-lesson-recap-items').innerHTML=entries;
+      }
+    }
+    if($('word-recap-title'))$('word-recap-title').textContent=t('words.recapTitle');
     if($('word-mastery-toggle')){
       $('word-mastery-toggle').setAttribute('aria-pressed',String(wordMastery.enabled));
       $('word-mastery-toggle').textContent=t(wordMastery.enabled?'words.masteryToggleOn':'words.masteryToggleOff');
@@ -256,6 +268,9 @@
     const badgeMarkup=garden.badges.map(b=>`<span class="word-garden-badge" role="listitem" data-badge="${b.id}" data-unlocked="${b.unlocked}">${b.unlocked?'◆':'◇'} ${html(t('words.badge'+({first:'First',three:'Three',firstReview:'FirstReview',masterStage:'MasterStage'}[b.id])))}</span>`).join('');
     if($('word-garden-badges')&&$('word-garden-badges').innerHTML!==badgeMarkup)$('word-garden-badges').innerHTML=badgeMarkup;
     for(const [id,key] of [['word-daily-title','words.dailyQuests'],['word-badges-title','words.badgeCabinet'],['word-garden-note','words.gardenNoRewards'],['word-guide-title','words.guideTitle'],['word-guide-body','words.guideBody']]){
+      if($(id)&&$(id).textContent!==t(key))$(id).textContent=t(key);
+    }
+    for(const [id,key] of [['word-backup-title','words.backupTitle'],['word-backup-note','words.backupNote'],['word-backup-export','words.backupExport'],['word-backup-import','words.backupImport']]){
       if($(id)&&$(id).textContent!==t(key))$(id).textContent=t(key);
     }
     if($('word-mastery-map')){
@@ -471,6 +486,11 @@
       case 'word-next-stage':if(wordGame?.getState().status==='won')return enterWords(wordLanguage,Math.min(CrystalWordRain.MAX_STAGE,wordStage+1),true);return;
       case 'word-hint':case 'word-left':case 'word-right':case 'word-down':case 'word-drop':case 'word-bomb-switch':return wordAction(action);
       case 'word-mastery-toggle':wordMastery.setEnabled(!wordMastery.enabled);if(!wordMastery.enabled)clearWordReview();saveWordMastery();return renderWords();
+      case 'word-backup-export':return exportWordBackup();
+      case 'word-backup-import':return $('word-backup-file-input')?.click();
+      case 'word-backup-cancel':pendingWordImport=null;hideModal();return;
+      case 'word-backup-close':hideModal();return;
+      case 'word-backup-confirm':return confirmWordImport();
       case 'word-review-start':return startWordReview();
       case 'word-review-return':return returnToWordLesson();
       case 'word-pronounce':return pronounceWord();
@@ -490,8 +510,52 @@
     }draw();persistActive();
   }
   function exportSave(){const json=store.exportSave();if(window.AndroidGame?.exportBackup)return window.AndroidGame.exportBackup(json);const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='kristal-kralligi-yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function exportWordBackup(){
+    try{
+      if(wordGame)saveWordProgress();
+      const raw=store.storage?.getItem(REVIEW_KEY);
+      const review=wordPractice&&['playing','paused'].includes(wordGame?.getState().status)?
+        {version:1,language:wordPractice.language,word:wordPractice.word,stage:wordPractice.stage,checkpoint:wordGame.toCheckpoint()}:
+        raw?JSON.parse(raw):null;
+      const json=CrystalWordLearningBackup.create({
+        progress:{version:1,language:wordLanguage,unlocked:{...wordUnlocked},sessions:{...wordSessions}},
+        mastery:wordMastery.toCheckpoint(),review
+      });
+      if(window.AndroidGame?.exportWordBackup)return window.AndroidGame.exportWordBackup(json);
+      const url=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');
+      a.href=url;a.download='kristal-kralligi-kelimeler-v1.json';a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(_){showModal(t('words.backupSaveError'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
+  }
+  window.importWordLearningBackup=json=>{
+    pendingWordImport=null;
+    try{
+      pendingWordImport=CrystalWordLearningBackup.parse(json);
+      showModal(t('words.backupConfirmTitle'),t('words.backupConfirmBody'),[
+        [t('words.backupConfirm'),'word-backup-confirm'],[t('words.backupCancel'),'word-backup-cancel','secondary-button']]);
+    }catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
+  };
+  function confirmWordImport(){
+    if(!pendingWordImport)return;
+    const data=pendingWordImport;pendingWordImport=null;
+    try{CrystalWordLearningBackup.install(store.storage,data);}
+    catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);return;}
+    wordGame=null;wordPractice=null;wordObservedScore=0;reviewMemoKey='';reviewMemoGame=null;
+    wordLanguage=data.progress.language;wordUnlocked={...data.progress.unlocked};wordSessions={...data.progress.sessions};
+    wordMastery=CrystalWordMastery.fromCheckpoint(data.mastery);
+    hideModal();enterWords(wordLanguage);
+    showModal(t('words.backupLoadedTitle'),t('words.backupLoadedBody'),[[t('words.backupCancel'),'word-backup-close']]);
+  }
   window.importGameBackup=json=>{try{store.importSave(json);refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);}catch(e){showModal(t('modal.saveError'),locale.backupError(e.message,store.state.settings.language),[[t('modal.close'),'settings']]);}};
   $('save-file-input')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1048576){showModal(t('modal.large'),t('modal.largeHint'),[[t('modal.close'),'settings']]);return;}window.importGameBackup(await f.text());e.target.value='';});
+  $('word-backup-file-input')?.addEventListener('change',async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    try{
+      if(f.size>CrystalWordLearningBackup.MAX_LENGTH)throw new RangeError('Too large');
+      window.importWordLearningBackup(await f.text());
+    }catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
+    e.target.value='';
+  });
   document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item&&!item.disabled)act(item.dataset.action,item);});
   $('hud-progress')?.setAttribute('role','status');
   $('hud-progress')?.setAttribute('aria-live','polite');
@@ -524,7 +588,7 @@
     if(action){e.preventDefault();act(action);}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
-  window.gameBack=()=>{if(modalOpen){hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
+  window.gameBack=()=>{if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
   function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordGame?.getState().status==='playing'){wordGame.tick(dt);observeWordLearning();renderWords();if(Date.now()-lastWordSaveAt>750)saveWordProgress();}requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();

@@ -1,0 +1,101 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const Words=require('../app/src/main/assets/js/word-rain.js');
+const Mastery=require('../app/src/main/assets/js/word-mastery.js');
+const Backup=require('../app/src/main/assets/js/word-learning-backup.js');
+
+const t0=Date.UTC(2026,11,1,8);
+const KEYS=['crystal-word-rain-v1','crystal-word-mastery-v1','crystal-word-review-v1'];
+const JOURNAL='crystal-word-import-journal-v1';
+const clone=x=>JSON.parse(JSON.stringify(x));
+function sample(){
+  const progress={version:1,language:'en',unlocked:{en:1,tr:1},sessions:{
+    en:Words.create({language:'en',seed:77}).toCheckpoint(),
+    tr:Words.create({language:'tr',seed:17}).toCheckpoint()}};
+  const memory=Mastery.create();memory.setEnabled(true);
+  assert.equal(memory.study('en','CAT',t0),true);
+  assert.equal(memory.study('tr','BAL',t0),true);
+  const review={version:1,language:'en',word:'CAT',stage:1,
+    checkpoint:Words.create({language:'en',stage:1,practiceWord:'CAT',seed:9}).toCheckpoint()};
+  return {progress,mastery:memory.toCheckpoint(),review};
+}
+function storage(initial={}){
+  const data=new Map(Object.entries(initial));let failKey=null;
+  return {data,getItem:k=>data.get(k)||null,setItem(k,value){if(k===failKey){failKey=null;throw new Error('quota');}data.set(k,String(value));},
+    removeItem:k=>data.delete(k),failOnce:k=>{failKey=k;}};
+}
+
+test('separate versioned Word Rain backup round-trips lessons, SRS and a real paused review',()=>{
+  const original=sample();
+  const json=Backup.create(original);
+  const data=JSON.parse(json);
+  assert.equal(data.format,'crystal-word-learning');assert.equal(data.version,1);
+  assert.ok(json.length<Backup.MAX_LENGTH);
+  assert.deepEqual(Backup.parse(json),original);
+  const copy=Backup.parse(json);
+  copy.progress.sessions.en.board[0][0]='C';
+  assert.equal(original.progress.sessions.en.board[0][0],null,'backup reader may never alias the live board');
+  assert.equal(copy.review.checkpoint.practiceWord,'CAT');
+});
+
+test('negative: invalid format, foreign campaign data, extra fields and forged word/SRS/review state are rejected atomically',()=>{
+  const fixture=sample(),good=JSON.parse(Backup.create(fixture));
+  for(const broken of [
+    {...good,format:'crystal-kingdom'},
+    {...good,version:2},
+    {...good,extra:{coins:9000}},
+    {...good,learning:{...good.learning,coins:200}},
+    {...good,learning:{...good.learning,progress:{...fixture.progress,unlocked:{en:6,tr:1}}}},
+    {...good,learning:{...good.learning,progress:{...fixture.progress,sessions:{en:{...fixture.progress.sessions.en,language:'tr'},tr:null}}}},
+    {...good,learning:{...good.learning,progress:{...fixture.progress,sessions:{en:{...fixture.progress.sessions.en,practiceWord:'CAT'},tr:null}}}},
+    {...good,learning:{...good.learning,mastery:{...fixture.mastery,records:{en:{CAT:{level:9,lastAt:t0,dueAt:t0}},tr:{}}}}},
+    {...good,learning:{...good.learning,review:{...fixture.review,word:'DOG'}}},
+    {...good,learning:{...good.learning,review:{...fixture.review,checkpoint:{...fixture.review.checkpoint,status:'won'}}}},
+  ])assert.throws(()=>Backup.parse(JSON.stringify(broken)),/backup/i);
+  assert.throws(()=>Backup.parse('x'.repeat(Backup.MAX_LENGTH+1)),/backup/i);
+  assert.throws(()=>Backup.parse(JSON.stringify({format:'crystal-kingdom',state:{version:1}})),/backup/i);
+});
+
+test('negative: mastery belonging to an unplayed locked stage cannot be imported',()=>{
+  const fixture=sample(),m=Mastery.fromCheckpoint(fixture.mastery);
+  assert.equal(m.study('en','GARDEN',t0),true);
+  fixture.mastery=m.toCheckpoint();
+  assert.throws(()=>Backup.create(fixture),/backup/i);
+});
+
+test('confirmed import writes only three optional learning records and never campaign rewards',()=>{
+  const fixture=sample(),s=storage({'crystal-kingdom-save-v1':'campaign marker',
+    'crystal-kingdom-active-v1':'active campaign marker'});
+  assert.equal(Backup.install(s,Backup.parse(Backup.create(fixture))),true);
+  assert.equal(s.data.get('crystal-kingdom-save-v1'),'campaign marker');
+  assert.equal(s.data.get('crystal-kingdom-active-v1'),'active campaign marker');
+  assert.equal(s.data.has(JOURNAL),false);
+  assert.equal(JSON.parse(s.data.get(KEYS[0])).sessions.en.language,'en');
+  assert.equal(JSON.parse(s.data.get(KEYS[1])).records.tr.BAL.level,1);
+  assert.equal(JSON.parse(s.data.get(KEYS[2])).checkpoint.practiceWord,'CAT');
+});
+
+test('import storage failure restores all previous slots, and restart recovers interrupted write-ahead journal',()=>{
+  const prior={};for(const key of KEYS)prior[key]=`old:${key}`;
+  const s=storage({...prior,'crystal-kingdom-save-v1':'untouched'});
+  s.failOnce(KEYS[1]);
+  assert.throws(()=>Backup.install(s,Backup.parse(Backup.create(sample()))),/backup/i);
+  for(const key of KEYS)assert.equal(s.data.get(key),prior[key]);
+  assert.equal(s.data.has(JOURNAL),false);
+  const journal={version:1,previous:prior};
+  s.data.set(JOURNAL,JSON.stringify(journal));s.data.set(KEYS[0],'half-imported-progress');
+  assert.equal(Backup.recover(s),true);
+  for(const key of KEYS)assert.equal(s.data.get(key),prior[key]);
+  assert.equal(s.data.has(JOURNAL),false);
+  assert.equal(s.data.get('crystal-kingdom-save-v1'),'untouched');
+  assert.equal(Backup.recover(s),false);
+});
+
+test('empty and opt-out histories remain private, valid and exportable without campaign data',()=>{
+  const p={version:1,language:'tr',unlocked:{en:1,tr:1},sessions:{en:null,tr:null}};
+  const fixture={progress:p,mastery:Mastery.create().toCheckpoint(),review:null};
+  assert.deepEqual(Backup.parse(Backup.create(fixture)),fixture);
+  const s=storage();Backup.install(s,fixture);
+  assert.equal(s.data.has(KEYS[2]),false,'no pending review means no leftover private practice');
+  assert.equal(JSON.parse(s.data.get(KEYS[1])).enabled,false);
+});
