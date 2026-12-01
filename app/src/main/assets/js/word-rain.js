@@ -1,17 +1,21 @@
 /* Kelime Yağmuru: offline one-letter falling-word puzzle, never tied to campaign saves. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalWordRain=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const WIDTH=8,HEIGHT=12,BOMB_AFTER=7,MAX_STAGE=3;
+  const WIDTH=8,HEIGHT=12,BOMB_AFTER=7,MAX_STAGE=5;
   const PACKS=Object.freeze({
     en:[
       [{word:'CAT',translation:'KEDİ'},{word:'SUN',translation:'GÜNEŞ'},{word:'DOG',translation:'KÖPEK'}],
       [{word:'BOOK',translation:'KİTAP'},{word:'TREE',translation:'AĞAÇ'},{word:'MOON',translation:'AY'}],
-      [{word:'APPLE',translation:'ELMA'},{word:'WATER',translation:'SU'},{word:'LIGHT',translation:'IŞIK'}]
+      [{word:'APPLE',translation:'ELMA'},{word:'WATER',translation:'SU'},{word:'LIGHT',translation:'IŞIK'}],
+      [{word:'BREAD',translation:'EKMEK'},{word:'HOUSE',translation:'EV'},{word:'RIVER',translation:'NEHİR'}],
+      [{word:'GARDEN',translation:'BAHÇE'},{word:'FLOWER',translation:'ÇİÇEK'},{word:'ORANGE',translation:'PORTAKAL'}]
     ],
     tr:[
       [{word:'BAL',translation:'HONEY'},{word:'KAR',translation:'SNOW'},{word:'GÜL',translation:'ROSE'}],
       [{word:'ELMA',translation:'APPLE'},{word:'KEDİ',translation:'CAT'},{word:'MASA',translation:'TABLE'}],
-      [{word:'KİTAP',translation:'BOOK'},{word:'KALEM',translation:'PENCIL'},{word:'GÜNEŞ',translation:'SUN'}]
+      [{word:'KİTAP',translation:'BOOK'},{word:'KALEM',translation:'PENCIL'},{word:'GÜNEŞ',translation:'SUN'}],
+      [{word:'DENİZ',translation:'SEA'},{word:'BULUT',translation:'CLOUD'},{word:'YAPRAK',translation:'LEAF'}],
+      [{word:'BAHÇE',translation:'GARDEN'},{word:'YAĞMUR',translation:'RAIN'},{word:'KELEBEK',translation:'BUTTERFLY'}]
     ]
   });
   // Keep the pocket dictionary compatible with older, updatable Android WebViews.
@@ -36,17 +40,20 @@
       this.board=Array.from({length:HEIGHT},()=>Array(WIDTH).fill(null));
       this._rng=(seed>>>0)||1;this.queue=queue?queue.slice():[];
       this.wordsSolved=0;this.score=0;this.missStreak=0;this.bombsEarned=0;this.bombsUsed=0;
+      this.combo=0;this.bestCombo=0;this.reviewDue=[];
       this.status='playing';this.elapsed=0;this.lastEvent=null;this.active=null;this._spawn();
     }
     _random(){this._rng=(Math.imul(1664525,this._rng)+1013904223)>>>0;return this._rng;}
+    _target(){return this.targets[this.wordsSolved]||this.targets[this.reviewDue[0]]||null;}
+    _bombThreshold(){const target=this._target();return target?Math.max(BOMB_AFTER,[...target.word].length+1):BOMB_AFTER;}
     _refill(){
-      const letters=[...this.targets[this.wordsSolved].word];
+      const letters=[...this._target().word];
       for(let i=letters.length-1;i>0;i--){const j=this._random()%(i+1);[letters[i],letters[j]]=[letters[j],letters[i]];}
       this.queue.push(...letters);
     }
     _spawn(){
       if(this.status!=='playing')return;
-      const bomb=this.missStreak>=BOMB_AFTER;
+      const bomb=this.missStreak>=this._bombThreshold();
       if(!bomb&&!this.queue.length)this._refill();
       const value=bomb?'💣':this.queue.shift();
       if(!bomb&&!this.queue.length)this._refill();
@@ -56,9 +63,10 @@
       this.active={kind:bomb?'bomb':'letter',value,x,y:0};
     }
     getState(){
-      return {language:this.language,stage:this.stage,targets:this.targets.map(item=>({...item})),target:this.targets[this.wordsSolved]?{...this.targets[this.wordsSolved]}:null,
-        board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=BOMB_AFTER?'💣':this.queue[0]||null,
+      return {language:this.language,stage:this.stage,targets:this.targets.map(item=>({...item})),target:this._target()?{...this._target()}:null,
+        board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,next:this.active?.kind==='bomb'?this.queue[0]||null:this.missStreak>=this._bombThreshold()?'💣':this.queue[0]||null,
         wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,
+        combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),reviewing:this.wordsSolved===this.targets.length&&this.reviewDue.length>0,bombThreshold:this._target()?this._bombThreshold():BOMB_AFTER,
         status:this.status,lastEvent:this.lastEvent?{...this.lastEvent}:null};
     }
     _free(x,y){return x>=0&&x<WIDTH&&y>=0&&y<HEIGHT&&!this.board[y][x];}
@@ -78,7 +86,7 @@
           }
         }
       }
-      const current=this.targets[this.wordsSolved]?.word;
+      const current=this._target()?.word;
       candidates.sort((a,b)=>Number(b.entry.word===current)-Number(a.entry.word===current)||b.coords.length-a.coords.length);
       return candidates[0]||null;
     }
@@ -93,13 +101,22 @@
       for(let n=0;n<HEIGHT*WIDTH;n++){
         const found=this._findMatch();if(!found)break;
         const {entry,coords}=found;
-        const target=entry.word===this.targets[this.wordsSolved]?.word;
+        const target=entry.word===this._target()?.word;
         coords.forEach(([x,y])=>{this.board[y][x]=null;});
         this._settle();
-        this.score+=coords.length*(target?100:30);
-        if(target){this.wordsSolved++;this.queue=[];}
-        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,points:coords.length*(target?100:30)};
-        if(this.wordsSolved===this.targets.length){this.status='won';break;}
+        if(target){
+          this.combo=Math.min(3,this.combo+1);this.bestCombo=Math.max(this.bestCombo,this.combo);
+        }else this.combo=0;
+        const comboBonus=target?50*(this.combo-1):0;
+        const points=coords.length*(target?100:30)+comboBonus;
+        this.score+=points;
+        if(target){
+          if(this.wordsSolved<this.targets.length)this.wordsSolved++;
+          else this.reviewDue.shift();
+          this.queue=[];
+        }
+        if(!first)first={type:'word',word:entry.word,translation:entry.translation,target,points,comboBonus,combo:this.combo};
+        if(this.wordsSolved===this.targets.length&&!this.reviewDue.length){this.status='won';break;}
       }
       return first;
     }
@@ -109,6 +126,8 @@
       if(this.active.kind==='bomb'){
         const row=this.active.y;
         this.board[row].fill(null);this._settle();this.bombsUsed++;this.missStreak=0;
+        this.combo=0;
+        if(this.wordsSolved<this.targets.length&&!this.reviewDue.includes(this.wordsSolved))this.reviewDue.push(this.wordsSolved);
         event={type:'bomb',row};
         this._resolve();
       }else{
@@ -134,7 +153,7 @@
     }
     tick(ms){
       if(this.status!=='playing'||!Number.isFinite(ms)||ms<0)return false;
-      const gravity=[1600,1400,1200][this.stage-1];
+      const gravity=[1600,1400,1200,1100,1000][this.stage-1];
       this.elapsed+=Math.min(ms,2000);
       while(this.elapsed>=gravity&&this.status==='playing'){
         this.elapsed-=gravity;this.softDrop();
@@ -146,29 +165,40 @@
     toCheckpoint(){
       return {version:1,language:this.language,stage:this.stage,board:this.board.map(row=>row.slice()),active:this.active?{...this.active}:null,
         queue:this.queue.slice(),rng:this._rng,wordsSolved:this.wordsSolved,score:this.score,missStreak:this.missStreak,
-        bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
+        bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,reviewDue:this.reviewDue.slice(),
+        status:this.status,elapsed:this.elapsed,lastEvent:this.lastEvent?{...this.lastEvent}:null};
     }
   }
   function fromCheckpoint(cp){
     const fail=()=>{throw new RangeError('Invalid Word Rain checkpoint');};
     if(!cp||typeof cp!=='object'||Array.isArray(cp)||cp.version!==1||!['en','tr'].includes(cp.language)||!integer(cp.stage,1,MAX_STAGE))fail();
-    const allowed=ALPHABETS[cp.language],targets=PACKS[cp.language][cp.stage-1],current=targets[cp.wordsSolved];
+    const allowed=ALPHABETS[cp.language],targets=PACKS[cp.language][cp.stage-1];
+    // The v1 format is deliberately additive; old offline checkpoints omit these fields.
+    const combo=cp.combo===undefined?0:cp.combo,bestCombo=cp.bestCombo===undefined?0:cp.bestCombo;
+    const reviewDue=cp.reviewDue===undefined?[]:cp.reviewDue;
+    const current=targets[cp.wordsSolved]||targets[reviewDue?.[0]];
+    const bombThreshold=current?Math.max(BOMB_AFTER,[...current.word].length+1):BOMB_AFTER;
+    if(!integer(combo,0,3)||!integer(bestCombo,combo,3)||!Array.isArray(reviewDue)||reviewDue.length>targets.length||
+      reviewDue.length>cp.bombsUsed||
+      !reviewDue.every((index,i)=>integer(index,0,Math.min(cp.wordsSolved,targets.length-1))&&(i===0||reviewDue[i-1]<index)))fail();
     if(!integer(cp.wordsSolved,0,targets.length)||!integer(cp.rng,0,0xffffffff)||!integer(cp.score,0,1e8)||!integer(cp.missStreak,0,100000)||
       !integer(cp.bombsEarned,0,100000)||!integer(cp.bombsUsed,0,cp.bombsEarned)||!Number.isFinite(cp.elapsed)||cp.elapsed<0||cp.elapsed>2000||
       !['playing','paused','won','lost'].includes(cp.status)||!Array.isArray(cp.board)||cp.board.length!==HEIGHT||
       !cp.board.every(row=>Array.isArray(row)&&row.length===WIDTH&&row.every(c=>c===null||allowed.has(c)))||
       !Array.isArray(cp.queue)||cp.queue.length>96||!cp.queue.every(c=>typeof c==='string'&&[...c].length===1&&current?.word.includes(c))||
-      (cp.status==='won')!==(cp.wordsSolved===targets.length))fail();
+      (cp.status==='won')!==(cp.wordsSolved===targets.length&&reviewDue.length===0))fail();
     if(cp.status==='playing'||cp.status==='paused'){
       const a=cp.active;
       if(!a||!integer(a.x,0,WIDTH-1)||!integer(a.y,0,HEIGHT-1)||!['letter','bomb'].includes(a.kind)||
-        (a.kind==='letter'?!current?.word.includes(a.value):a.value!=='💣'||cp.missStreak<BOMB_AFTER)||cp.board[a.y][a.x]!==null)fail();
+        (a.kind==='letter'?!current?.word.includes(a.value)||cp.missStreak>=bombThreshold:
+          a.value!=='💣'||cp.missStreak!==bombThreshold||cp.bombsEarned!==cp.bombsUsed+1)||cp.board[a.y][a.x]!==null)fail();
     }else if(cp.active!==null)fail();
     if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)))fail();
     const game=new FallingWords({language:cp.language,stage:cp.stage});
     game.board=cp.board.map(row=>row.slice());game.active=cp.active?{...cp.active}:null;game.queue=cp.queue.slice();game._rng=cp.rng;
     game.wordsSolved=cp.wordsSolved;game.score=cp.score;game.missStreak=cp.missStreak;game.bombsEarned=cp.bombsEarned;
-    game.bombsUsed=cp.bombsUsed;game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
+    game.bombsUsed=cp.bombsUsed;game.combo=combo;game.bestCombo=bestCombo;game.reviewDue=reviewDue.slice();
+    game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }
   return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,create:opts=>new FallingWords(opts),fromCheckpoint};

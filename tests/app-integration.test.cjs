@@ -168,6 +168,10 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   action('words');
   assert.match(elements.get('word-clue').textContent,/KEDİ/,'English learning starts with a Turkish meaning');
   assert.match(elements.get('word-progress').textContent,/0\s*\/\s*3/);
+  assert.match(elements.get('word-combo').textContent,/Seri\s+0/,'combo indicator should have a readable non-color state');
+  assert.match(elements.get('word-review').textContent,/Tekrar\s+0/,'repetition schedule should be visible');
+  assert.match(elements.get('word-rain-note').textContent,/7/,'rescue threshold should be explained on screen');
+  assert.equal(elements.get('word-game-region').dataset.tier,'1','stage-specific still 2.5D accents must be data driven');
   assert.match(elements.get('word-active').textContent,/[A-Z]/);
   assert.match(elements.get('word-board-status').textContent,/İngilizce|English/i);
   assert.match(wordCanvasAttrs.get('aria-label'),/Sütun\s+\d/i,'screen readers need current falling letter column, not only a canvas title');
@@ -195,6 +199,8 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(elements.get('word-stagebar').dataset.stage,'1','locked learning stages cannot be skipped');
   elementEvents.get('setting-language:change')({target:{value:'en'}});
   assert.match(elements.get('word-title').textContent,/Word Rain/);
+  assert.match(elements.get('word-combo').textContent,/Combo\s+0/);
+  assert.match(elements.get('word-review').textContent,/0 review due/i);
   action('home');
   assert.equal(storage.get('crystal-kingdom-active-v1'),priorCampaign,'word mode cannot overwrite active campaign');
   const beforeWord=JSON.parse(priorProgress),afterWord=JSON.parse(storage.get('crystal-kingdom-save-v1'));
@@ -253,6 +259,14 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.match(elements.get('word-clue').textContent,/HONEY/,'relaunch should restore independently selected Turkish lesson');
   assert.match(elements.get('word-board-status').textContent,/Türkçe|Turkish/i);
   assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.en.language,'en','the other language checkpoint must survive the restart');
+  const upgraded=JSON.parse(storage.get('crystal-word-rain-v1'));
+  upgraded.unlocked.tr=5;storage.set('crystal-word-rain-v1',JSON.stringify(upgraded));
+  vm.runInContext(fs.readFileSync(path.join(assets,'js','app.js'),'utf8'),context,{filename:'app-five-lessons.js'});
+  action('words');action('word-stage','5');
+  assert.equal(elements.get('word-stagebar').dataset.stage,'5','a valid offline unlocked stage must be reachable after reload');
+  assert.equal(elements.get('word-game-region').dataset.tier,'5','the advanced optical restoration must follow actual lesson selection');
+  assert.match(elements.get('word-clue').textContent,/GARDEN/,'Turkish stage five must teach the source-verified garden translation');
+  assert.equal(JSON.parse(storage.get('crystal-word-rain-v1')).sessions.tr.stage,5);
 });
 
 test('kingdom scene includes stage-linked restoration layers',()=>{
@@ -299,7 +313,12 @@ test('kingdom scene includes stage-linked restoration layers',()=>{
   assert.match(source,/id="word-canvas"/,'separate falling letter canvas should be accessible');
   assert.match(source,/data-action="word-lang"/,'English and Turkish are independently selectable');
   assert.match(source,/data-action="word-drop"/,'word mode needs thumb-size physical controls');
+  assert.match(source,/data-action="word-stage" data-id="5"/,'both extra bilingual lessons must be selectable after unlocking');
+  assert.match(source,/id="word-combo"[^>]+aria-live="polite"/,'word combo must be conveyed without relying on color');
+  assert.match(source,/id="word-review"/,'word repetition must have a visible and accessible count');
   assert.match(source,/css\/word-rain\.css/,'new mode must work with bundled offline styles');
   assert.match(wordCss,/word-rain/,'word mode should have a distinct calm 2.5D aesthetic');
   assert.match(wordCss,/max-width:\s*360px/,'small screen word controls should not overflow');
+  assert.match(wordCss,/\.word-game-region\[data-tier="5"\]/,'advanced word tiers should restore a still optical crown');
+  assert.match(wordCss,/@media\(max-width:360px\).*word-stagebar/s,'five stage buttons must fit at 320px');
 });

@@ -128,19 +128,26 @@
     if($('word-clue'))$('word-clue').textContent=s.target?.translation||'✦';
     if($('word-slots'))$('word-slots').textContent=s.target?(wordShowHint?s.target.word:[...s.target.word].map(()=>'▢').join(' ')):'✦';
     if($('word-progress'))$('word-progress').textContent=t('words.progress',{n:s.wordsSolved,total:s.targets.length});
+    const comboText=t('words.combo',{n:s.combo,best:s.bestCombo});
+    if($('word-combo')&&$('word-combo').textContent!==comboText)$('word-combo').textContent=comboText;
+    const reviewText=t('words.reviewDue',{n:s.reviewDue.length});
+    if($('word-review')&&$('word-review').textContent!==reviewText)$('word-review').textContent=reviewText;
     if($('word-active'))$('word-active').textContent=s.active?.value||'✦';
     if($('word-next'))$('word-next').textContent=s.next||'✦';
     if($('word-score'))$('word-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');
-    if($('word-bomb'))$('word-bomb').textContent=`${Math.min(s.missStreak,CrystalWordRain.BOMB_AFTER)} / ${CrystalWordRain.BOMB_AFTER}`;
+    if($('word-bomb'))$('word-bomb').textContent=`${Math.min(s.missStreak,s.bombThreshold)} / ${s.bombThreshold}`;
+    if($('word-rain-note'))$('word-rain-note').textContent=t('words.bombNote',{n:s.bombThreshold});
     if($('word-stagebar'))$('word-stagebar').dataset.stage=String(s.stage);
+    if($('word-game-region'))$('word-game-region').dataset.tier=String(s.stage);
     if($('word-board-status'))$('word-board-status').textContent=t('words.boardStatus',{language:t('words.'+(s.language==='en'?'english':'turkish')),stage:t('words.stage'),n:s.stage});
     const accessiblePiece=s.active?`${t('words.falling')} ${s.active.value}, ${t('words.column',{n:s.active.x+1})}`:t(s.status==='lost'?'words.lost':'words.finished');
-    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece}`);
+    $('word-canvas')?.setAttribute('aria-label',`${t('words.board')} · ${t('words.'+(s.language==='en'?'english':'turkish'))} · ${s.target?.translation||t('words.finished')} · ${accessiblePiece} · ${comboText} · ${reviewText}`);
     let feedback=t('words.intro');
     if(s.status==='won')feedback=t('words.finished');
     else if(s.status==='lost')feedback=t('words.lost');
     else if(s.active?.kind==='bomb')feedback=t('words.bombReady');
-    else if(s.lastEvent?.type==='word')feedback=t('words.found',{word:s.lastEvent.word,meaning:s.lastEvent.translation});
+    else if(s.reviewing)feedback=t('words.reviewing');
+    else if(s.lastEvent?.type==='word')feedback=t(s.lastEvent.comboBonus?'words.foundCombo':'words.found',{word:s.lastEvent.word,meaning:s.lastEvent.translation,combo:s.combo,bonus:s.lastEvent.comboBonus});
     else if(s.lastEvent?.type==='bomb')feedback=t('words.bombUsed',{n:s.lastEvent.row+1});
     if($('word-feedback')&&$('word-feedback').textContent!==feedback)$('word-feedback').textContent=feedback;
     if($('word-next-stage'))$('word-next-stage').hidden=s.status!=='won'||s.stage>=CrystalWordRain.MAX_STAGE;
@@ -152,14 +159,14 @@
   }
   function wordAction(action){
     if(!wordGame)return;
-    const before=wordGame.getState().wordsSolved;
+    const before=wordGame.getState().target?.word;
     if(action==='word-hint')wordShowHint=!wordShowHint;
     if(action==='word-left')wordGame.move(-1);
     if(action==='word-right')wordGame.move(1);
     if(action==='word-down')wordGame.softDrop();
     if(action==='word-drop')wordGame.hardDrop();
     const after=wordGame.getState();
-    if(after.wordsSolved>before)wordShowHint=false;
+    if(after.target?.word!==before)wordShowHint=false;
     if(after.status==='won')wordUnlocked[wordLanguage]=Math.max(wordUnlocked[wordLanguage],Math.min(CrystalWordRain.MAX_STAGE,wordStage+1));
     renderWords();saveWordProgress();
   }

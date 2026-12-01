@@ -26,7 +26,7 @@ test('English and Turkish have three offline learning stages with exact native-c
   assert.equal(Words.create({language:'tr',stage:1}).getState().targets[2].word,'GÜL');
   assert.equal(Words.create({language:'en',stage:1}).getState().target.translation,'KEDİ');
   assert.throws(()=>Words.create({language:'de'}),/language/i);
-  assert.throws(()=>Words.create({stage:4}),/stage/i);
+  assert.throws(()=>Words.create({stage:6}),/stage/i);
 });
 
 test('one descending letter per piece spells CAT horizontally and clears only its three cells',()=>{
@@ -98,7 +98,7 @@ test('valid word chains advance three targets and finish a stage without campaig
     }
   }
   assert.equal(g.getState().status,'won');assert.equal(g.getState().wordsSolved,3);
-  assert.equal(g.getState().score,900);
+  assert.equal(g.getState().score,1050);
   assert.equal(g.move(1),false);assert.equal(g.tick(9999),false);
 });
 
@@ -115,7 +115,132 @@ test('all three Turkish words can be completed with native Ü and no Latin-only 
   }
   assert.equal(g.getState().status,'won');
   assert.equal(g.getState().lastEvent.word,'GÜL');
-  assert.equal(g.getState().score,900);
+  assert.equal(g.getState().score,1050);
+});
+
+function solveWord(game,word){
+  let tries=0;
+  while(game.getState().target?.word===word&&tries++<72){
+    const s=game.getState();
+    if(s.active.kind==='bomb'){place(game,7);continue;}
+    const column=[...word].findIndex((char,x)=>char===s.active.value&&s.board[11][x]===null);
+    assert.ok(column>=0,`${word}: ${s.active.value} should have a free, distinct landing lane`);
+    place(game,column);
+  }
+  assert.ok(tries<72,`target ${word} should not loop`);
+}
+
+test('source-reviewed A1–B1 vocabulary adds stages 4 and 5 without rewriting old lessons',()=>{
+  assert.equal(Words.MAX_STAGE,5);
+  const known={
+    en:[['BREAD','EKMEK'],['HOUSE','EV'],['RIVER','NEHİR'],['GARDEN','BAHÇE'],['FLOWER','ÇİÇEK'],['ORANGE','PORTAKAL']],
+    tr:[['DENİZ','SEA'],['BULUT','CLOUD'],['YAPRAK','LEAF'],['BAHÇE','GARDEN'],['YAĞMUR','RAIN'],['KELEBEK','BUTTERFLY']]
+  };
+  for(const lang of ['en','tr']){
+    const fresh=[...Words.PACKS[lang][3],...Words.PACKS[lang][4]].map(({word,translation})=>[word,translation]);
+    assert.deepEqual(fresh,known[lang]);
+    for(const stage of [4,5]){
+      const game=Words.create({language:lang,stage,seed:17});
+      assert.equal(game.getState().target.word,Words.PACKS[lang][stage-1][0].word);
+      for(const {word} of game.getState().targets)solveWord(game,word);
+      assert.equal(game.getState().status,'won',`${lang}/${stage} real controls should solve every new vocabulary target`);
+      assert.equal(game.getState().wordsSolved,3);
+    }
+  }
+  assert.deepEqual(Words.PACKS.en[0].map(x=>x.word),['CAT','SUN','DOG']);
+  assert.deepEqual(Words.PACKS.tr[2].map(x=>x.word),['KİTAP','KALEM','GÜNEŞ']);
+});
+
+test('consecutive correct target words earn capped combo points and are persisted',()=>{
+  const game=Words.create({language:'en',stage:1,seed:17});
+  solveWord(game,'CAT');
+  assert.equal(game.getState().combo,1);assert.equal(game.getState().score,300);
+  solveWord(game,'SUN');
+  assert.equal(game.getState().lastEvent.comboBonus,50);
+  assert.equal(game.getState().combo,2);assert.equal(game.getState().score,650);
+  const restored=Words.fromCheckpoint(JSON.parse(JSON.stringify(game.toCheckpoint())));
+  assert.equal(restored.getState().combo,2);assert.equal(restored.getState().bestCombo,2);
+  solveWord(restored,'DOG');
+  assert.equal(restored.getState().score,1050);
+  assert.equal(restored.getState().combo,3);assert.equal(restored.getState().lastEvent.comboBonus,100);
+  assert.equal(game.getState().score,650,'checkpoint copy must not mutate original combo');
+});
+
+test('one rescue bomb breaks a streak and schedules only the troubled word for a later spaced review',()=>{
+  const game=Words.create({language:'en',stage:1,seed:17,queue:Array(7).fill('C')});
+  for(let lane=0;lane<7;lane++)place(game,lane);
+  place(game,7);
+  assert.deepEqual(game.getState().reviewDue,[0]);
+  assert.equal(game.getState().combo,0);
+  for(const word of ['CAT','SUN','DOG'])solveWord(game,word);
+  assert.equal(game.getState().wordsSolved,3);
+  assert.equal(game.getState().status,'playing','a failed word must be retrieved before unlocking next stage');
+  assert.equal(game.getState().reviewing,true);
+  assert.equal(game.getState().target.word,'CAT');
+  const resumed=Words.fromCheckpoint(JSON.parse(JSON.stringify(game.toCheckpoint())));
+  assert.deepEqual(resumed.getState().reviewDue,[0]);
+  solveWord(resumed,'CAT');
+  assert.equal(resumed.getState().status,'won');
+  assert.deepEqual(resumed.getState().reviewDue,[]);
+  assert.equal(game.getState().status,'playing');
+});
+
+test('seven-letter Turkish targets cannot trigger a bomb before all seven unique landing decisions',()=>{
+  const original=Words.create({language:'tr',stage:5});
+  for(const word of ['BAHÇE','YAĞMUR'])solveWord(original,word);
+  assert.equal(original.getState().target.word,'KELEBEK');
+  assert.equal(original.getState().bombThreshold,8);
+  const cp=original.toCheckpoint();cp.active={kind:'letter',value:'K',x:3,y:0};cp.queue=Array(8).fill('K');
+  const game=Words.fromCheckpoint(cp);
+  for(let lane=0;lane<7;lane++)place(game,lane);
+  assert.equal(game.getState().missStreak,7);
+  assert.equal(game.getState().active.kind,'letter','long target must still be spellable before rescue');
+  place(game,7);
+  assert.equal(game.getState().active.kind,'bomb');
+  assert.equal(game.getState().bombThreshold,8);
+  assert.equal(Words.create({stage:1}).getState().bombThreshold,7);
+});
+
+test('negative: corrupt review/combo records and forged early long-word bombs are rejected',()=>{
+  const game=Words.create({language:'tr',stage:5});
+  const cp=game.toCheckpoint();
+  const long=Words.create({language:'tr',stage:5});
+  for(const word of ['BAHÇE','YAĞMUR'])solveWord(long,word);
+  const longSave=long.toCheckpoint();
+  for(const broken of [
+    {...cp,combo:-1},{...cp,bestCombo:999},{...cp,reviewDue:[-1]},
+    {...cp,reviewDue:[0,0]},{...cp,reviewDue:[2]},
+    {...cp,reviewDue:[0],bombsUsed:0},
+    {...cp,wordsSolved:3,status:'won',reviewDue:[0]},
+    {...longSave,active:{kind:'bomb',value:'💣',x:3,y:0},missStreak:7},
+    {...cp,active:{kind:'bomb',value:'💣',x:3,y:0},missStreak:7,bombsEarned:0},
+    {...cp,active:{kind:'letter',value:'B',x:3,y:0},missStreak:7}
+  ])assert.throws(()=>Words.fromCheckpoint(broken),/checkpoint/i);
+  const legacy=Words.create({language:'en',stage:1}).toCheckpoint();
+  delete legacy.combo;delete legacy.bestCombo;delete legacy.reviewDue;
+  assert.equal(Words.fromCheckpoint(legacy).getState().combo,0,'old independent v1 saves must remain readable');
+});
+
+test('advanced TR/EN lessons remain playable under real gravity and cautious 320px thumb steps',()=>{
+  for(const lang of ['en','tr'])for(const stage of [4,5])for(const seed of [17,31,53]){
+    const game=Words.create({language:lang,stage,seed});
+    let turns=0,missteps=0;
+    while(game.getState().status==='playing'&&turns++<90){
+      const s=game.getState();
+      assert.equal(game.tick(520),true);
+      const current=game.getState();
+      if(current.active.kind==='bomb'){place(game,7);continue;}
+      const target=[...current.target.word];
+      const column=target.findIndex((letter,x)=>letter===current.active.value&&current.board[11][x]===null);
+      assert.ok(column>=0,`${lang}/${stage}/${seed}: honest next letter must fit`);
+      // A distracted player's wrong-way tap must be recoverable, without teleporting.
+      if(turns%4===0){const wrong=game.move(column>current.active.x? -1:1);if(wrong){missteps++;assert.equal(game.move(column>current.active.x?1:-1),true);}}
+      place(game,column);
+    }
+    assert.ok(missteps>0,`${lang}/${stage}/${seed}: exercise real wrong-direction input`);
+    assert.equal(game.getState().status,'won',`${lang}/${stage}/${seed}: no learning-goal shortcut under timed play`);
+    assert.ok(turns<=90);
+  }
 });
 
 test('each of six bilingual learning stages has a real controller-only winning path, including repeated letters',()=>{
