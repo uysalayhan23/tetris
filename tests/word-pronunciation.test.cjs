@@ -30,7 +30,7 @@ test('offline optional speech chooses only a verified local native voice, otherw
   assert.equal(synth.last.voice.name,'Local Turkish');
   assert.equal(Pronunciation.speakLocal('en','CAT',{getVoices:()=>[{lang:'en-US',localService:false}],speak:()=>assert.fail('network voice used')},Utterance),false);
   assert.equal(Pronunciation.speakLocal('en','CAT',null,null),false);
-  assert.equal(Pronunciation.speakLocal('en','BANANA',synth,Utterance),false);
+  assert.equal(Pronunciation.speakLocal('en','ZZZINVALID',synth,Utterance),false);
 });
 
 test('Android offline TTS uses a real native bridge when locally installed, never a network voice',()=>{
@@ -39,7 +39,7 @@ test('Android offline TTS uses a real native bridge when locally installed, neve
   assert.equal(Pronunciation.speakNative('en','CAT',native),true);
   assert.deepEqual(called,[['en','CAT']]);
   assert.equal(Pronunciation.speakNative('tr','GÜNEŞ',native),true);
-  assert.equal(Pronunciation.speakNative('en','BANANA',native),false,'only verified offline vocabulary may speak');
+  assert.equal(Pronunciation.speakNative('en','ZZZINVALID',native),false,'only verified offline vocabulary may speak');
   assert.equal(Pronunciation.speakNative('en','CAT',null),false);
   assert.equal(Pronunciation.speakNative('en','CAT',{speakWord:()=>{throw Error('unavailable');}}),false);
 });
@@ -95,4 +95,16 @@ test('native TR/EN speech terminal status cannot be undone by reordered Android 
     'onDone arriving after a failure must never falsely report a played word');
   assert.match(native,/@Volatile private var speechPlayback/,'JavaScript polls the asynchronous terminal state');
   assert.match(native,/!it\.isNetworkConnectionRequired/,'terminal-state improvements must not enable cloud voices');
+});
+
+
+test('extended catalog supports real local TTS without inventing IPA',()=>{
+  assert.equal(Pronunciation.guide('en','BANANA'),null);
+  const calls=[];const native={speakWord:(lang,word)=>{calls.push([lang,word]);return true;}};
+  assert.equal(Pronunciation.speakNative('en','BANANA',native),true);
+  assert.equal(Pronunciation.speakNative('tr','MUZ',native),true);
+  assert.deepEqual(calls,[['en','BANANA'],['tr','MUZ']]);
+  assert.equal(Pronunciation.speakNative('en','ZZZINVALID',native),false);
+  class U{constructor(text){this.text=text;}}
+  assert.equal(Pronunciation.speakLocal('en','BANANA',{getVoices:()=>[{lang:'en-US',localService:false}],speak:()=>assert.fail('remote voice')},U),false);
 });

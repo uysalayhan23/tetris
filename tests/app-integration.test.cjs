@@ -407,7 +407,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   assert.equal(masteryAttrs.get('aria-pressed'),'true');
   assert.equal(JSON.parse(storage.get('crystal-word-mastery-v1')).enabled,true);
   assert.match(elements.get('word-clue').textContent,/KEDİ/,'English learning starts with a Turkish meaning');
-  assert.match(elements.get('word-progress').textContent,/0\s*\/\s*3/);
+  assert.match(elements.get('word-progress').textContent,/0\s*\/\s*50/);
   assert.match(elements.get('word-combo').textContent,/Seri\s+0/,'combo indicator should have a readable non-color state');
   assert.match(elements.get('word-review').textContent,/Tekrar\s+0/,'repetition schedule should be visible');
   assert.match(elements.get('word-rain-note').textContent,/7/,'rescue threshold should be explained on screen');

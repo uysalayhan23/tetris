@@ -18,12 +18,388 @@
       [{word:'BAHÇE',translation:'GARDEN'},{word:'YAĞMUR',translation:'RAIN'},{word:'KELEBEK',translation:'BUTTERFLY'}]
     ]
   });
-  // Keep the pocket dictionary compatible with older, updatable Android WebViews.
-  const ALL={en:[],tr:[]},ALPHABETS={en:new Set(),tr:new Set()};
-  for(const language of ['en','tr'])for(const stage of PACKS[language])for(const entry of stage){
-    ALL[language].push(entry);
-    for(const letter of entry.word)ALPHABETS[language].add(letter);
+  // KD-01: fixed, authored starter translations; future downloadable catalogs need a separate version.
+  const ROUND_SIZE=50;
+  const EXTRA_PAIRS=`ANT KARINCA
+BEE ARI
+FOX TİLKİ
+OWL BAYKUŞ
+COW İNEK
+PIG DOMUZ
+HEN TAVUK
+DUCK ÖRDEK
+GOAT KEÇİ
+SHEEP KOYUN
+DONKEY EŞEK
+MOUSE FARE
+RAT SIÇAN
+FROG KURBAĞA
+SNAKE YILAN
+LION ASLAN
+TIGER KAPLAN
+BEAR AYI
+WOLF KURT
+ZEBRA ZEBRA
+CAMEL DEVE
+RABBIT TAVŞAN
+DEER GEYİK
+EAGLE KARTAL
+CROW KARGA
+SWAN KUĞU
+DOVE GÜVERCİN
+PARROT PAPAĞAN
+WHALE BALİNA
+CRAB YENGEÇ
+SPIDER ÖRÜMCEK
+BEETLE BÖCEK
+FISH BALIK
+BIRD KUŞ
+NEST YUVA
+TAIL KUYRUK
+WING KANAT
+BEAK GAGA
+FEATHER TÜY
+PAW PENÇE
+HORN BOYNUZ
+FUR KÜRK
+EGG YUMURTA
+MILK SÜT
+CHEESE PEYNİR
+YOGURT YOĞURT
+BUTTER TEREYAĞI
+SOUP ÇORBA
+RICE PİRİNÇ
+PASTA MAKARNA
+SALT TUZ
+SUGAR ŞEKER
+TEA ÇAY
+COFFEE KAHVE
+LEMON LİMON
+PEAR ARMUT
+PLUM ERİK
+PEACH ŞEFTALİ
+CHERRY KİRAZ
+GRAPE ÜZÜM
+MELON KAVUN
+BANANA MUZ
+FIG İNCİR
+OLIVE ZEYTİN
+ONION SOĞAN
+GARLIC SARIMSAK
+CARROT HAVUÇ
+POTATO PATATES
+TOMATO DOMATES
+PEPPER BİBER
+BEAN FASULYE
+PEA BEZELYE
+LENTIL MERCİMEK
+CABBAGE LAHANA
+SPINACH ISPANAK
+LETTUCE MARUL
+PUMPKIN KABAK
+CORN MISIR
+WHEAT BUĞDAY
+OAT YULAF
+BARLEY ARPA
+PLATE TABAK
+BOWL KASE
+SPOON KAŞIK
+FORK ÇATAL
+KNIFE BIÇAK
+GLASS BARDAK
+BOTTLE ŞİŞE
+OVEN FIRIN
+STOVE OCAK
+PAN TAVA
+POT TENCERE
+CHAIR SANDALYE
+DOOR KAPI
+WINDOW PENCERE
+WALL DUVAR
+ROOF ÇATI
+FLOOR ZEMİN
+ROOM ODA
+BED YATAK
+PILLOW YASTIK
+CARPET HALI
+CURTAIN PERDE
+MIRROR AYNA
+CLOCK SAAT
+LAMP LAMBA
+CANDLE MUM
+SOAP SABUN
+TOWEL HAVLU
+BRUSH FIRÇA
+COMB TARAK
+BROOM SÜPÜRGE
+BUCKET KOVA
+BASKET SEPET
+BOX KUTU
+BAG ÇANTA
+LOCK KİLİT
+KEY ANAHTAR
+BELL ZİL
+PHONE TELEFON
+RADIO RADYO
+CAMERA KAMERA
+SCREEN EKRAN
+CABLE KABLO
+BATTERY PİL
+MOTOR MOTOR
+ROBOT ROBOT
+SENSOR SENSÖR
+MAGNET MIKNATIS
+SCREW VİDA
+HAMMER ÇEKİÇ
+NAIL ÇİVİ
+SAW TESTERE
+DRILL MATKAP
+PLIERS PENSE
+RULER CETVEL
+PAPER KAĞIT
+ERASER SİLGİ
+INK MÜREKKEP
+LETTER MEKTUP
+STAMP PUL
+MAP HARİTA
+ATLAS ATLAS
+GLOBE KÜRE
+SCHOOL OKUL
+LESSON DERS
+STUDENT ÖĞRENCİ
+TEACHER ÖĞRETMEN
+EXAM SINAV
+CLASS SINIF
+DESK SIRA
+CHALK TEBEŞİR
+BOARD TAHTA
+STORY ÖYKÜ
+POEM ŞİİR
+SONG ŞARKI
+MUSIC MÜZİK
+PIANO PİYANO
+GUITAR GİTAR
+DRUM DAVUL
+FLUTE FLÜT
+VIOLIN KEMAN
+DANCE DANS
+PAINT BOYA
+COLOR RENK
+SHAPE ŞEKİL
+CIRCLE DAİRE
+SQUARE KARE
+TRIANGLE ÜÇGEN
+NUMBER SAYI
+ZERO SIFIR
+FOUR DÖRT
+FIVE BEŞ
+SEVEN YEDİ
+EIGHT SEKİZ
+NINE DOKUZ
+BRICK TUĞLA
+TILE FAYANS
+HUNDRED YÜZ
+FOREST ORMAN
+ISLAND ADA
+LAKE GÖL
+OCEAN OKYANUS
+BEACH SAHİL
+COAST KIYI
+VALLEY VADİ
+HILL TEPE
+MOUNTAIN DAĞ
+ROCK KAYA
+STONE TAŞ
+SAND KUM
+SOIL TOPRAK
+MUD ÇAMUR
+GRASS ÇİMEN
+MOSS YOSUN
+ROOT KÖK
+BRANCH DAL
+SEED TOHUM
+FRUIT MEYVE
+BARK KABUK
+THORN DİKEN
+CACTUS KAKTÜS
+TULIP LALE
+DAISY PAPATYA
+VIOLET MENEKŞE
+LILY ZAMBAK
+PINE ÇAM
+CEDAR SEDİR
+WILLOW SÖĞÜT
+POPLAR KAVAK
+WALNUT CEVİZ
+ALMOND BADEM
+HAZELNUT FINDIK
+STORM FIRTINA
+WIND YEL
+FOG SİS
+FROST KIRAĞI
+ICE BUZ
+HAIL DOLU
+DAWN ŞAFAK
+NIGHT GECE
+DAY GÜN
+WEEK HAFTA
+YEAR YIL
+SPRING İLKBAHAR
+SUMMER YAZ
+AUTUMN SONBAHAR
+WINTER KIŞ
+STAR YILDIZ
+PLANET GEZEGEN
+GALAXY GALAKSİ
+SPACE UZAY
+EARTH DÜNYA
+SKY GÖKYÜZÜ
+AIR HAVA
+FIRE ATEŞ
+SMOKE DUMAN
+ASH KÜL
+SHADOW GÖLGE
+DARK KARANLIK
+HEART KALP
+BRAIN BEYİN
+FINGER PARMAK
+FOOT AYAK
+HEEL TOPUK
+KNEE DİZ
+ARM KOL
+ELBOW DİRSEK
+SHOULDER OMUZ
+NECK BOYUN
+HEAD BAŞ
+EYE GÖZ
+EAR KULAK
+NOSE BURUN
+MOUTH AĞIZ
+LIP DUDAK
+TOOTH DİŞ
+TONGUE DİL
+HAIR SAÇ
+SKIN DERİ
+BONE KEMİK
+BLOOD KAN
+MUSCLE KAS
+LUNG AKCİĞER
+KIDNEY BÖBREK
+STOMACH MİDE
+FACE YÜZ
+CHEEK YANAK
+CHIN ÇENE
+BROW KAŞ
+MOTHER ANNE
+FATHER BABA
+UNCLE AMCA
+AUNT TEYZE
+COUSIN KUZEN
+CHILD ÇOCUK
+BABY BEBEK
+FRIEND ARKADAŞ
+GUEST MİSAFİR
+DOCTOR DOKTOR
+NURSE HEMŞİRE
+DRIVER ŞOFÖR
+PILOT PİLOT
+FARMER ÇİFTÇİ
+BAKER FIRINCI
+COOK AŞÇI
+TAILOR TERZİ
+FISHER BALIKÇI
+ARTIST SANATÇI
+WRITER YAZAR
+ACTOR OYUNCU
+JUDGE HAKİM
+LAWYER AVUKAT
+SOLDIER ASKER
+POLICE POLİS
+CASHIER KASİYER
+WORKER İŞÇİ
+SHOP DÜKKAN
+MARKET MARKET
+BANK BANKA
+HOTEL OTEL
+PARK PARK
+MUSEUM MÜZE
+THEATRE TİYATRO
+STATION İSTASYON
+BRIDGE KÖPRÜ
+TUNNEL TÜNEL
+STREET SOKAK
+AVENUE CADDE
+ROAD YOL
+CITY ŞEHİR
+VILLAGE KÖY
+COUNTRY ÜLKE
+CAPITAL BAŞKENT
+TRAIN TREN
+BUS OTOBÜS
+TRUCK KAMYON
+SHIP GEMİ
+BOAT TEKNE
+PLANE UÇAK
+BICYCLE BİSİKLET
+TAXI TAKSİ
+WHEEL TEKERLEK
+TICKET BİLET
+SUITCASE VALİZ
+SHIRT GÖMLEK
+JACKET CEKET
+COAT PALTO
+DRESS ELBİSE
+SKIRT ETEK
+SOCK ÇORAP
+SHOE AYAKKABI
+BOOT ÇİZME
+HAT ŞAPKA
+SCARF ATKI
+GLOVE ELDİVEN
+BELT KEMER
+BUTTON DÜĞME
+ZIPPER FERMUAR
+POCKET CEP
+FABRIC KUMAŞ
+COTTON PAMUK
+WOOL YÜN
+SILK İPEK
+NEEDLE İĞNE
+THREAD İPLİK
+GOLD ALTIN
+SILVER GÜMÜŞ
+COPPER BAKIR
+IRON DEMİR
+STEEL ÇELİK
+WOOD AHŞAP
+PLASTIC PLASTİK
+RUBBER KAUÇUK
+MARBLE MERMER
+CRYSTAL KRİSTAL
+DIAMOND ELMAS
+PEARL İNCİ`.split('\n').map(line=>line.split(' '));
+  const EXTENDED_PACKS={en:[],tr:[]},ALL={en:[],tr:[]},ALPHABETS={en:new Set(),tr:new Set()},EXTENDED_ALPHABETS={en:new Set(),tr:new Set()};
+  for(const language of ['en','tr']){
+    const index=language==='en'?0:1,used=new Set();
+    for(const stage of PACKS[language])for(const entry of stage)used.add(entry.word);
+    const extra=[];
+    for(const pair of EXTRA_PAIRS){
+      const word=pair[index];if(used.has(word))continue;
+      used.add(word);extra.push({word,translation:pair[1-index]});
+    }
+    for(const stage of PACKS[language]){
+      const pack=stage.concat(extra.splice(0,ROUND_SIZE-stage.length));
+      if(pack.length!==ROUND_SIZE)throw new Error('Incomplete 50-word catalog');
+      EXTENDED_PACKS[language].push(Object.freeze(pack.map(entry=>Object.freeze({...entry}))));
+      for(const entry of stage){ALL[language].push(entry);for(const letter of entry.word)ALPHABETS[language].add(letter);}
+      for(const entry of pack)for(const letter of entry.word)EXTENDED_ALPHABETS[language].add(letter);
+    }
+    Object.freeze(EXTENDED_PACKS[language]);
   }
+  Object.freeze(EXTENDED_PACKS);
+  const extendedPractice=(language,stage,word)=>word!==null&&!PACKS[language][stage-1].some(entry=>entry.word===word);
+  const targetPack=(language,stage,roundSize,practiceWord)=>
+    roundSize===ROUND_SIZE||extendedPractice(language,stage,practiceWord)?EXTENDED_PACKS[language][stage-1]:PACKS[language][stage-1];
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
   // Graded hints are a presentation-only learning aid, never saved as a game move.
   // A spread preserves Turkish dotted İ/Ğ/Ü as distinct, correctly ordered letters.
@@ -33,20 +409,22 @@
     if(step===3)return word;
     return letters.map((letter,i)=>step>=1&&i===0||step===2&&i===letters.length-1?letter:'▢').join(' ');
   }
-  function parameters({language='en',stage=1,seed=1,queue,practiceWord=null}={}){
+  function parameters({language='en',stage=1,seed=1,queue,practiceWord=null,roundSize=3}={}){
     if(language!=='en'&&language!=='tr')throw new RangeError('Invalid word language');
     if(!integer(stage,1,MAX_STAGE))throw new RangeError('Invalid word stage');
     if(!integer(seed,0,0xffffffff))throw new RangeError('Invalid word seed');
-    if(practiceWord!==null&&(typeof practiceWord!=='string'||!PACKS[language][stage-1].some(entry=>entry.word===practiceWord)))throw new RangeError('Invalid practice word');
+    if(![3,ROUND_SIZE].includes(roundSize)||practiceWord!==null&&roundSize!==3)throw new RangeError('Invalid round size');
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!EXTENDED_PACKS[language][stage-1].some(entry=>entry.word===practiceWord)))throw new RangeError('Invalid practice word');
     const allowed=new Set([...(practiceWord||PACKS[language][stage-1][0].word)]);
     if(queue!==undefined&&(!Array.isArray(queue)||queue.length>96||!queue.every(letter=>typeof letter==='string'&&[...letter].length===1&&allowed.has(letter))))throw new RangeError('Invalid letter queue');
-    return {language,stage,seed,queue,practiceWord};
+    return {language,stage,seed,queue,practiceWord,roundSize};
   }
   class FallingWords{
     constructor(opts){
-      const {language,stage,seed,queue,practiceWord}=parameters(opts);
-      this.language=language;this.stage=stage;this.practiceWord=practiceWord;
-      this.targets=(practiceWord?PACKS[language][stage-1].filter(entry=>entry.word===practiceWord):PACKS[language][stage-1]).map(item=>({...item}));
+      const {language,stage,seed,queue,practiceWord,roundSize}=parameters(opts);
+      this.language=language;this.stage=stage;this.practiceWord=practiceWord;this.roundSize=roundSize;
+      const pack=targetPack(language,stage,roundSize,practiceWord);
+      this.targets=(practiceWord?pack.filter(entry=>entry.word===practiceWord):pack).map(item=>({...item}));
       this.board=Array.from({length:HEIGHT},()=>Array(WIDTH).fill(null));
       this._rng=(seed>>>0)||1;this.queue=queue?queue.slice():[];
       this.wordsSolved=0;this.score=0;this.missStreak=0;this.bombsEarned=0;this.bombsUsed=0;
@@ -339,7 +717,9 @@
     }
     _findMatch(){
       const candidates=[];
-      for(const entry of ALL[this.language]){
+      // Expanded lessons match only the current clue: a shorter word must not consume its letters.
+      const entries=this.roundSize===ROUND_SIZE||extendedPractice(this.language,this.stage,this.practiceWord)?[this._target()].filter(Boolean):ALL[this.language];
+      for(const entry of entries){
         const letters=[...entry.word];
         for(let y=0;y<HEIGHT;y++)for(let x=0;x<WIDTH;x++){
           for(const [dx,dy] of [[1,0],[0,1]]){
@@ -466,6 +846,7 @@
         bombsEarned:this.bombsEarned,bombsUsed:this.bombsUsed,combo:this.combo,bestCombo:this.bestCombo,prismEcho:this.prismEcho,reviewDue:this.reviewDue.slice(),
         status:this.status,elapsed:this.elapsed,lastEvent:savedEvent};
       // Keep absent fields absent in old v1 checkpoints and v2 checksum files.
+      if(this.roundSize===ROUND_SIZE)checkpoint.roundSize=ROUND_SIZE;
       if(this.weaveRelay!==null)checkpoint.weaveRelay=this.weaveRelay;
       if(this.weaveBridge!==null)checkpoint.weaveBridge=this.weaveBridge;
       return checkpoint;
@@ -475,9 +856,12 @@
     const fail=()=>{throw new RangeError('Invalid Word Rain checkpoint');};
     if(!cp||typeof cp!=='object'||Array.isArray(cp)||cp.version!==1||!['en','tr'].includes(cp.language)||!integer(cp.stage,1,MAX_STAGE))fail();
     const practiceWord=cp.practiceWord===undefined?null:cp.practiceWord;
-    if(practiceWord!==null&&(typeof practiceWord!=='string'||!PACKS[cp.language][cp.stage-1].some(entry=>entry.word===practiceWord)))fail();
-    const allowed=ALPHABETS[cp.language];
-    const targets=practiceWord?PACKS[cp.language][cp.stage-1].filter(entry=>entry.word===practiceWord):PACKS[cp.language][cp.stage-1];
+    const roundSize=cp.roundSize===undefined?3:cp.roundSize;
+    if(cp.roundSize!==undefined&&cp.roundSize!==ROUND_SIZE||practiceWord!==null&&roundSize!==3)fail();
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!EXTENDED_PACKS[cp.language][cp.stage-1].some(entry=>entry.word===practiceWord)))fail();
+    const allowed=roundSize===ROUND_SIZE||extendedPractice(cp.language,cp.stage,practiceWord)?EXTENDED_ALPHABETS[cp.language]:ALPHABETS[cp.language];
+    const pack=targetPack(cp.language,cp.stage,roundSize,practiceWord);
+    const targets=practiceWord?pack.filter(entry=>entry.word===practiceWord):pack;
     // The v1 format is deliberately additive; old offline checkpoints omit these fields.
     const combo=cp.combo===undefined?0:cp.combo,bestCombo=cp.bestCombo===undefined?0:cp.bestCombo;
     const prismEcho=cp.prismEcho===undefined?0:cp.prismEcho;
@@ -510,7 +894,7 @@
           (a.axis!==undefined&&!['row','column'].includes(a.axis)&&!(a.axis==='cross'&&cp.bombsEarned%3===0)))||cp.board[a.y][a.x]!==null)fail();
     }else if(cp.active!==null)fail();
     if(cp.lastEvent!==null&&(!cp.lastEvent||typeof cp.lastEvent!=='object'||!['placed','word','bomb','lost'].includes(cp.lastEvent.type)||Object.prototype.hasOwnProperty.call(cp.lastEvent,'forkBonus')))fail();
-    const game=new FallingWords({language:cp.language,stage:cp.stage,practiceWord});
+    const game=new FallingWords({language:cp.language,stage:cp.stage,practiceWord,roundSize});
     game.board=cp.board.map(row=>row.slice());game.active=cp.active?{...cp.active}:null;
     if(game.active?.kind==='bomb'&&game.active.axis===undefined)game.active.axis='row';
     game.queue=cp.queue.slice();game._rng=cp.rng;
@@ -519,5 +903,5 @@
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }
-  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,hintPattern,create:opts=>new FallingWords(opts),fromCheckpoint};
+  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,EXTENDED_PACKS,ROUND_SIZE,hintPattern,create:opts=>new FallingWords(opts),fromCheckpoint};
 });

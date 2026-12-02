@@ -1,5 +1,7 @@
 # Kelime Yağmuru — doğrulanmış çevrimdışı öğretim sözlüğü
 
+**2026-12-02 KD-01 — Kelime Dünyası, 50 kelimelik turlar:** Taban `d7ff4e7fc3be0eb8f51bdb7c064ea5d9ac9bbe54` / tree `d6fce46653ba4886b65a8a828464a4ed7e21bdf5`. Yeni turlar TR ve EN için 5 × 50 benzersiz hedef; her dilde 250, toplam 500. Eski üç kelimelik oturumlar ve eski SRS kayıtları aynen korunur, yeniden başlatılan ve sonraki turlar 50 hedeflidir. Yeni kayıtlar v1 biçimine `roundSize:50` ekler; eski kayda alan eklenmez. Yeni kelimeler yerel TTS kullanabilir; yazılı okunuşu olmayanlara IPA uydurulmaz. RED 0/4 → GREEN 4/4, taze Node 360/360, Chromium 1198/1198 (16 grup, yeni 100/100), Kotlin/JVM 18/18, JS 11/11. Beş viewport × iki dilde 49/50 → 50/50 → yeni 0/50, sıfır piksel ana kontrol kayması. Başlangıç kataloğu elle hazırlanmış; bağımsız dış sözlük doğrulaması, 5000+ kelime/dil ve 10000+ soru/dil hedefleri açık. Ayrıntı ve KD-02–KD-07 yol haritası: `docs/KELIME_DUNYASI_KD01.md`. Kullanıcı Work modunu istemiyor. Yalnız main, [skip ci], expected-HEAD force:false; otomasyon ve workflow değişmez. Yeni Actions/APK yok; fiziksel cihaz kabulü NOT_RUN. QA-24 ses iptal açığı ayrıca korunur.
+
 Son kaynak kontrolü: **2026-12-01**. Oyun sırasında ağ isteği, haricî sözlük veya çevrimiçi doğrulama **yoktur**; bütün sözcükler `app/src/main/assets/js/word-rain.js` içinde paketlenir.
 
 ## Yeni dersler: 4 ve 5

@@ -1,5 +1,5 @@
 /* Text-first IPA/syllable hints; optional device-local TTS only, no downloads. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalWordPronunciation=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+(function(root,factory){const words=typeof module==='object'&&module.exports?require('./word-rain.js'):root.CrystalWordRain;const api=factory(words);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalWordPronunciation=api;})(typeof globalThis!=='undefined'?globalThis:this,function(Words){
   'use strict';
   // Curated reading aids, not a general pronunciation/transliteration algorithm.
   const HINTS={
@@ -11,8 +11,9 @@
       YAPRAK:'YAP-RAK',BAHÇE:'BAH-ÇE',YAĞMUR:'YAĞ-MUR',KELEBEK:'KE-LE-BEK'}
   };
   function guide(language,word){return HINTS[language]?.[word]||null;}
+  function knownWord(language,word){return Boolean(Words?.EXTENDED_PACKS?.[language]?.some(pack=>pack.some(entry=>entry.word===word)));}
   function speakNative(language,word,bridge){
-    if(!guide(language,word)||typeof bridge?.speakWord!=='function')return false;
+    if(!knownWord(language,word)||typeof bridge?.speakWord!=='function')return false;
     try{return bridge.speakWord(language,word)===true;}
     catch(_){return false;}
   }
@@ -32,7 +33,7 @@
     }catch(_){return 'failed';}
   }
   function speakLocal(language,word,synth,Utterance){
-    if(!guide(language,word)||!synth||typeof synth.getVoices!=='function'||typeof synth.speak!=='function'||typeof Utterance!=='function')return false;
+    if(!knownWord(language,word)||!synth||typeof synth.getVoices!=='function'||typeof synth.speak!=='function'||typeof Utterance!=='function')return false;
     const voice=synth.getVoices().find(v=>v.localService===true&&typeof v.lang==='string'&&v.lang.toLowerCase().startsWith(language+'-'));
     if(!voice)return false; // Some engines silently fetch remote voices. Never invoke them.
     try{

@@ -5,7 +5,7 @@
   const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<=Number.MAX_SAFE_INTEGER-30*DAY;
   const validLanguage=language=>language==='en'||language==='tr';
   const entries={en:[],tr:[]};
-  for(const lang of ['en','tr'])for(let i=0;i<Words.MAX_STAGE;i++)for(const item of Words.PACKS[lang][i])entries[lang].push({...item,stage:i+1});
+  for(const lang of ['en','tr'])for(let i=0;i<Words.MAX_STAGE;i++)for(const item of Words.EXTENDED_PACKS[lang][i])entries[lang].push({...item,stage:i+1});
   const lookup=(language,word)=>validLanguage(language)?entries[language].find(item=>item.word===word):null;
   const empty=()=>({en:{},tr:{}});
 
@@ -31,7 +31,7 @@
     }
     getSummary(language,now){
       if(!validLanguage(language)||!validTime(now))throw new RangeError('Invalid mastery query');
-      const stages=Words.PACKS[language].map((pack,index)=>{
+      const stages=Words.EXTENDED_PACKS[language].map((pack,index)=>{
         const records=pack.map(item=>{
           const progress=this.records[language][item.word];
           return {...item,level:progress?.level||0,dueAt:progress?.dueAt||null,isDue:Boolean(progress&&progress.dueAt<=now)};

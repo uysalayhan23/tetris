@@ -42,7 +42,7 @@
       const cleanMastery=memory.toCheckpoint();
       for(const l of ['en','tr'])for(let stage=1;stage<=Words.MAX_STAGE;stage++){
         if(stage<=progress.unlocked[l])continue;
-        if(Words.PACKS[l][stage-1].some(entry=>cleanMastery.records[l][entry.word]))bad();
+        if(Words.EXTENDED_PACKS[l][stage-1].some(entry=>cleanMastery.records[l][entry.word]))bad();
       }
       let cleanReview=null;
       if(review!==null){

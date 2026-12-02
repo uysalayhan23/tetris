@@ -8,8 +8,8 @@ const t0=Date.UTC(2026,11,1,8);
 
 test('SRS is explicitly opt-in, starts after a real completion and is language-independent',()=>{
   const m=Mastery.create();
-  assert.equal(m.getSummary('en',t0).total,15);
-  assert.equal(m.getSummary('tr',t0).total,15);
+  assert.equal(m.getSummary('en',t0).total,250);
+  assert.equal(m.getSummary('tr',t0).total,250);
   assert.equal(m.study('en','CAT',t0),false,'default-off must not collect learning history');
   assert.equal(m.getSummary('en',t0).learned,0);
   m.setEnabled(true);
@@ -66,7 +66,7 @@ test('negative: invalid words, timestamps, forged tiers and malformed SRS record
   for(const broken of [
     {...cp,version:2},{...cp,enabled:1},
     {...cp,records:{en:{CAT:{level:99,lastAt:t0,dueAt:t0+DAY}},tr:{}}},
-    {...cp,records:{en:{BANANA:cp.records.en.CAT},tr:{}}},
+    {...cp,records:{en:{ZZZINVALID:cp.records.en.CAT},tr:{}}},
     {...cp,records:{en:{CAT:{...cp.records.en.CAT,dueAt:t0-1}},tr:{}}},
     {...cp,records:{en:{CAT:{...cp.records.en.CAT,lastAt:NaN}},tr:{}}},
     {...cp,records:{en:[],tr:{}}},

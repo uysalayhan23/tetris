@@ -265,7 +265,7 @@
     wordPractice=null;wordMapLast='';resetWordAids();
     wordLanguage=lang;wordStage=wanted;
     const checkpoint=wordSessions[lang];
-    wordGame=!reset&&checkpoint?.stage===wanted?CrystalWordRain.fromCheckpoint(checkpoint):CrystalWordRain.create({language:lang,stage:wanted,seed:Date.now()>>>0});
+    wordGame=!reset&&checkpoint?.stage===wanted?CrystalWordRain.fromCheckpoint(checkpoint):CrystalWordRain.create({language:lang,stage:wanted,roundSize:CrystalWordRain.ROUND_SIZE,seed:Date.now()>>>0});
     if(wordGame.getState().status==='paused')wordGame.resume();
     const state=wordGame.getState();
     wordObservedScore=state.score;unlockWordStage(state);
@@ -420,7 +420,7 @@
     if($('word-next'))$('word-next').textContent=s.next||'✦';
     if($('word-score'))$('word-score').textContent=s.score.toLocaleString(store.state.settings.language==='en'?'en-US':'tr-TR');
     if($('word-bomb'))$('word-bomb').textContent=`${Math.min(s.missStreak,s.bombThreshold)} / ${s.bombThreshold}`;
-    if($('word-rain-note'))$('word-rain-note').textContent=t('words.bombNote',{n:s.bombThreshold});
+    if($('word-rain-note'))$('word-rain-note').textContent=t('words.bombNote',{n:s.bombThreshold})+(s.targets.length===3?' · '+t('words.legacyRound'):'');
     if($('word-stagebar'))$('word-stagebar').dataset.stage=String(s.stage);
     if($('word-game-region'))$('word-game-region').dataset.tier=String(s.stage);
     if($('word-game-region'))$('word-game-region').dataset.practice=String(Boolean(wordPractice));
@@ -549,7 +549,7 @@
       $('word-mastery-map').dataset.tier=String(s.stage);
       const markup=mastery.stages.map(stage=>{
         const unlocked=stage.stage<=wordUnlocked[s.language];
-        return `<article class="word-mastery-stage" role="listitem" data-master-stage="${stage.stage}" data-stage="${stage.stage}" data-locked="${!unlocked}"><strong>✧ ${html(t('words.masteryStage',{n:stage.stage}))}</strong><small>${unlocked?`${stage.learned}/3 · ◆ ${stage.mastered}`:'🔒'}</small>${stage.entries.map(entry=>unlocked?`<span data-level="${entry.level}" data-due="${entry.isDue}" aria-label="${html(t('words.masteryEntry',{word:entry.word,level:entry.level}))}">${html(entry.word)} · ${entry.level?('◆'.repeat(Math.min(3,entry.level))):'○'}</span>`:`<span data-level="0" aria-label="${html(t('words.masteryLocked'))}">✧ ✧ ✧</span>`).join('')}</article>`;
+        return `<article class="word-mastery-stage" role="listitem" data-master-stage="${stage.stage}" data-stage="${stage.stage}" data-locked="${!unlocked}"><strong>✧ ${html(t('words.masteryStage',{n:stage.stage}))}</strong><small>${unlocked?`${stage.learned}/${stage.entries.length} · ◆ ${stage.mastered}`:'🔒'}</small>${stage.entries.slice(0,3).map(entry=>unlocked?`<span data-level="${entry.level}" data-due="${entry.isDue}" aria-label="${html(t('words.masteryEntry',{word:entry.word,level:entry.level}))}">${html(entry.word)} · ${entry.level?('◆'.repeat(Math.min(3,entry.level))):'○'}</span>`:`<span data-level="0" aria-label="${html(t('words.masteryLocked'))}">✧ ✧ ✧</span>`).join('')}</article>`;
       }).join('');
       if(markup!==wordMapLast){$('word-mastery-map').innerHTML=markup;wordMapLast=markup;}
     }
@@ -601,8 +601,7 @@
   function pronounceWord(){
     const s=wordGame?.getState(),word=s?.target?.word;
     if(!word)return;
-    const guide=CrystalWordPronunciation.guide(s.language,word);
-    if(!guide)return;
+    const guide=CrystalWordPronunciation.guide(s.language,word)||t('words.pronNoGuide');
     const request=++wordPronRequest;
     const voiceStatus=CrystalWordPronunciation.voiceStatus(s.language,window.AndroidGame);
     const nativeSpoken=CrystalWordPronunciation.speakNative(s.language,word,window.AndroidGame);
