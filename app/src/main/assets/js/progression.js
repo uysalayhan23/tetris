@@ -99,7 +99,9 @@ class ProgressionStore{
  save(){if(!this.loaded)throw Error('Campaign storage unavailable');this.state.updatedAt=Date.now();if(this.storage)this.storage.setItem(SAVE_KEY,JSON.stringify(this.state));return true;}
  _refreshDaily(){if(!this.ensureLoaded())return false;const day=this.now().toISOString().slice(0,10);if(this.state.daily.day!==day){const prior=this.state.daily,updatedAt=this.state.updatedAt;this.state.daily={day,progress:{play:0,lines:0,score:0},claimed:[]};try{this.save();}catch(_){this.state.daily=prior;this.state.updatedAt=updatedAt;return false;}}return true;}
  getDailyQuests(){if(!this._refreshDaily())return [];return [{id:'play',title:'2 bölüm tamamla',target:2,reward:50},{id:'lines',title:'10 satır temizle',target:10,reward:65},{id:'score',title:'3000 puan kazan',target:3000,reward:80}].map(q=>({...q,current:this.state.daily.progress[q.id]||0,claimed:this.state.daily.claimed.includes(q.id)}));}
- claimDailyQuest(id){const q=this.getDailyQuests().find(q=>q.id===id);if(!q||q.claimed||q.current<q.target)return false;this.state.daily.claimed.push(id);this.state.coins+=q.reward;this.save();return true;}
+ // Return a storage failure without leaking uncommitted wallet or settings changes.
+ _commitMutation(prior){try{this.save();this.lastMutationError=null;return true;}catch(_){this.state=prior;this.lastMutationError='storage';return false;}}
+ claimDailyQuest(id){this.lastMutationError=null;if(!this._refreshDaily()){this.lastMutationError='storage';return false;}const q=this.getDailyQuests().find(q=>q.id===id);if(!q||q.claimed||q.current<q.target)return false;const prior=JSON.parse(JSON.stringify(this.state));this.state.daily.claimed.push(id);this.state.coins+=q.reward;return this._commitMutation(prior);}
  completeLevel(id,stats={},completionId=null){
   if(!this.ensureLoaded())return {ok:false,reason:'storage'};
   if(completionId!==null&&(typeof completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(completionId)))return {ok:false,reason:'completion'};
@@ -126,8 +128,8 @@ class ProgressionStore{
   const stage=this.state.regions[regionId]?.stage||0;if(stage>=5)return {ok:false,reason:'complete'};
   if(upgradeId!=null&&upgradeId!==stage+1)return {ok:false,reason:'order'};
   const cost=(stage+1)*50;if(this.state.coins<cost)return {ok:false,reason:'coins',cost};
-  this.state.coins-=cost;this.state.regions[regionId]={stage:stage+1};this.save();return {ok:true,stage:stage+1,cost};}
- setSetting(key,value){if(!this.ensureLoaded())return false;const next=validate({...this.state,settings:{...this.state.settings,[key]:value}});this.state.settings=next.settings;this.save();return true;}
+  const prior=JSON.parse(JSON.stringify(this.state));this.state.coins-=cost;this.state.regions[regionId]={stage:stage+1};return this._commitMutation(prior)?{ok:true,stage:stage+1,cost}:{ok:false,reason:'storage'};}
+ setSetting(key,value){if(!this.ensureLoaded()){this.lastMutationError='storage';return false;}const prior=JSON.parse(JSON.stringify(this.state)),next=validate({...this.state,settings:{...this.state.settings,[key]:value}});this.state.settings=next.settings;return this._commitMutation(prior);}
  exportSave(){if(!this.ensureLoaded())throw Error('Campaign storage unavailable');return JSON.stringify({format:'crystal-kingdom',exportedAt:new Date().toISOString(),state:this.state},null,2);}
  importSave(json){const payload=typeof json==='string'?JSON.parse(json):json;if(!isObject(payload)||payload.format!=='crystal-kingdom')throw Error('Geçersiz yedek dosyası.');
   const restored=validate(payload.state);if(!this.ensureLoaded()&&!this.readSucceeded)throw Error('Campaign storage unavailable');const prior=this.state,loaded=this.loaded,error=this.loadError;this.state=restored;this.loaded=true;try{this.save();}catch(err){this.state=prior;this.loaded=loaded;this.loadError=error;throw err;}this.loadError=null;this._refreshDaily();return true;}

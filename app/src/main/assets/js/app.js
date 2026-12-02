@@ -21,6 +21,7 @@
   const REVIEW_KEY = 'crystal-word-review-v1';
   let lastSavedAt = 0;
   let pendingVictory=null;
+  let pendingActiveRaw,lastActiveWriteAttempt=0;
   let wordGame=null,wordHintLevel=0,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false,lastWordBoardLabel='',wordPronRequest=0;
   let reviewMemoKey='',reviewMemoGame=null;
@@ -129,16 +130,28 @@
     }
     wordObservedScore=state.score;
   }
-  function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* A committed receipt makes a surviving terminal record safe to retry. */ } }
+  // undefined = nothing queued; null = intentional deletion, not a missing write.
+  function flushActive(force=false){
+    if(pendingActiveRaw===undefined||(!force&&Date.now()-lastActiveWriteAttempt<=750))return;
+    lastActiveWriteAttempt=Date.now();
+    try{
+      if(!store.storage)throw Error('Campaign storage unavailable');
+      if(pendingActiveRaw===null)store.storage.removeItem(ACTIVE_KEY);else store.storage.setItem(ACTIVE_KEY,pendingActiveRaw);
+      pendingActiveRaw=undefined;lastSavedAt=Date.now();
+      if(screenName==='home')home();
+    }catch(_){/* Retain the latest intent while this process is alive. */}
+  }
+  function clearActive(){pendingActiveRaw=null;flushActive(true);}
   function readActive() {
     let raw;
-    try{raw=store.storage?.getItem(ACTIVE_KEY);}catch(_){return {blocked:true};}
-    let terminal=false;
+    try{raw=pendingActiveRaw!==undefined?pendingActiveRaw:store.storage?.getItem(ACTIVE_KEY);}catch(_){return {blocked:true};}
+    let terminal=false,structured=false;
     try {
-      if(!raw || raw.length>30000)return null;
-      const saved=JSON.parse(raw),cp=saved?.checkpoint;
+      if(raw==null)return null;
+      if(raw.length>30000||raw==='')return {blocked:true,corrupt:true};
+      const saved=JSON.parse(raw),cp=saved?.checkpoint;structured=true;
       terminal=cp?.status==='won'||saved?.completionId!==undefined;
-      const invalid=()=>terminal?{blocked:true}:null;
+      const invalid=()=>({blocked:true,corrupt:!terminal});
       if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return invalid();
       const stage=store.getLevel(saved.levelId);
       const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[stage.objective.type];
@@ -146,16 +159,16 @@
       if(terminal&&(cp.status!=='won'||typeof saved.completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(saved.completionId)))return invalid();
       const restored=TetrisEngine.fromCheckpoint(cp,{allowWon:terminal});
       return {stage,restored,terminal,record:saved};
-    }catch(_){return terminal?{blocked:true}:null;}
+    }catch(_){return terminal||structured?{blocked:true,corrupt:!terminal}:null;}
   }
   function persistActive() {
     if(!engine||!level||trial)return; // A Moon Temple session never touches campaign checkpoints.
     const status=engine.getState().status;
     if(!['playing','paused'].includes(status))return;
-    try { store.storage?.setItem(ACTIVE_KEY,JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()}));lastSavedAt=Date.now(); }
-    catch(_) { /* Storage limits must not interrupt gameplay. */ }
+    pendingActiveRaw=JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()});flushActive(true);
   }
-  function campaignSaveWarning(){showModal(t('modal.saveWarning'),t('modal.saveWarningHint'),[[t('modal.resume'),'campaign-save-retry'],[t('modal.close'),'home','secondary-button']]);}
+  function campaignSaveWarning(kind='read'){showModal(t('modal.saveWarning'),t(kind==='corrupt'?'modal.activeCorrupt':kind==='reward'?'modal.rewardPending':'modal.saveWarningHint'),[[t('modal.resume'),'campaign-save-retry'],[t('modal.close'),'home','secondary-button']]);}
+  function campaignMutationWarning(kind){showModal(t('modal.saveWarning'),t('modal.'+kind+'WriteError'),[[t('modal.close'),'campaign-error-close']]);}
   function finishCampaignVictory(){
     const pending=pendingVictory;
     if(!pending)return;
@@ -163,10 +176,10 @@
     // A crash between these writes or before cleanup is recoverable.
     try{
       if(!pending.durable){if(!store.storage)throw Error('Campaign storage unavailable');store.storage.setItem(ACTIVE_KEY,JSON.stringify(pending.record));pending.durable=true;}
-    }catch(_){campaignSaveWarning();return;}
+    }catch(_){campaignSaveWarning('reward');return;}
     const s=pending.restored.getState();
     const result=store.completeLevel(pending.stage.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown},pending.record.completionId);
-    if(!result.ok){campaignSaveWarning();return;}
+    if(!result.ok){campaignSaveWarning('reward');return;}
     pendingVictory=null;clearActive();
     const bloomVictory=pending.stage.objective.type==='bloom';
     showModal(t(bloomVictory?'modal.bloomWin':'modal.win'),t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}),[[t('modal.next'),'next'],[t('modal.map'),'map','secondary-button']],bloomVictory?'bloom':'default');
@@ -174,7 +187,7 @@
   }
   function resumeSaved() {
     const saved=pendingVictory||readActive();if(!saved)return false;
-    if(saved.blocked){campaignSaveWarning();return true;}
+    if(saved.blocked){campaignSaveWarning(saved.corrupt?'corrupt':'read');return true;}
     trial=null;level=saved.stage;engine=saved.restored;
     if(engine.getState().status==='paused')engine.start();
     const terminal=engine.getState().status==='won';
@@ -589,7 +602,7 @@
     if (document.querySelector?.('.mode-choice-grid'))document.querySelector('.mode-choice-grid').setAttribute?.('aria-label',t('home.modeChoose'));
     if (document.querySelector?.('.mode-choice-words'))document.querySelector('.mode-choice-words').setAttribute?.('aria-label',t('home.modeWords'));
     if (document.querySelector?.('.mode-choice-tetris'))document.querySelector('.mode-choice-tetris').setAttribute?.('aria-label',t('home.modeTetris'));
-    if ($('continue-label')){const saved=pendingVictory||readActive();$('continue-label').textContent=saved?.blocked?t('modal.saveWarning'):saved?t('home.resume'):t('home.waiting',{n:store.getUnlockedLevel()});}
+    if ($('continue-label')){const saved=pendingVictory||readActive();$('continue-label').textContent=pendingActiveRaw!==undefined?t('modal.activePending'):saved?.blocked?t('modal.saveWarning'):saved?t('home.resume'):t('home.waiting',{n:store.getUnlockedLevel()});}
   }
   function map() {
     const current=store.getUnlockedLevel(),region=store.regions.find(r=>r.start<=current&&current<=r.end)||store.regions[4];
@@ -630,7 +643,7 @@
   }
   function start(id) {
     const saved=pendingVictory||readActive();
-    if(saved?.blocked){campaignSaveWarning();return;}
+    if(saved?.blocked){campaignSaveWarning(saved.corrupt?'corrupt':'read');return;}
     if(pendingVictory||saved?.terminal){resumeSaved();return;}
     if(!store.isUnlocked(id))return;
     trial=null;
@@ -732,9 +745,10 @@
         showModal(t(s.status==='won'?'trial.complete':'trial.tryAgain'),t(s.status==='won'?'trial.completeHint':'trial.tryAgainHint'),[[t('trial.retry'),'restart'],[t('trial.return'),'trial-quests','secondary-button']],s.status==='won'?'bloom':'default');
       }else if(s.status==='won') {
         const completionId=Date.now().toString(36)+'-'+Array.from({length:4},()=>Math.floor(Math.random()*0x100000000).toString(36)).join('-');
+        pendingActiveRaw=undefined; // Never replay a playable snapshot over a terminal record.
         pendingVictory={stage:level,restored:engine,durable:false,record:{version:1,levelId:level.id,checkpoint:engine.exportCheckpoint(),completionId}};
         finishCampaignVictory();
-      }else showModal(t('modal.retry'),t('modal.retryHint'),[[t('modal.replay'),'restart'],[t('modal.map'),'map','secondary-button']]);
+      }else showModal(t('modal.retry'),t('modal.retryHint')+(pendingActiveRaw!==undefined?' '+t('modal.activePending'):''),[[t('modal.replay'),'restart'],[t('modal.map'),'map','secondary-button']]);
       home();
     }
     previousStatus=s.status;
@@ -774,8 +788,9 @@
       case 'home':if(screenName==='words')saveWordProgress();engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
       case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
+      case 'campaign-error-close':hideModal();return;
       case 'begin':hideModal();return draw();
-      case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal(t('modal.pause'),t('modal.pauseHint'),[[t('modal.resume'),'resume'],[t('modal.map'),'map','secondary-button']]);}return;
+      case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal(t('modal.pause'),t('modal.pauseHint')+(pendingActiveRaw!==undefined?' '+t('modal.activePending'):''),[[t('modal.resume'),'resume'],[t('modal.map'),'map','secondary-button']]);}return;
       case 'resume':hideModal();engine?.start();persistActive();return draw();
       case 'left':if(engine?.move(-1))playCue('move');break;
       case 'right':if(engine?.move(1))playCue('move');break;
@@ -784,8 +799,8 @@
       case 'drop':if(engine){const before=engine.getState().lines;engine.hardDrop();playCue(engine.getState().lines>before?'clear':'drop');}break;
       case 'hold':if(engine?.hold())playCue('tap');break;
       case 'preview-region':previewRegionId=target.dataset.region;kingdom();return;
-      case 'build':previewRegionId=target.dataset.region;store.build(target.dataset.region);kingdom();return;
-      case 'claim':store.claimDailyQuest(target.dataset.id);quests();home();return;
+      case 'build':{previewRegionId=target.dataset.region;const result=store.build(target.dataset.region);kingdom();if(result.reason==='storage')campaignMutationWarning('build');return;}
+      case 'claim':{store.claimDailyQuest(target.dataset.id);quests();home();if(store.lastMutationError==='storage')campaignMutationWarning('claim');return;}
       case 'export':return exportSave();case 'import':return $('save-file-input')?.click();
       default:return;
     }draw();persistActive();
@@ -844,7 +859,7 @@
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
-  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
+  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!store.setSetting(key,invert?!field.checked:field.checked)){field.checked=invert?!store.state.settings[key]:store.state.settings[key];campaignMutationWarning('setting');return;}document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
   function refreshLanguage(){
     locale.apply(document,store.state.settings.language);
     if($('setting-language'))$('setting-language').value=store.state.settings.language;
@@ -855,7 +870,7 @@
     if(screenName==='words')renderWords();
     if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',trial?trialBoardLabel():t('play.board'));updateCoach();draw();}
   }
-  $('setting-language')?.addEventListener('change',e=>{if(!requireCampaignStorage()){e.target.value=store.state.settings.language;return;}store.setSetting('language',e.target.value);refreshLanguage();});
+  $('setting-language')?.addEventListener('change',e=>{if(!requireCampaignStorage()){e.target.value=store.state.settings.language;return;}if(!store.setSetting('language',e.target.value)){e.target.value=store.state.settings.language;campaignMutationWarning('setting');return;}refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
   $('game-canvas')?.addEventListener('touchstart',e=>{const p=e.changedTouches?.[0];if(!p||modalOpen||screenName!=='play'||e.touches?.length>1){touch.cancel();return;}const canvas=$('game-canvas');const width=canvas.getBoundingClientRect?.().width||canvas.clientWidth||canvas.width;touch.start({x:p.clientX,y:p.clientY},{stepPx:Math.max(18,Math.min(42,width/10))});},{passive:true});
   $('game-canvas')?.addEventListener('touchmove',e=>{if(e.touches?.length>1)touch.cancel();},{passive:true});
@@ -870,8 +885,8 @@
     const action=CrystalControls.keyboardAction(e,screenName);
     if(action){e.preventDefault();act(action);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);flushActive(true);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
   window.gameBack=()=>{if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
-  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
+  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();flushActive();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();
