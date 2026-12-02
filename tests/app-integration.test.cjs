@@ -474,6 +474,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const save=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   save.unlockedLevel=21;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:save}));
+  action('campaign-restore-confirm');
   action('map');
   assert.equal(elements.get('map-region-name')?.textContent,'Kristal Ormanı');
   assert.equal(elements.get('map-region-number')?.textContent,'BÖLGE 02');
@@ -496,6 +497,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const expanded=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   expanded.unlockedLevel=61;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:expanded}));
+  action('campaign-restore-confirm');
   action('level',44);
   assert.equal(elements.get('screen-play').dataset.goal,'combo');
   assert.match(coachElement.textContent,/ardışık|peş peşe/i,'late combo gets a contextual retry hint');
@@ -508,6 +510,7 @@ test('frontend boots, starts a stage and applies real controls without DOM excep
   const marathonSave=JSON.parse(storage.get('crystal-kingdom-save-v1'));
   marathonSave.unlockedLevel=100;
   context.window.importGameBackup(JSON.stringify({format:'crystal-kingdom',state:marathonSave}));
+  action('campaign-restore-confirm');
   assert.equal(JSON.parse(storage.get('crystal-kingdom-save-v1')).unlockedLevel,100);
   action('level',91);
   assert.equal(elements.get('screen-play').dataset.level,'91');

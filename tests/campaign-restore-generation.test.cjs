@@ -42,15 +42,15 @@ function winOnce(h){const p=progress(h);assert.equal(p.completed[1].plays,1);ass
 const actions=h=>h.elements.get('modal-actions').innerHTML;
 const backup=(h,coins=123)=>JSON.stringify({format:'crystal-kingdom',state:{...progress(h),coins}});
 test('restore invalidates the old active board even if cleanup fails and process restarts',()=>{
- const h=boot(fixture());h.action('start');const old=h.storage.get(ACTIVE);h.failRemove.add(ACTIVE);h.importCampaign(backup(h));assert.equal(progress(h).coins,123);
+ const h=boot(fixture());h.action('start');const old=h.storage.get(ACTIVE);h.failRemove.add(ACTIVE);h.importCampaign(backup(h));h.action('campaign-restore-confirm');assert.equal(progress(h).coins,123);
  const re=boot(Object.fromEntries(h.storage));re.action('start');assert.notDeepEqual(active(re).checkpoint.board,JSON.parse(old).checkpoint.board);assert.equal(progress(re).coins,123);
 });
 test('restore cancels old pending normal snapshot and old engine on navigation',()=>{
- const h=boot(fixture());h.action('start');h.failSet.add(ACTIVE);h.action('left');h.importCampaign(backup(h));assert.equal(progress(h).coins,123);h.failSet.delete(ACTIVE);h.action('home');h.advance(1000);
+ const h=boot(fixture());h.action('start');h.failSet.add(ACTIVE);h.action('left');h.importCampaign(backup(h));h.action('campaign-restore-confirm');assert.equal(progress(h).coins,123);h.failSet.delete(ACTIVE);h.action('home');h.advance(1000);
  assert.equal(h.storage.has(ACTIVE),false);h.action('start');assert.notDeepEqual(active(h).checkpoint.board,JSON.parse(fixture()[ACTIVE]).checkpoint.board);
 });
 test('failed restore leaves old campaign and queued board intact',()=>{
- const h=boot(fixture());h.action('start');const before=h.storage.get(SAVE_KEY),x=active(h).checkpoint.active.x;h.failSet.add(ACTIVE);h.action('left');h.failSet.add(SAVE_KEY);h.importCampaign(backup(h));assert.equal(h.storage.get(SAVE_KEY),before);h.failSet.clear();h.advance(1000);assert.equal(active(h).checkpoint.active.x,x-1);
+ const h=boot(fixture());h.action('start');const before=h.storage.get(SAVE_KEY),x=active(h).checkpoint.active.x;h.failSet.add(ACTIVE);h.action('left');h.failSet.add(SAVE_KEY);h.importCampaign(backup(h));h.action('campaign-restore-confirm');assert.equal(h.storage.get(SAVE_KEY),before);h.failSet.clear();h.advance(1000);assert.equal(active(h).checkpoint.active.x,x-1);
 });
 test('restore must not remove completion receipt while durable terminal cleanup is pending',()=>{
  const h=boot(fixture()),old=backup(h);h.action('start');h.failRemove.add(ACTIVE);h.action('drop');const awarded=h.storage.get(SAVE_KEY);assert.equal(active(h).checkpoint.status,'won');h.importCampaign(old);assert.equal(h.storage.get(SAVE_KEY),awarded);assert.equal(active(h).checkpoint.status,'won');
@@ -66,6 +66,6 @@ for(const raw of ['{"version":1,"checkpoint":{"status":"won",','{"completionId":
  const h=boot({...fixture(),[ACTIVE]:raw});h.action('start');assert.doesNotMatch(actions(h),/campaign-discard-confirm/);h.action('campaign-discard-confirm');assert.equal(h.storage.get(ACTIVE),raw);
 });
 test('new restored generation survives reload and can award a genuine game once',()=>{
- const h=boot(fixture());h.importCampaign(backup(h,0));h.action('start');const current=active(h);assert.ok(current.generation);assert.equal(current.generation,progress(h).activeGeneration);
+ const h=boot(fixture());h.importCampaign(backup(h,0));h.action('campaign-restore-confirm');h.action('start');const current=active(h);assert.ok(current.generation);assert.equal(current.generation,progress(h).activeGeneration);
  const e=Engine.fromCheckpoint(JSON.parse(fixture()[ACTIVE]).checkpoint);const record={...current,checkpoint:e.exportCheckpoint()};const re=boot({...Object.fromEntries(h.storage),[ACTIVE]:JSON.stringify(record)});re.action('start');re.action('drop');winOnce(re);
 });
