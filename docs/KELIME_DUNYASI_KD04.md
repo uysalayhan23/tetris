@@ -1,0 +1,14 @@
+# KD-04 — Kelime yerleştirmeli çapraz bulmaca ve KD-02E
+
+Taban main 88df0168658ab188b142fc1880efa39ed3ca253c, tree b87a01fb601471c1b26bf6d61b0b25e946fde388. KD-03 kaynak ve kanıt ZIP SHA256 değerleri doğrulandı; 115 dosya yerel tree ile eşleşti.
+
+## Ürün ve veri
+Bağımsız crossword.js motoru, crossword-ui.js ve crossword.css; ana menüde dördüncü oyun. TR/EN arayüz, dört zorluk (9/11/13/15 kare ve 5/7/9/11 kelime), numaralı boşluklar, yatay/dikey seçim, dokunma ve klavye, kelime bankası, geri alma. Bağlı kesişen yerleşim, farklı yönlerde eşleşen harfler, bitişik istenmeyen kelimeleri önleyen sınır kontrolleri, sınırlı deterministik yeniden deneme. Alternatif uyumlu kelime yerleşimi kabul edilir; tekil çözüm garantisi yoktur. cw-v1 sürümü, tohumdan tahta ve kelime bankası doğrulaması, bağımsız crystal-crossword-v1-tr/en kayıtları, bozuk kaydı kendiliğinden silmeme, yazma hatasını görünür kılma. Genel yedek entegrasyonu açık. Eski oyun kayıtları ve katalog dosyaları değiştirilmedi. Dil tercihi mevcut genel arayüz dilini kullanır. cw-v1 için Hunt.pool ilk 400 ve PAIRS listesi sabit tutulmalıdır.
+
+FreeDict tur-eng 0.3 kaynak blob 358d812e55849f36b15221453ca0558424787a34 üzerinden 50/50 yeni, 3–8 harfli tek kelime çifti kaynak eşleşmesi doğrulandı; eski 400 hedefle çakışma yok. GPL-2.0-or-later veri bildirimi güncellendi, özgün COPYING korundu. Çapraz Bulmaca 450 TR + 450 EN; Kelime Avı 400+400, Kelime Yağmuru 350+350. 5000+/dil ve 10000+ soru/dil açık. Kaynak eşleşmesi her anlamın veya uzman pedagojik incelemenin garantisi değildir. Zemberek ham aktarımı çözülmüş sayılmaz.
+
+## Kanıt
+RED: modül yok, test dosyası yükleme 0/1. GREEN: yeni Node 5/5; 2 dil × 4 zorluk × 20 tohum = 160 bağlı bulmaca, tam çözüm ve her yerleştirmede restore; kesişen alternatif çözüm, hatalı kayıt ve tekrar reddi. Final Node 381/381, Chromium 20 grup 1612/1612 (yeni 112/112), Kotlin/JVM 18/18, JS 15/15, Python 4/4; toplam 2030. Final EXIT.log bütün gruplar 0. 4 viewport × 2 dil, dokunmatik ve klavye yerleştirmeleri, kayıt geri açılışı, yazma hatası, eski Kelime Yağmuru kaydı ve kontrol koordinatları değişmedi. Fiziksel Android/TalkBack/SDK derlemesi NOT_RUN. Uzman tahtasında hücreler küçük olabilir; numaralı boşluk seçme butonları alternatif sağlar.
+
+## Sonraki iş
+KD-05 sorulu çapraz bulmaca: kaynaklı TR/EN tanımlar, cevap ve kaynak lisansı denetimi, gerçek kesişen soru-cevap motoru, harf girişi, ipucu ve bağımsız kayıt; 10000+/dil hedefi. KD-02F gerçek sözlük içeriğini genişlet, 5000+/dil hedefi; sürüm kimlikleri ve eski SRS kayıtları korunur. KD-06 isteğe bağlı HTTPS güncelleme, KD-07 tüm oyunlar/yedek entegrasyonu. QA-24 ses iptali ve fiziksel kabul açık. Work/Actions/APK/branch/PR/force-push yok, otomasyon değişmez; yalnız mevcut main, expected-HEAD force:false, [skip ci]. Yeni APK yalnız açık kullanıcı izniyle.
