@@ -710,9 +710,14 @@
     }
     previousStatus=s.status;
   }
+  function requireCampaignStorage(){
+    if(store.ensureLoaded())return true;
+    showModal(t('modal.saveWarning'),t('modal.saveWarningHint'),[[t('modal.close'),'home']]);return false;
+  }
   function act(action,target={dataset:{}}) {
     if(!document.hidden){audio.activate();syncMusic();}
     if(action.startsWith('word-')&&!['word-backup-close','word-backup-cancel','word-backup-confirm'].includes(action)&&!requireWordStorage())return;
+    if((['start','level','map','kingdom','build','claim','export','preview-region'].includes(action)||(!trial&&['restart','next'].includes(action)))&&!requireCampaignStorage())return;
     switch(action){
       case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
@@ -810,7 +815,7 @@
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
-  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
+  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}store.setSetting(key,invert?!field.checked:field.checked);document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
   function refreshLanguage(){
     locale.apply(document,store.state.settings.language);
     if($('setting-language'))$('setting-language').value=store.state.settings.language;
@@ -821,7 +826,7 @@
     if(screenName==='words')renderWords();
     if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',trial?trialBoardLabel():t('play.board'));updateCoach();draw();}
   }
-  $('setting-language')?.addEventListener('change',e=>{store.setSetting('language',e.target.value);refreshLanguage();});
+  $('setting-language')?.addEventListener('change',e=>{if(!requireCampaignStorage()){e.target.value=store.state.settings.language;return;}store.setSetting('language',e.target.value);refreshLanguage();});
   $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
   $('game-canvas')?.addEventListener('touchstart',e=>{const p=e.changedTouches?.[0];if(!p||modalOpen||screenName!=='play'||e.touches?.length>1){touch.cancel();return;}const canvas=$('game-canvas');const width=canvas.getBoundingClientRect?.().width||canvas.clientWidth||canvas.width;touch.start({x:p.clientX,y:p.clientY},{stepPx:Math.max(18,Math.min(42,width/10))});},{passive:true});
   $('game-canvas')?.addEventListener('touchmove',e=>{if(e.touches?.length>1)touch.cancel();},{passive:true});
