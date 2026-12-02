@@ -115,8 +115,104 @@ COUNT SAYMAK
 LOVE SEVMEK
 CHOOSE SEÇMEK`.split('\n').map(s=>s.split(' '));
 const expandedPool=lang=>[...new Set([...pool(lang),...EXTRA.map(p=>p[lang==='en'?0:1])])];
+// KD-05C source-linked lexical expansion; cw-v1 and cw-v2 frozen.
+const EXTRA_KD05C=`ABSURD ABES
+BLOCKADE ABLUKA
+WEAK ACİZ
+HURT ACITMAK
+MAN ADAM
+ACTRESS AKTRİS
+COLONEL ALBAY
+TAKE ALMAK
+ADMIRAL AMİRAL
+ANAEMIA ANEMİ
+REALIZE ANLAMAK
+NAMELESS ANONİM
+ABNORMAL ANORMAL
+SPACEMAN ASTRONOT
+ASTHMA ASTIM
+SMART AÇIKGÖZ
+OTHER BAŞKA
+BILL BİLET
+MOSQUE CAMİ
+NOTEBOOK DEFTER
+SAY DEMEK
+BOTTOM DİP
+DUCHESS DÜŞES
+MAKE ETMEK
+BUT FAKAT
+FINE GÜZEL
+AUNT HALA
+GHOST HORTLAK
+IDEOLOGY İDEOLOJİ
+HYMN İLAHİ
+APPETITE İŞTAH
+THIGH KALÇA
+ACCIDENT KAZA
+MONK KEŞİŞ
+KILO KİLO
+CRISIS KRİZ
+CHROMIUM KROM
+HOLY KUTSAL
+CINDER KÜL
+ANGRY KIZGIN
+BUSINESS MESELE
+CAPABLE MUKTEDİR
+SERIOUS MÜHİM
+CLIENT MÜVEKKİL
+ABSENT NAMEVCUT
+HONOR NAMUS
+ABSTRACT NAZARİ
+BECOME OLMAK
+BOSS PATRON
+QUITE PEK
+DIET PERHİZ
+NYMPH PERİ
+NUN RAHİBE
+CHARITY SADAKA
+GUESS SANMAK
+BLOND SARIŞIN
+DEAF SAĞIR
+CYLINDER SİLİNDİR
+BLACK SİYAH
+SULTAN SULTAN
+THIRST SUSUZLUK
+PRECISE TAM
+SWEET TATLI
+TAILOR TERZİ
+THEATRE TİYATRO
+BRIGADE TUGAY
+AMBITION TUTKU
+HOLD TUTMAK
+NATIONAL ULUSAL
+AIRCRAFT UÇAK
+AUTHOR YAZAR
+AGE YAŞ
+OATH YEMİN
+LAND YERYÜZÜ
+NEPHEW YEĞEN
+ANEW YİNE
+ABSENCE YOKLUK
+BECAUSE YÜZÜNDEN
+ADVERB ZARF
+CLEVER ZEKİ
+SPECIAL ÖZEL
+AUTONOMY ÖZERKLİK
+LEARN ÖĞRENMEK
+ADVICE ÖĞÜT
+DILIGENT ÇALIŞKAN
+BAZAAR ÇARŞI
+CHEQUE ÇEK
+PULL ÇEKMEK
+CEMENT ÇİMENTO
+CHEW ÇİĞNEMEK
+EXIT ÇIKMAK
+CITY ŞEHİR
+NOW ŞİMDİ
+WARM ILIK`.split('\n').map(s=>s.split(' '));
+const latestPool=lang=>[...new Set([...expandedPool(lang),...EXTRA_KD05C.map(p=>p[lang==='en'?0:1])])];
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-function create(options={}){const version=options.version??VERSION;if(![VERSION,'cw-v2'].includes(version))throw Error('Invalid crossword version');return {...generate(options,(version===VERSION?pool:expandedPool)(options.lang??'tr')),version};}
+function create(options={}){const version=options.version??VERSION;if(![VERSION,'cw-v2','cw-v3'].includes(version))throw Error('Invalid crossword version');return {...generate(options,(version===VERSION?pool:version==='cw-v2'?expandedPool:latestPool)(options.lang??'tr')),version};}
 function generate({lang='tr',difficulty='easy',seed=1}={},dictionary){
  if(!uint(seed)||!difficulties.includes(difficulty))throw Error('Invalid crossword options');
  const tier=difficulties.indexOf(difficulty),size=[9,11,13,15][tier],count=[5,7,9,11][tier];let rng=seed;
@@ -140,6 +236,6 @@ function letters(p){const cells={};for(const s of p.slots){const word=p.assignme
 function remove(p,id){if(!Object.prototype.hasOwnProperty.call(p.assignments,id))return p;const assignments={...p.assignments};delete assignments[id];return {...p,assignments};}
 function place(p,id,word){const s=p.slots.find(s=>s.id===id);if(!s||typeof word!=='string'||!p.bank.includes(word)||word.length!==s.cells.length||p.assignments[id]===word)return p;const q=remove(p,id);if(Object.values(q.assignments).includes(word))return p;const cells=letters(q);if(s.cells.some((c,i)=>cells[c]!==undefined&&cells[c]!==word[i]))return p;return {...q,assignments:{...q.assignments,[id]:word}};}
 const complete=p=>p.slots.length===Object.keys(p.assignments).length;
-function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||![VERSION,'cw-v2'].includes(p.version)||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
-return {VERSION,difficulties,pool,expandedPool,create,generate,letters,place,remove,complete,restore};
+function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||![VERSION,'cw-v2','cw-v3'].includes(p.version)||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
+return {VERSION,difficulties,pool,expandedPool,latestPool,create,generate,letters,place,remove,complete,restore};
 });

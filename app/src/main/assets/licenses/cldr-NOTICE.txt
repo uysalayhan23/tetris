@@ -1,0 +1,4 @@
+Selected language and territory display names, Unicode CLDR 47 (Unicode, Inc.).
+https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-localenames-full/main
+Pinned source Git blobs: en/languages.json a55be93efd027cb6f48228e0063dd3c926a6489d; en/territories.json 3f3a27182aee6260c3e5a4ee6ba5c8327550c199; tr/languages.json 520a4e5b98c6330f4b1fcf88492064c9062d0ec2; tr/territories.json 786a526223e2a2845a2e014de9037e1915c0c4f6.
+Reproduced from installed Babel 2.18.0 CLDR 47 data and independently from upstream JSON; exact same derived Git blob. Filtered codes, 3-8 letter names, author-written question templates. Data license: Unicode-3.0; full notice in CLDR-LICENSE.txt. Region names are CLDR display names, not claims of sovereignty or internet domain assignments. Language names use the CLDR display name, not a claim about current speakers or dialect classification.
