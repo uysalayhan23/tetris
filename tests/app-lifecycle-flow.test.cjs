@@ -109,3 +109,23 @@ test('audio lifecycle never schedules music from hidden navigation or settings c
  h.setting('setting-music',false);h.setting('setting-music',true);assert.equal(h.audioState().timers,0);
  h.visibility(false);assert.equal(h.audioState().timers,1);
 });
+
+test('single-language spelling mode keeps legacy progress and removes opposite-language clues',()=>{
+ const h=boot(learningFixture());h.action('words');
+ const before=h.saved().sessions.en,mastery=h.storage.get(MASTERY),review=h.storage.get(REVIEW);
+ assert.equal(h.elements.get('word-clue').textContent,'KEDİ');
+ h.action('word-mode','mono');
+ assert.equal(h.elements.get('word-clue').textContent,'CAT');
+ assert.equal(progress(h).settings.language,'en');
+ assert.equal(h.storage.get('crystal-word-display-v1'),'mono');
+ assert.deepEqual(h.saved().sessions.en,before);assert.equal(h.storage.get(MASTERY),mastery);assert.equal(h.storage.get(REVIEW),review);
+ h.action('word-lang','tr');assert.equal(h.elements.get('word-clue').textContent,'BAL');assert.equal(progress(h).settings.language,'tr');
+ h.action('word-lang','en');assert.deepEqual(h.saved().sessions.en,before);
+ h.action('word-mode','bilingual');assert.equal(h.elements.get('word-clue').textContent,'KEDİ');assert.deepEqual(h.saved().sessions.en,before);
+});
+test('single-language preference survives reopen, invalid values fall back and a failed write keeps the current mode',()=>{
+ const h=boot(learningFixture());h.action('words');h.action('word-mode','mono');
+ const reopened=boot(snapshot(h));reopened.action('words');assert.equal(reopened.elements.get('word-clue').textContent,'CAT');
+ reopened.failSet.add('crystal-word-display-v1');reopened.action('word-mode','bilingual');assert.equal(reopened.elements.get('word-clue').textContent,'CAT');
+ const bad=boot({...snapshot(h),'crystal-word-display-v1':'invalid'});bad.action('words');assert.equal(bad.elements.get('word-clue').textContent,'KEDİ');
+});
