@@ -1,0 +1,4 @@
+Visual clues KD-05D: selected Unicode CLDR 47 emoji short names (tts), Unicode-3.0.
+Source: https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-annotations-full/annotations
+Pinned source blobs: en/annotations.json fd488e04cdf11278fad0b92ab6f14d620bc0a70b; tr/annotations.json 8d55ca997c15f5b11f095d19a3670c21a93da851.
+Copyright Unicode, Inc.; full notice in CLDR-LICENSE.txt. Selected source names in js/clue-visual-kd05d.js are unchanged before game-specific uppercase conversion. Categories are curated by the game, not official Unicode emoji categories. Only short names of 3–8 letters in the game alphabet are eligible. Visual clue asks for the exact CLDR short name, not an exhaustive list of synonyms or a taxonomic identification. Emoji rendering is device-dependent; physical Android and accessibility acceptance are pending. No emoji image assets are redistributed.
