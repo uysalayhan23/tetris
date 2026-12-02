@@ -720,7 +720,15 @@
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
-  let modalReturnFocus=null,modalBackgroundState=[];
+  let modalReturnFocus=null,modalBackgroundState=[],modalObserver=null;
+  const modalFieldSelector='button,input,select,textarea,a[href],summary,[tabindex],[contenteditable]';
+  function refreshModalFields(state){
+    for(const el of state.node.querySelectorAll(modalFieldSelector)){
+      const value=el.getAttribute('tabindex');
+      if(!state.fields.has(el)||value!=='-1')state.fields.set(el,value);
+      if(value!=='-1')el.setAttribute('tabindex','-1');
+    }
+  }
   function modalBackground(blocked){
     if(blocked){
       if(modalBackgroundState.length)return;
@@ -728,12 +736,18 @@
         if('inert' in node){modalBackgroundState.push({node,inert:node.inert});node.inert=true;continue;}
         // Old WebViews may lack inert. Keep exact pre-modal attributes/styles.
         if(!node.getAttribute||!node.style)continue;
-        const fields=Array.from(node.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex],[contenteditable]'),el=>[el,el.getAttribute('tabindex')]);
-        modalBackgroundState.push({node,aria:node.getAttribute('aria-hidden'),pointer:node.style.pointerEvents,fields});
+        const state={node,aria:node.getAttribute('aria-hidden'),pointer:node.style.pointerEvents,fields:new Map()};
+        modalBackgroundState.push(state);
         node.setAttribute('aria-hidden','true');node.style.pointerEvents='none';
-        for(const [el] of fields)el.setAttribute('tabindex','-1');
+        refreshModalFields(state);
+      }
+      const fallback=modalBackgroundState.filter(state=>state.fields);
+      if(fallback.length&&typeof MutationObserver==='function'){
+        modalObserver=new MutationObserver(()=>{if(modalOpen)for(const state of fallback)refreshModalFields(state);});
+        for(const state of fallback)modalObserver.observe(state.node,{subtree:true,childList:true,attributes:true,attributeFilter:['tabindex','href','contenteditable']});
       }
     }else{
+      modalObserver?.disconnect();modalObserver=null;
       for(const state of modalBackgroundState){
         const {node}=state;
         if('inert' in state){node.inert=state.inert;continue;}
@@ -1000,7 +1014,7 @@
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
-  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!store.setSetting(key,invert?!field.checked:field.checked)){field.checked=invert?!store.state.settings[key]:store.state.settings[key];campaignMutationWarning('setting');return;}document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
+  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(modalOpen){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!store.setSetting(key,invert?!field.checked:field.checked)){field.checked=invert?!store.state.settings[key]:store.state.settings[key];campaignMutationWarning('setting');return;}document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
   function refreshLanguage(){
     locale.apply(document,store.state.settings.language);
     if($('setting-language'))$('setting-language').value=store.state.settings.language;
@@ -1011,8 +1025,8 @@
     if(screenName==='words')renderWords();
     if(screenName==='play'&&level){$('play-level-title').textContent=trial?t(trial.titleKey):levelName(level);$('hud-goal').textContent=trial?trialLabel():goalName(level);if($('play-chapter'))$('play-chapter').textContent=trial?t('trial.name'):regionName(level.regionId);$('game-canvas')?.setAttribute('aria-label',trial?trialBoardLabel():t('play.board'));updateCoach();draw();}
   }
-  $('setting-language')?.addEventListener('change',e=>{if(!requireCampaignStorage()){e.target.value=store.state.settings.language;return;}if(!store.setSetting('language',e.target.value)){e.target.value=store.state.settings.language;campaignMutationWarning('setting');return;}refreshLanguage();});
-  $('setting-dark')?.addEventListener('change',e=>document.body.classList.toggle('light-mode',!e.target.checked));
+  $('setting-language')?.addEventListener('change',e=>{if(modalOpen){e.target.value=store.state.settings.language;return;}if(!requireCampaignStorage()){e.target.value=store.state.settings.language;return;}if(!store.setSetting('language',e.target.value)){e.target.value=store.state.settings.language;campaignMutationWarning('setting');return;}refreshLanguage();});
+  $('setting-dark')?.addEventListener('change',e=>{if(modalOpen){e.target.checked=!document.body.classList.contains('light-mode');return;}document.body.classList.toggle('light-mode',!e.target.checked);});
   $('game-canvas')?.addEventListener('touchstart',e=>{const p=e.changedTouches?.[0];if(!p||modalOpen||screenName!=='play'||e.touches?.length>1){touch.cancel();return;}const canvas=$('game-canvas');const width=canvas.getBoundingClientRect?.().width||canvas.clientWidth||canvas.width;touch.start({x:p.clientX,y:p.clientY},{stepPx:Math.max(18,Math.min(42,width/10))});},{passive:true});
   $('game-canvas')?.addEventListener('touchmove',e=>{if(e.touches?.length>1)touch.cancel();},{passive:true});
   $('game-canvas')?.addEventListener('touchend',e=>{const p=e.changedTouches?.[0];const actions=touch.end(p?{x:p.clientX,y:p.clientY}:null,{enabled:screenName==='play'&&!modalOpen});for(const action of actions)act(action);},{passive:true});

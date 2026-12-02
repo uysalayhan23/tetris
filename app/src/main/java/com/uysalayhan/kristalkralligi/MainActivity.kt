@@ -250,9 +250,11 @@ class MainActivity : Activity() {
             val bytes = exportBytes
             exportRequest = null
             exportBytes = null
-            if (resultCode == RESULT_OK && data?.data != null && bytes != null) {
+            if (resultCode == RESULT_OK) {
                 try {
-                    contentResolver.openOutputStream(data.data!!, "wt")?.use { it.write(bytes) }
+                    val destination = data?.data ?: throw IllegalStateException("Missing document URI")
+                    if (bytes == null) throw IllegalStateException("Missing export payload")
+                    contentResolver.openOutputStream(destination, "wt")?.use { it.write(bytes) }
                         ?: throw IllegalStateException("Output unavailable")
                     Toast.makeText(this, "Yedek kaydedildi", Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) {

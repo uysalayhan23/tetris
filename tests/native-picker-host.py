@@ -16,7 +16,7 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 class ActivityNotFoundException:RuntimeException()
 class Intent(val action:String) { var data:Uri?=null; var type:String?=null; fun addCategory(s:String){}; fun putExtra(k:String,v:String){}; companion object { const val ACTION_OPEN_DOCUMENT="open";const val ACTION_CREATE_DOCUMENT="create";const val CATEGORY_OPENABLE="openable";const val EXTRA_TITLE="title" } }
-class ContentResolver { val writes=mutableListOf<ByteArrayOutputStream>(); fun openOutputStream(uri:Uri,mode:String)=ByteArrayOutputStream().also{writes.add(it)} }
+class ContentResolver { val writes=mutableListOf<ByteArrayOutputStream>(); var fault=""; fun openOutputStream(uri:Uri,mode:String):ByteArrayOutputStream? { if(fault=="null")return null;if(fault=="open")throw SecurityException();return object:ByteArrayOutputStream(){override fun write(b:ByteArray,off:Int,len:Int){if(fault=="write")throw java.io.IOException("write");super.write(b,off,len)};override fun close(){if(fault=="close")throw java.io.IOException("close");super.close()}}.also{writes.add(it)} } }
 ''',
 'Activity.kt':'''package android.app
 import android.content.*
@@ -78,6 +78,8 @@ fun main(){var passed=0;var total=0;fun checkCase(name:String,block:()->Unit){to
  checkCase("SecurityException export releases owner and payload") {val h=host();h.denyLaunch=true;export(h,"denied");check(h.launched.isEmpty());h.denyLaunch=false;export(h,"fresh");deliver(h,h.launched.last().second,"dest");check(h.contentResolver.writes.single().toString()=="fresh")}
  checkCase("exhausted import declines without code reuse and reports failure") {val state=Bundle();state.putInt("nextPickerRequest",65534);val h=host(state);val a=mutableListOf<String?>();select(h,a);check(h.launched.last().second==65534);deliver(h,65534,null);val count=android.widget.Toast.messages.size;val b=mutableListOf<String?>();check(select(h,b));check(b==listOf(null));check(h.launched.size==1);check(android.widget.Toast.messages.size>count)}
  checkCase("exhausted export reports failure after recreation and never writes") {val state=Bundle();state.putInt("nextPickerRequest",65535);val h=host(state);val count=android.widget.Toast.messages.size;export(h,"blocked");check(h.launched.isEmpty());deliver(h,65534,"stale");check(h.contentResolver.writes.isEmpty());check(android.widget.Toast.messages.size>count)}
+ for(fault in listOf("null","open","write","close"))checkCase("provider $fault failure releases owner and never reports success") {val h=host();h.contentResolver.fault=fault;export(h,"failed");val old=h.launched.last().second;val count=android.widget.Toast.messages.size;deliver(h,old,"dest");check(android.widget.Toast.messages.drop(count)==listOf("Yedek kaydedilemedi"));h.contentResolver.fault="";export(h,"fresh");val fresh=h.launched.last().second;deliver(h,old,"stale");deliver(h,fresh,"new");check(h.contentResolver.writes.last().toString()=="fresh")}
+ checkCase("RESULT_OK without URI reports export failure and allows retry") {val h=host();export(h);val code=h.launched.last().second;val count=android.widget.Toast.messages.size;h.onActivityResult(code,Activity.RESULT_OK,null);check(android.widget.Toast.messages.drop(count)==listOf("Yedek kaydedilemedi"));check(h.contentResolver.writes.isEmpty());export(h,"fresh");deliver(h,h.launched.last().second,"dest");check(h.contentResolver.writes.single().toString()=="fresh")}
  println("$passed/$total passed");exitProcess(if(passed==total)0 else 1)
 }
 '''}
