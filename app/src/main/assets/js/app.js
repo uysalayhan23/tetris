@@ -52,7 +52,7 @@
       if(!wordStorageLoaded){
         const progress=store.storage.getItem(WORD_KEY),mastery=store.storage.getItem(MASTERY_KEY),review=store.storage.getItem(REVIEW_KEY);
         loadWordProgress(progress);
-        try{if(mastery&&mastery.length<=12000)wordMastery=CrystalWordMastery.fromCheckpoint(JSON.parse(mastery));}catch(_){/* Invalid optional record retains the historical fallback. */}
+        try{if(mastery&&mastery.length<=CrystalWordLearningBackup.MAX_LENGTH)wordMastery=CrystalWordMastery.fromCheckpoint(JSON.parse(mastery));}catch(_){/* Invalid optional record retains the historical fallback. */}
         wordReviewRaw=review;wordStorageLoaded=true;
       }
       wordStorageReady=true;return true;

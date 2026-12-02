@@ -129,3 +129,10 @@ test('single-language preference survives reopen, invalid values fall back and a
  reopened.failSet.add('crystal-word-display-v1');reopened.action('word-mode','bilingual');assert.equal(reopened.elements.get('word-clue').textContent,'CAT');
  const bad=boot({...snapshot(h),'crystal-word-display-v1':'invalid'});bad.action('words');assert.equal(bad.elements.get('word-clue').textContent,'KEDİ');
 });
+
+test('expanded mastery is not silently discarded on reopen and new rounds use the latest catalog',()=>{
+ const m=Mastery.create();m.setEnabled(true);
+ for(const lang of ['en','tr'])for(const e of (Words.CATALOG_PACKS||Words.EXTENDED_PACKS)[lang].flat())assert.ok(m.study(lang,e.word,now));
+ const f=learningFixture();f[MASTERY]=JSON.stringify(m.toCheckpoint());const p=JSON.parse(f[WORD]);p.unlocked={en:5,tr:5};f[WORD]=JSON.stringify(p);delete f[REVIEW];
+ const h=boot(f);h.action('words');assert.match(h.elements.get('word-mastery-summary').textContent,/350\/350/);h.action('word-restart');assert.equal(h.saved().sessions.en.catalogVersion,'kd02c-v1');assert.deepEqual(JSON.parse(h.storage.get(MASTERY)),m.toCheckpoint());
+});

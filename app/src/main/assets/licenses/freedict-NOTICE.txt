@@ -1,0 +1,10 @@
+KD-02C selected bilingual lexical data (100 pairs)
+Source: Turkish-English FreeDict Dictionary, edition 0.3
+Copyright (C) 1999-2017 by various authors; converted from Ergane.
+FreeDict contributors: Horst Eyermann, Michael Bunk, Piotr Banski, Sebastian Humenda and others.
+License of lexical data: GPL-2.0-or-later. Full GPL v2 text: GPL-2.0.txt.
+Upstream source: https://github.com/freedict/fd-dictionaries/blob/master/tur-eng/tur-eng.tei
+Pinned Git blob: https://api.github.com/repos/freedict/fd-dictionaries/git/blobs/358d812e55849f36b15221453ca0558424787a34
+Changes: selected 100 exact one-word translation pairs, normalized to uppercase, grouped in sets of 20, also used in reverse as contextual translation clues.
+Corresponding editable lexical source: KD02C_PAIRS in js/word-rain.js; the 100-pair list is not an exhaustive dictionary and does not assert all possible senses.
+This notice concerns the selected lexical data, not a change to the game's original code license.

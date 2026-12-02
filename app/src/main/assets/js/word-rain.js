@@ -397,18 +397,123 @@ PEARL İNCİ`.split('\n').map(line=>line.split(' '));
     Object.freeze(EXTENDED_PACKS[language]);
   }
   Object.freeze(EXTENDED_PACKS);
+  // KD-02C lexical data: FreeDict tur-eng 0.3, GPL-2.0-or-later; see licenses/freedict-NOTICE.txt.
+  const KD02C_PAIRS=`ADDRESS ADRES
+ACACIA AKASYA
+ACROBAT AKROBAT
+AQUARIUM AKVARYUM
+EVENING AKŞAM
+ALLOY ALAŞIM
+ALBUM ALBÜM
+FLAME ALEV
+ALPHABET ALFABE
+SIX ALTI
+ANTENNA ANTEN
+ANTIQUE ANTİKA
+ARENA ARENA
+ASPHALT ASFALT
+ATHLETE SPORCU
+ATOM ATOM
+CHIMNEY BACA
+LUGGAGE BAGAJ
+BALCONY BALKON
+BALLOON BALON
+AXE BALTA
+WEST BATI
+FLAG BAYRAK
+BODY BEDEN
+WAIT BEKLEMEK
+BARBER BERBER
+STEAK BİFTEK
+BRACELET BİLEZİK
+BUILDING BİNA
+ONE BİR
+UNITY BİRLİK
+EMPTY BOŞ
+LEAFLET BROŞÜR
+TODAY BUGÜN
+FIND BULMAK
+CHAPTER BÖLÜM
+LARGE BÜYÜK
+ALGEBRA CEBİR
+ANSWER CEVAP
+GAZELLE CEYLAN
+ALWAYS DAİMA
+CALF DANA
+NARROW DAR
+GIANT DEV
+LISTEN DİNLEMEK
+DIPLOMA DİPLOMA
+DIALOGUE DİYALOG
+DOLLAR DOLAR
+EAST DOĞU
+BIRTH DOĞUM
+STOP DURMAK
+FALL DÜŞMEK
+THINK DÜŞÜNMEK
+BARRIER ENGEL
+OLD ESKİ
+YES EVET
+FUN EĞLENCE
+IDEA FİKİR
+ELEPHANT FİL
+PHYSICS FİZİK
+FORMULA FORMÜL
+BRAKE FREN
+FOUNTAIN FISKİYE
+COME GELMEK
+WIDTH GENİŞLİK
+GEOMETRY GEOMETRİ
+BRING GETİRMEK
+ENTER GİRMEK
+GREY GRİ
+GROUP GRUP
+AGENDA GÜNDEM
+NOISE GÜRÜLTÜ
+MOTH GÜVE
+BEAUTY GÜZELLİK
+ACTION HAREKET
+ANIMAL HAYVAN
+SYLLABLE HECE
+TARGET HEDEF
+CLIMATE İKLİM
+BELIEVE İNANMAK
+BELIEF İNANÇ
+ALTITUDE İRTİFA
+NAME İSİM
+DRINK İÇMEK
+HEAR İŞİTMEK
+GEOLOGY JEOLOJİ
+CAGE KAFES
+TIN KALAY
+CALORIE KALORİ
+CANAL KANAL
+CANARY KANARYA
+CHAOS KAOS
+CAPTAIN KAPTAN
+ELM KARAAĞAÇ
+CARD KART
+CYCLONE KASIRGA
+CATEGORY KATEGORİ
+APRICOT KAYISI
+TOWN KENT
+CELERY KEREVİZ`.split('\n').map(line=>line.split(' '));
+  const CATALOG_PACKS=Object.freeze(Object.fromEntries(['en','tr'].map((language,index)=>[language,Object.freeze(EXTENDED_PACKS[language].map((pack,stage)=>Object.freeze(pack.concat(KD02C_PAIRS.slice(stage*20,(stage+1)*20).map(pair=>Object.freeze({word:pair[index],translation:pair[1-index]}))))))])));
+  const CATALOG_ALPHABETS=Object.fromEntries(['en','tr'].map(language=>[language,new Set(CATALOG_PACKS[language].flatMap(pack=>pack.flatMap(entry=>[...entry.word])))]));
+  const newPractice=(language,stage,word)=>word!==null&&!EXTENDED_PACKS[language][stage-1].some(entry=>entry.word===word);
   const extendedPractice=(language,stage,word)=>word!==null&&!PACKS[language][stage-1].some(entry=>entry.word===word);
   const targetPack=(language,stage,roundSize,practiceWord)=>
-    roundSize===ROUND_SIZE||extendedPractice(language,stage,practiceWord)?EXTENDED_PACKS[language][stage-1]:PACKS[language][stage-1];
+    newPractice(language,stage,practiceWord)?CATALOG_PACKS[language][stage-1]:roundSize===ROUND_SIZE||extendedPractice(language,stage,practiceWord)?EXTENDED_PACKS[language][stage-1]:PACKS[language][stage-1];
   const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
   // Pin every published catalog. Never edit kd01-v1 order or translations in place.
-  const CATALOG_VERSION='kd01-v1';
+  const CATALOG_VERSION='kd02c-v1';
+  const supportedCatalog=version=>version==='kd01-v1'||version===CATALOG_VERSION;
   function versionedPack(language,stage,version,orderSeed){
-    if(version!==CATALOG_VERSION||!integer(orderSeed,0,0xffffffff))throw new RangeError('Invalid word catalog');
-    const pack=EXTENDED_PACKS[language][stage-1].slice();let rng=orderSeed>>>0;
-    // Preserve the familiar introductory three words; shuffle the remaining 47.
+    if(!supportedCatalog(version)||!integer(orderSeed,0,0xffffffff))throw new RangeError('Invalid word catalog');
+    const pack=(version==='kd01-v1'?EXTENDED_PACKS:CATALOG_PACKS)[language][stage-1].slice();let rng=orderSeed>>>0;
+    // Preserve the familiar introductory three words; shuffle the remaining pool, then take 47.
     for(let i=pack.length-1;i>3;i--){rng=(Math.imul(1664525,rng)+1013904223)>>>0;const j=3+rng%(i-2);[pack[i],pack[j]]=[pack[j],pack[i]];}
-    return pack;
+    return pack.slice(0,ROUND_SIZE);
   }
   // Graded hints are a presentation-only learning aid, never saved as a game move.
   // A spread preserves Turkish dotted İ/Ğ/Ü as distinct, correctly ordered letters.
@@ -423,7 +528,7 @@ PEARL İNCİ`.split('\n').map(line=>line.split(' '));
     if(!integer(stage,1,MAX_STAGE))throw new RangeError('Invalid word stage');
     if(!integer(seed,0,0xffffffff))throw new RangeError('Invalid word seed');
     if(![3,ROUND_SIZE].includes(roundSize)||practiceWord!==null&&roundSize!==3)throw new RangeError('Invalid round size');
-    if(practiceWord!==null&&(typeof practiceWord!=='string'||!EXTENDED_PACKS[language][stage-1].some(entry=>entry.word===practiceWord)))throw new RangeError('Invalid practice word');
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!CATALOG_PACKS[language][stage-1].some(entry=>entry.word===practiceWord)))throw new RangeError('Invalid practice word');
     if(catalogVersion!==undefined||orderSeed!==undefined){if(roundSize!==ROUND_SIZE||practiceWord!==null)throw new RangeError('Invalid word catalog');versionedPack(language,stage,catalogVersion,orderSeed);}
     const allowed=new Set([...(practiceWord||PACKS[language][stage-1][0].word)]);
     if(queue!==undefined&&(!Array.isArray(queue)||queue.length>96||!queue.every(letter=>typeof letter==='string'&&[...letter].length===1&&allowed.has(letter))))throw new RangeError('Invalid letter queue');
@@ -870,12 +975,12 @@ PEARL İNCİ`.split('\n').map(line=>line.split(' '));
     const practiceWord=cp.practiceWord===undefined?null:cp.practiceWord;
     const roundSize=cp.roundSize===undefined?3:cp.roundSize;
     if(cp.roundSize!==undefined&&cp.roundSize!==ROUND_SIZE||practiceWord!==null&&roundSize!==3)fail();
-    if(practiceWord!==null&&(typeof practiceWord!=='string'||!EXTENDED_PACKS[cp.language][cp.stage-1].some(entry=>entry.word===practiceWord)))fail();
-    const allowed=roundSize===ROUND_SIZE||extendedPractice(cp.language,cp.stage,practiceWord)?EXTENDED_ALPHABETS[cp.language]:ALPHABETS[cp.language];
+    if(practiceWord!==null&&(typeof practiceWord!=='string'||!CATALOG_PACKS[cp.language][cp.stage-1].some(entry=>entry.word===practiceWord)))fail();
+    const allowed=cp.catalogVersion===CATALOG_VERSION||newPractice(cp.language,cp.stage,practiceWord)?CATALOG_ALPHABETS[cp.language]:roundSize===ROUND_SIZE||extendedPractice(cp.language,cp.stage,practiceWord)?EXTENDED_ALPHABETS[cp.language]:ALPHABETS[cp.language];
     const versioned=['catalogVersion','orderSeed','targetWords'].some(k=>Object.prototype.hasOwnProperty.call(cp,k));
     let pack=targetPack(cp.language,cp.stage,roundSize,practiceWord);
     if(versioned){
-      if(roundSize!==ROUND_SIZE||practiceWord!==null||cp.catalogVersion!==CATALOG_VERSION||!integer(cp.orderSeed,0,0xffffffff))fail();
+      if(roundSize!==ROUND_SIZE||practiceWord!==null||!supportedCatalog(cp.catalogVersion)||!integer(cp.orderSeed,0,0xffffffff))fail();
       pack=versionedPack(cp.language,cp.stage,cp.catalogVersion,cp.orderSeed);
       if(!Array.isArray(cp.targetWords)||cp.targetWords.length!==ROUND_SIZE||!pack.every((entry,i)=>entry.word===cp.targetWords[i]))fail();
     }
@@ -921,5 +1026,5 @@ PEARL İNCİ`.split('\n').map(line=>line.split(' '));
     game.status=cp.status;game.elapsed=cp.elapsed;game.lastEvent=cp.lastEvent?{...cp.lastEvent}:null;
     return game;
   }
-  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,EXTENDED_PACKS,ROUND_SIZE,CATALOG_VERSION,hintPattern,create:opts=>new FallingWords(opts),fromCheckpoint};
+  return {WIDTH,HEIGHT,MAX_STAGE,BOMB_AFTER,PACKS,EXTENDED_PACKS,CATALOG_PACKS,ROUND_SIZE,CATALOG_VERSION,hintPattern,create:opts=>new FallingWords(opts),fromCheckpoint};
 });

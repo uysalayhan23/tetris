@@ -11,7 +11,7 @@
       YAPRAK:'YAP-RAK',BAHÇE:'BAH-ÇE',YAĞMUR:'YAĞ-MUR',KELEBEK:'KE-LE-BEK'}
   };
   function guide(language,word){return HINTS[language]?.[word]||null;}
-  function knownWord(language,word){return Boolean(Words?.EXTENDED_PACKS?.[language]?.some(pack=>pack.some(entry=>entry.word===word)));}
+  function knownWord(language,word){return Boolean(Words?.CATALOG_PACKS?.[language]?.some(pack=>pack.some(entry=>entry.word===word)));}
   function speakNative(language,word,bridge){
     if(!knownWord(language,word)||typeof bridge?.speakWord!=='function')return false;
     try{return bridge.speakWord(language,word)===true;}

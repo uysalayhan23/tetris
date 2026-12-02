@@ -8,8 +8,8 @@ const t0=Date.UTC(2026,11,1,8);
 
 test('SRS is explicitly opt-in, starts after a real completion and is language-independent',()=>{
   const m=Mastery.create();
-  assert.equal(m.getSummary('en',t0).total,250);
-  assert.equal(m.getSummary('tr',t0).total,250);
+  assert.equal(m.getSummary('en',t0).total,350);
+  assert.equal(m.getSummary('tr',t0).total,350);
   assert.equal(m.study('en','CAT',t0),false,'default-off must not collect learning history');
   assert.equal(m.getSummary('en',t0).learned,0);
   m.setEnabled(true);
