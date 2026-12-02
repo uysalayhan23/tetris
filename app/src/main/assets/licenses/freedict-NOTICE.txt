@@ -16,3 +16,5 @@ KD-04: 50 further exact pairs in js/crossword.js (PAIRS), same upstream source a
 KD-05B: 60 further selected pairs in js/crossword.js (EXTRA), same pinned FreeDict source and GPL-2.0-or-later data license; cw-v2 only.
 
 KD-05C: 94 further selected pairs in js/crossword.js (EXTRA_KD05C), same pinned FreeDict source and GPL-2.0-or-later data license; cw-v3 only.
+
+KD-05F: 40 further selected pairs in js/crossword.js (EXTRA_KD05F), same pinned FreeDict source and GPL-2.0-or-later data license; cw-v4 only.

@@ -1,0 +1,32 @@
+KD-05F selected Open English WordNet animal definitions and CLDR 47 annotations.
+Open English WordNet: https://github.com/globalwordnet/english-wordnet/blob/main/src/yaml/noun.animal.yaml
+Pinned source Git blob d8cb28bd753726e17f55de23276359654af993fc. Selected synset IDs, one member per selected synset, first definition with YAML line wrapping normalized; uppercase answer in game. Definitions retain source wording and may have alternative valid linguistic answers. No independent taxonomy review is claimed.
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; underlying Princeton WordNet license, below. Upstream license files LICENSE.md fe4d1dce8109caa7016fca97f48e49a9ced36ad4 and WNDB_License.txt cecbc6cf2dcb20ffbcba84319affc1ed0c6dca6f.
+
+This software and database is being provided to you, the LICENSEE, by
+ the Open English Wordnet team under the Creative Commons Attribution 4.0
+ International License (CC-BY 4.0).
+Open English Wordnet 2023 Copyright 2023 by the Open English Wordnet team.
+Permission to use, copy, modify and distribute this software and
+ database and its documentation for any purpose and without fee or
+ royalty is hereby granted, provided that you agree to comply with
+ the following copyright notice and statements, including the disclaimer,
+ and that the same appear on ALL copies of the software, database and
+ documentation, including modifications that you make for internal
+ use or for distribution.
+WordNet 3.1 Copyright 2011 by Princeton University.  All rights reserved.
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON
+ UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+ IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+ UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+ ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+ OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+ INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+ OTHER RIGHTS.
+The name of Princeton University or Princeton may not be used in
+ advertising or publicity pertaining to distribution of the software
+ and/or database.  Title to copyright in this software, database and
+ any associated documentation shall at all times remain with
+ Princeton University and LICENSEE agrees to preserve same.
+
+CLDR 47: selected short names and keywords from EN annotations blob fd488e04cdf11278fad0b92ab6f14d620bc0a70b and TR blob 8d55ca997c15f5b11f095d19a3670c21a93da851. Unicode-3.0, see CLDR-LICENSE.txt and visual-NOTICE.txt. Keywords are associations, not dictionary definitions. Source data retained in js/clue-data-kd05f.js.
