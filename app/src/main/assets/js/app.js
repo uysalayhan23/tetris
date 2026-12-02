@@ -720,14 +720,27 @@
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
+  let modalReturnFocus=null;
+  function modalBackground(blocked){
+    for(const node of document.querySelectorAll('header.topbar, main'))node.inert=blocked;
+  }
+  function focusModal(){ $('modal')?.focus?.({preventScroll:true}); }
   function showModal(title, body, actions, theme='default') {
     invalidateBackupIntent();
+    if(!modalOpen)modalReturnFocus=document.activeElement;
+    touch.cancel();wordTouch.cancel();
     $('modal-title').textContent=title; $('modal-body').textContent=body;
     $('modal').dataset.theme=theme;
     $('modal-actions').innerHTML=actions.map(([label,action,style])=>button(label,action,style)).join('');
-    $('modal').hidden=false; modalOpen=true;
+    const modal=$('modal');modal.setAttribute('tabindex','-1');modal.setAttribute('aria-describedby','modal-body');
+    modal.hidden=false; modalOpen=true;focusModal();modalBackground(true);
   }
-  function hideModal() {invalidateBackupIntent();$('modal').hidden=true;modalOpen=false;}
+  function hideModal() {
+    invalidateBackupIntent();touch.cancel();wordTouch.cancel();
+    const wasOpen=modalOpen;$('modal').hidden=true;modalOpen=false;modalBackground(false);
+    const previous=modalReturnFocus;modalReturnFocus=null;
+    if(wasOpen&&previous?.isConnected&&previous.getClientRects?.().length&&!previous.disabled)previous.focus?.({preventScroll:true});
+  }
   function drawCell(ctx,x,y,size,type,ghost=false) {
     if(y<0||y>=20)return;
     const px=x*size,py=y*size,c=colors[type]||'#c1d5eb';ctx.save();ctx.globalAlpha=ghost?.22:1;
@@ -832,7 +845,7 @@
       case 'word-review-return':return returnToWordLesson();
       case 'word-pronounce':return pronounceWord();
       case 'home':if(screenName==='words')saveWordProgress();engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
-      case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
+      case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':hideModal();return screen('settings');
       case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
       case 'campaign-restore-confirm':return confirmCampaignImport();
       case 'campaign-restore-cancel':hideModal();return;
@@ -948,7 +961,11 @@
   }
   $('save-file-input')?.addEventListener('change',e=>readBackupFile('campaign',e));
   $('word-backup-file-input')?.addEventListener('change',e=>readBackupFile('word',e));
-  document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item&&!item.disabled)act(item.dataset.action,item);});
+  document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(!item||item.disabled)return;
+    if(modalOpen&&$('modal').contains&&!$('modal').contains(item)){e.preventDefault?.();return;}
+    act(item.dataset.action,item);
+  });
+  document.addEventListener('focusin',e=>{if(modalOpen&&$('modal').contains&&!$('modal').contains(e.target))focusModal();});
   $('hud-progress')?.setAttribute('role','status');
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
@@ -975,7 +992,18 @@
   $('word-canvas')?.addEventListener('touchend',e=>{const p=e.changedTouches?.[0];const actions=wordTouch.end(p?{x:p.clientX,y:p.clientY}:null,{enabled:screenName==='words'&&!modalOpen});for(const action of actions){const wordActionName={left:'word-left',right:'word-right',down:'word-down',drop:'word-drop',rotate:'word-down'}[action];if(wordActionName)act(wordActionName);}},{passive:true});
   $('word-canvas')?.addEventListener('touchcancel',()=>wordTouch.cancel(),{passive:true});
   document.addEventListener('keydown',e=>{
-    if(modalOpen)return;
+    if(modalOpen){
+      if(e.key==='Escape'){e.preventDefault();window.gameBack();return;}
+      if(e.key==='Tab'){
+        const modal=$('modal'),buttons=Array.from(modal.querySelectorAll?.('button:not([disabled])')||[]);
+        if(!buttons.length){e.preventDefault();focusModal();return;}
+        const index=buttons.indexOf(document.activeElement);
+        if(index<0||(e.shiftKey?index===0:index===buttons.length-1)){
+          e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus({preventScroll:true});
+        }
+      }else if($('modal').contains&&!$('modal').contains(e.target))e.preventDefault();
+      return;
+    }
     const action=CrystalControls.keyboardAction(e,screenName);
     if(action){e.preventDefault();act(action);}
   });

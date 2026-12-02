@@ -30,11 +30,32 @@ class MainActivity : Activity() {
     @Volatile private var speechRequestId = ""
     @Volatile private var speechPlayback = "idle"
     private val assetBase = "file:///android_asset/"
-    private val importRequest = 41
-    private val exportRequest = 42
+    // One owned document operation at a time. Request codes are never reused
+    // within a saved Activity lineage, including after back/cancel/recreation.
+    private var nextPickerRequest = 100
+    private var importRequest: Int? = null
+    private var exportRequest: Int? = null
+    private var destroyed = false
+    private fun allocatePickerRequest(): Int? =
+        if (nextPickerRequest < 65535) nextPickerRequest++ else null
+
+    private fun completeImport(request: Int, selected: Array<Uri>?) {
+        if (importRequest != request) return
+        val callback = importCallback
+        importCallback = null
+        importRequest = null
+        callback?.onReceiveValue(selected)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        // Neither a WebView callback nor uncommitted export bytes survive recreation.
+        outState.putInt("nextPickerRequest", nextPickerRequest)
+        super.onSaveInstanceState(outState)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        nextPickerRequest = savedInstanceState?.getInt("nextPickerRequest", 100)?.coerceIn(100, 65535) ?: 100
         window.statusBarColor = android.graphics.Color.rgb(21, 32, 56)
         window.navigationBarColor = android.graphics.Color.rgb(21, 32, 56)
         game = WebView(this)
@@ -67,19 +88,31 @@ class MainActivity : Activity() {
                 filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: FileChooserParams?
             ): Boolean {
-                importCallback?.onReceiveValue(null)
+                if (filePathCallback == null) return false
+                if (destroyed || importRequest != null || exportRequest != null) {
+                    filePathCallback.onReceiveValue(null)
+                    return true
+                }
+                val request = allocatePickerRequest()
+                if (request == null) {
+                    filePathCallback.onReceiveValue(null)
+                    return true
+                }
                 importCallback = filePathCallback
+                importRequest = request
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
                 }
                 return try {
-                    startActivityForResult(intent, importRequest)
+                    startActivityForResult(intent, request)
                     true
                 } catch (_: ActivityNotFoundException) {
-                    importCallback?.onReceiveValue(null)
-                    importCallback = null
-                    false
+                    completeImport(request, null)
+                    true
+                } catch (_: SecurityException) {
+                    completeImport(request, null)
+                    true
                 }
             }
         }
@@ -174,20 +207,27 @@ class MainActivity : Activity() {
         private fun requestExport(json: String, filename: String) {
             if (json.length > 4_000_000) return
             runOnUiThread {
-                if (exportBytes != null) {
+                if (destroyed || importRequest != null || exportRequest != null) {
                     Toast.makeText(this@MainActivity, "Önce açık dosya seçimini tamamlayın", Toast.LENGTH_SHORT).show()
                     return@runOnUiThread
                 }
+                val request = allocatePickerRequest() ?: return@runOnUiThread
+                exportRequest = request
                 exportBytes = json.toByteArray(StandardCharsets.UTF_8)
                 val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "application/json"
                     putExtra(Intent.EXTRA_TITLE, filename)
                 }
-                try { startActivityForResult(intent, exportRequest) }
+                try { startActivityForResult(intent, request) }
                 catch (_: ActivityNotFoundException) {
+                    exportRequest = null
                     exportBytes = null
                     Toast.makeText(this@MainActivity, "Dosya seçici bulunamadı", Toast.LENGTH_LONG).show()
+                } catch (_: SecurityException) {
+                    exportRequest = null
+                    exportBytes = null
+                    Toast.makeText(this@MainActivity, "Dosya seçici açılamadı", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -196,14 +236,16 @@ class MainActivity : Activity() {
     @Deprecated("Framework callback avoids extra dependencies")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (destroyed) return
         if (requestCode == importRequest) {
             val selected = if (resultCode == RESULT_OK && data?.data != null)
                 arrayOf(data.data!!) else null
-            importCallback?.onReceiveValue(selected)
-            importCallback = null
+            completeImport(requestCode, selected)
+            return
         }
         if (requestCode == exportRequest) {
             val bytes = exportBytes
+            exportRequest = null
             exportBytes = null
             if (resultCode == RESULT_OK && data?.data != null && bytes != null) {
                 try {
@@ -219,11 +261,21 @@ class MainActivity : Activity() {
 
     @Deprecated("Back navigation delegated to game")
     override fun onBackPressed() {
+        if (destroyed) return
+        importRequest?.let { completeImport(it, null); return }
+        if (exportRequest != null) {
+            exportRequest = null
+            exportBytes = null
+            return
+        }
         game.evaluateJavascript("window.gameBack && window.gameBack()", null)
     }
 
     override fun onDestroy() {
-        importCallback?.onReceiveValue(null)
+        destroyed = true
+        importRequest?.let { completeImport(it, null) }
+        exportRequest = null
+        exportBytes = null
         speechReady = false
         speechInitialized = false
         speechRequestId = ""
