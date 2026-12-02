@@ -8,7 +8,7 @@
     'back':['Ana menü','Main menu'],
     'home.eyebrow':['OYUNUNU SEÇ · KRİSTAL KRALLIĞI','CHOOSE YOUR GAME · CRYSTAL KINGDOM'],
     'home.legacyEyebrow':['BÜYÜLÜ BİR BULMACA MACERASI','A MAGICAL PUZZLE ADVENTURE'],
-    'home.title':['Dört macera.','Four adventures.'],
+    'home.title':['Beş macera.','Five adventures.'],
     'home.title2':['Tek kristal krallık.','One crystal kingdom.'],
     'home.description':['Blokları düşür, kelimeleri oluştur, bul veya yerleştir.','Drop blocks, spell, find, or fill in words.'],
     'home.modeTetris':['Tetris Macerası','Tetris Adventure'],

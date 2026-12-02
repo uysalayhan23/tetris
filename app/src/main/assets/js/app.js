@@ -661,6 +661,7 @@
   function home() {
     window.CrystalWordSearchUI?.label(store.state.settings.language);
     window.CrystalCrosswordUI?.label(store.state.settings.language);
+    window.CrystalClueCrosswordUI?.label(store.state.settings.language);
     if ($('wallet-coins')) $('wallet-coins').textContent=store.state.coins;
     if ($('home-tetris-title')) $('home-tetris-title').textContent=t('home.modeTetris');
     if ($('home-words-title')) $('home-words-title').textContent=t('home.modeWords');
@@ -907,6 +908,8 @@
     switch(action){
       case 'campaign-save-retry':case 'start':if(!requireCampaignStorage())return;if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
+      case 'clue':if(!window.CrystalClueCrosswordUI)return;screen('clue');return window.CrystalClueCrosswordUI.open(store.state.settings.language);
+      case 'clue-lang':if(screenName!=='clue'||!['tr','en'].includes(target.dataset.id)||!setWordInterfaceLanguage(target.dataset.id))return;return window.CrystalClueCrosswordUI?.open(target.dataset.id);
       case 'cross':if(!window.CrystalCrosswordUI)return;screen('cross');return window.CrystalCrosswordUI.open(store.state.settings.language);
       case 'cross-lang':if(screenName!=='cross'||!['tr','en'].includes(target.dataset.id)||!setWordInterfaceLanguage(target.dataset.id))return;return window.CrystalCrosswordUI?.open(target.dataset.id);
       case 'hunt':if(!window.CrystalWordSearchUI)return;screen('hunt');return window.CrystalWordSearchUI.open(store.state.settings.language);

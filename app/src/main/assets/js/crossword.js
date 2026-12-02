@@ -54,14 +54,15 @@ GIRAFFE ZÜRAFA
 APRON ÖNLÜK`.split('\n').map(s=>s.split(' '));
 const pool=lang=>{if(!['tr','en'].includes(lang))throw Error('Invalid language');return [...new Set([...Hunt.pool(lang,'all').slice(0,400),...PAIRS.map(p=>p[lang==='en'?0:1])])];};
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-function create({lang='tr',difficulty='easy',seed=1}={}){
+function create(options={}){return generate(options,pool(options.lang??'tr'));}
+function generate({lang='tr',difficulty='easy',seed=1}={},dictionary){
  if(!uint(seed)||!difficulties.includes(difficulty))throw Error('Invalid crossword options');
  const tier=difficulties.indexOf(difficulty),size=[9,11,13,15][tier],count=[5,7,9,11][tier];let rng=seed;
  const rand=n=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return Math.floor(rng/4294967296*n);};
  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
  for(let attempt=0;attempt<16;attempt++){
   const grid=Array(size*size).fill(null),slots=[],used=new Set();
-  const words=shuffle(pool(lang)),within=(r,c)=>r>=0&&c>=0&&r<size&&c<size,at=(r,c)=>within(r,c)?grid[r*size+c]:null;
+  const words=shuffle(dictionary.slice()),within=(r,c)=>r>=0&&c>=0&&r<size&&c<size,at=(r,c)=>within(r,c)?grid[r*size+c]:null;
   function candidate(word,r,c,dir){const dr=dir==='d'?1:0,dc=1-dr,cells=[];let crosses=0;if(!within(r,c)||!within(r+dr*(word.length-1),c+dc*(word.length-1))||at(r-dr,c-dc)||at(r+dr*word.length,c+dc*word.length))return null;
    for(let i=0;i<word.length;i++){const y=r+dr*i,x=c+dc*i,old=at(y,x);if(old){if(old.letter!==word[i]||old.dirs.includes(dir))return null;crosses++;}else if(at(y-dc,x-dr)||at(y+dc,x+dr))return null;cells.push(y*size+x);}
    return crosses?{word,dir,cells,crosses}:null;
@@ -78,5 +79,5 @@ function remove(p,id){if(!Object.prototype.hasOwnProperty.call(p.assignments,id)
 function place(p,id,word){const s=p.slots.find(s=>s.id===id);if(!s||typeof word!=='string'||!p.bank.includes(word)||word.length!==s.cells.length||p.assignments[id]===word)return p;const q=remove(p,id);if(Object.values(q.assignments).includes(word))return p;const cells=letters(q);if(s.cells.some((c,i)=>cells[c]!==undefined&&cells[c]!==word[i]))return p;return {...q,assignments:{...q.assignments,[id]:word}};}
 const complete=p=>p.slots.length===Object.keys(p.assignments).length;
 function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||p.version!==VERSION||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
-return {VERSION,difficulties,pool,create,letters,place,remove,complete,restore};
+return {VERSION,difficulties,pool,create,generate,letters,place,remove,complete,restore};
 });

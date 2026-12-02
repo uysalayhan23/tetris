@@ -1,0 +1,7 @@
+Clue Crossword geography pack (clue-geo-v1), selected facts.
+Source: mledoze/countries, countries.json, Git blob e95ddc067e6cac2210c6e301397b5a5843e53657.
+Source URL: https://github.com/mledoze/countries/blob/master/countries.json
+Pinned source: https://api.github.com/repos/mledoze/countries/git/blobs/e95ddc067e6cac2210c6e301397b5a5843e53657
+Contains information from mledoze/countries, made available under the Open Database License (ODbL) v1.0: https://opendatacommons.org/licenses/odbl/1-0/ .
+Upstream license: https://github.com/mledoze/countries/blob/master/LICENSE (blob b03120fdfc027ace0e634e9e0c71581c77f660c0).
+Selected rows in js/clue-crossword.js (ROWS) are the editable derived dataset, available under the ODbL v1.0. Changes: subset of countries with single capitals; Turkish country capitalization normalized; selected ambiguous spellings excluded from Turkish puzzles. Source Latin spellings retained. Authored question templates are not copied definitions. This notice does not change the original game's code license.
