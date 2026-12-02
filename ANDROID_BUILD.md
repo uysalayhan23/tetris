@@ -26,3 +26,26 @@ The app offers an Android JavaScript bridge:
 
 Before distribution, verify both backup paths, offline cold launch, Android
 back handling, low-memory recovery, game rendering and signing on real devices.
+
+## QA-22 acceptance gates (Android, not yet run)
+
+Before treating an Android build as accepted, capture the source SHA/tree, JDK
+17 version, Gradle 8.9 version, SDK 35 platform/build tools availability, and
+actual device/emulator WebView version. Use trusted SDK/Gradle distributions;
+missing tools or network/DNS access are BLOCKED, never a successful build.
+Run `gradle --version` and `gradle :app:assembleDebug` in that environment only
+when APK building is explicitly authorized. Capture the Gradle exit code and
+artifact SHA256; inspect the merged manifest for unexpected network permission.
+A successful build is not device acceptance.
+
+On a supported Android device (including API 26 and API 35 coverage when
+available), check offline cold launch, rotation/configuration and background/
+foreground during Tetris, Word Rain and an active SRS review; verify the first
+resumed frame excludes hidden time. Test Android Back from win, loss, reward
+save warning and Moon Temple; verify one reward and unchanged independent
+learning data. Check real SAF create/open cancellation, backgrounding with
+picker open, provider failure/partial output warning, process recreation, local
+TTS and TalkBack focus/announcements. Measure fixed primary controls on short
+320px and larger displays. Preserve actual logs and screenshots; unavailable
+physical checks remain NOT_RUN. Chromium and Android API JVM test doubles are
+separate evidence, not substitutes for SDK, emulator or device acceptance.

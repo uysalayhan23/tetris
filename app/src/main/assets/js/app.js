@@ -1066,8 +1066,33 @@
     const action=CrystalControls.keyboardAction(e,screenName);
     if(action){e.preventDefault();act(action);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);flushActive(!activeWriteFailed);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
-  window.gameBack=()=>{if(backupReading||pendingCampaignImport!==null||pendingWordImport!==null){hideModal();return;}if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
-  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(saveDue(lastSavedAt))persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();flushActive();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange',()=>{
+    lastTick=0;
+    if(document.hidden){
+      audio.stop();touch.cancel();wordTouch.cancel();
+      if(screenName==='words')saveWordProgress();
+      flushWordWrites(true);flushActive(!activeWriteFailed);
+      // An existing consent, warning or tutorial owns the modal; do not replace it.
+      if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing')act('pause');
+    }
+  });
+  window.gameBack=()=>{
+    if(backupReading||pendingCampaignImport!==null||pendingWordImport!==null){hideModal();return;}
+    if(modalOpen){
+      const status=engine?.getState().status;
+      if(screenName==='play'&&(status==='won'||status==='lost')){
+        // A completed board cannot resume. Keep pending rewards recoverable from home.
+        return act(trial?'trial-quests':'home');
+      }
+      pendingWordImport=null;hideModal();
+      if(screenName==='play'&&status==='paused'){engine.start();persistActive();draw();}
+    }else if(screenName==='play')act('pause');else act('home');
+  };
+  function frame(t){
+    const dt=Math.max(0,Math.min(200,t-(lastTick||t)));lastTick=document.hidden?0:t;
+    if(!document.hidden&&screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(saveDue(lastSavedAt))persistActive();}
+    if(!document.hidden&&screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}
+    flushWordWrites();flushActive();requestAnimationFrame(frame);
+  }refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();
