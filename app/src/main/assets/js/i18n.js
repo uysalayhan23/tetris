@@ -308,7 +308,7 @@
     'modal.pauseHint':['Hazırsan devam et.','Continue when you’re ready.'],
     'modal.resume':['Devam et','Continue'],
     'modal.saveLoaded':['Yedek yüklendi','Backup restored'],
-    'modal.saveLoadedHint':['İlerlemen geri getirildi.','Your progress has been restored.'],
+    'modal.saveLoadedHint':['İlerlemen geri getirildi. Önceki aktif Tetris oyunu yedeğe dahil değildir.','Your progress has been restored. The previous active Tetris game is not included in the backup.'],
     'modal.saveError':['Yedek açılamadı','Cannot open backup'],
     'modal.close':['Kapat','Close'],
     'modal.large':['Dosya çok büyük','File too large'],

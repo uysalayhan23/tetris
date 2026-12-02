@@ -80,6 +80,7 @@ function validate(value){
   if(['economy','balanced','high'].includes(value.settings.graphics))out.settings.graphics=value.settings.graphics;
   for(const k of ['music','sound','vibration','reducedMotion'])if(typeof value.settings[k]==='boolean')out.settings[k]=value.settings[k];}
  if(typeof value.lastCompletionId==='string'&&/^[A-Za-z0-9-]{1,100}$/.test(value.lastCompletionId))out.lastCompletionId=value.lastCompletionId;
+ if(value.activeGeneration!==undefined){if(typeof value.activeGeneration!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(value.activeGeneration))throw Error('Invalid active generation');out.activeGeneration=value.activeGeneration;}
  out.updatedAt=integer(value.updatedAt);return out;
 }
 class ProgressionStore{
@@ -131,8 +132,8 @@ class ProgressionStore{
   const prior=JSON.parse(JSON.stringify(this.state));this.state.coins-=cost;this.state.regions[regionId]={stage:stage+1};return this._commitMutation(prior)?{ok:true,stage:stage+1,cost}:{ok:false,reason:'storage'};}
  setSetting(key,value){if(!this.ensureLoaded()){this.lastMutationError='storage';return false;}const prior=JSON.parse(JSON.stringify(this.state)),next=validate({...this.state,settings:{...this.state.settings,[key]:value}});this.state.settings=next.settings;return this._commitMutation(prior);}
  exportSave(){if(!this.ensureLoaded())throw Error('Campaign storage unavailable');return JSON.stringify({format:'crystal-kingdom',exportedAt:new Date().toISOString(),state:this.state},null,2);}
- importSave(json){const payload=typeof json==='string'?JSON.parse(json):json;if(!isObject(payload)||payload.format!=='crystal-kingdom')throw Error('Geçersiz yedek dosyası.');
-  const restored=validate(payload.state);if(!this.ensureLoaded()&&!this.readSucceeded)throw Error('Campaign storage unavailable');const prior=this.state,loaded=this.loaded,error=this.loadError;this.state=restored;this.loaded=true;try{this.save();}catch(err){this.state=prior;this.loaded=loaded;this.loadError=error;throw err;}this.loadError=null;this._refreshDaily();return true;}
+ importSave(json,activeGeneration=null){const payload=typeof json==='string'?JSON.parse(json):json;if(!isObject(payload)||payload.format!=='crystal-kingdom')throw Error('Geçersiz yedek dosyası.');
+  const restored=validate(payload.state);if(activeGeneration!==null){if(typeof activeGeneration!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(activeGeneration))throw Error('Invalid active generation');restored.activeGeneration=activeGeneration;}if(!this.ensureLoaded()&&!this.readSucceeded)throw Error('Campaign storage unavailable');const prior=this.state,loaded=this.loaded,error=this.loadError;this.state=restored;this.loaded=true;try{this.save();}catch(err){this.state=prior;this.loaded=loaded;this.loadError=error;throw err;}this.loadError=null;this._refreshDaily();return true;}
  reset(){if(!this.ensureLoaded())throw Error('Campaign storage unavailable');const prior=this.state;this.state=blank();try{this._refreshDaily();this.save();}catch(err){this.state=prior;throw err;}}
 }
 return {ProgressionStore,LEVELS,REGIONS,createLevelSetup,VERSION,SAVE_KEY};
