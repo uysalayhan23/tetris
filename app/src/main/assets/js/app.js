@@ -21,7 +21,8 @@
   const REVIEW_KEY = 'crystal-word-review-v1';
   let lastSavedAt = 0;
   let pendingVictory=null;
-  let pendingActiveRaw,lastActiveWriteAttempt=0;
+  const ACTIVE_DISCARDED='{"version":1,"discarded":true}';
+  let pendingActiveRaw,lastActiveWriteAttempt=0,activeWriteFailed=false,pendingLost=false,pendingDiscardRaw;
   let wordGame=null,wordHintLevel=0,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false,lastWordBoardLabel='',wordPronRequest=0;
   let reviewMemoKey='',reviewMemoGame=null;
@@ -136,22 +137,27 @@
     lastActiveWriteAttempt=Date.now();
     try{
       if(!store.storage)throw Error('Campaign storage unavailable');
-      if(pendingActiveRaw===null)store.storage.removeItem(ACTIVE_KEY);else store.storage.setItem(ACTIVE_KEY,pendingActiveRaw);
-      pendingActiveRaw=undefined;lastSavedAt=Date.now();
+      if(pendingActiveRaw===null){
+        // Invalidate a lost session in the same slot before attempting deletion.
+        // If writing the marker fails, a successful deletion is still sufficient.
+        if(pendingLost){try{store.storage.setItem(ACTIVE_KEY,ACTIVE_DISCARDED);pendingLost=false;}catch(_){}}
+        store.storage.removeItem(ACTIVE_KEY);
+      }else store.storage.setItem(ACTIVE_KEY,pendingActiveRaw);
+      pendingActiveRaw=undefined;pendingLost=false;activeWriteFailed=false;lastSavedAt=Date.now();
       if(screenName==='home')home();
-    }catch(_){/* Retain the latest intent while this process is alive. */}
+    }catch(_){activeWriteFailed=true;/* Retain latest intent, throttle repeated failures. */}
   }
-  function clearActive(){pendingActiveRaw=null;flushActive(true);}
+  function clearActive(lost=false){pendingActiveRaw=null;pendingLost=lost;flushActive(true);}
   function readActive() {
     let raw;
     try{raw=pendingActiveRaw!==undefined?pendingActiveRaw:store.storage?.getItem(ACTIVE_KEY);}catch(_){return {blocked:true};}
-    let terminal=false,structured=false;
+    let terminal=false;
     try {
-      if(raw==null)return null;
-      if(raw.length>30000||raw==='')return {blocked:true,corrupt:true};
-      const saved=JSON.parse(raw),cp=saved?.checkpoint;structured=true;
+      if(raw==null||raw===ACTIVE_DISCARDED)return null;
+      if(raw.length>30000||raw==='')return {blocked:true,corrupt:true,raw};
+      const saved=JSON.parse(raw),cp=saved?.checkpoint;
       terminal=cp?.status==='won'||saved?.completionId!==undefined;
-      const invalid=()=>({blocked:true,corrupt:!terminal});
+      const invalid=()=>({blocked:true,corrupt:!terminal,raw});
       if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return invalid();
       const stage=store.getLevel(saved.levelId);
       const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[stage.objective.type];
@@ -159,15 +165,36 @@
       if(terminal&&(cp.status!=='won'||typeof saved.completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(saved.completionId)))return invalid();
       const restored=TetrisEngine.fromCheckpoint(cp,{allowWon:terminal});
       return {stage,restored,terminal,record:saved};
-    }catch(_){return terminal||structured?{blocked:true,corrupt:!terminal}:null;}
+    }catch(_){return {blocked:true,corrupt:!terminal,raw};}
   }
   function persistActive() {
     if(!engine||!level||trial)return; // A Moon Temple session never touches campaign checkpoints.
     const status=engine.getState().status;
     if(!['playing','paused'].includes(status))return;
-    pendingActiveRaw=JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()});flushActive(true);
+    pendingLost=false;pendingActiveRaw=JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()});flushActive(!activeWriteFailed);
   }
-  function campaignSaveWarning(kind='read'){showModal(t('modal.saveWarning'),t(kind==='corrupt'?'modal.activeCorrupt':kind==='reward'?'modal.rewardPending':'modal.saveWarningHint'),[[t('modal.resume'),'campaign-save-retry'],[t('modal.close'),'home','secondary-button']]);}
+  function campaignSaveWarning(kind='read'){
+    pendingDiscardRaw=undefined;
+    const actions=[[t('modal.resume'),'campaign-save-retry'],[t('modal.close'),'home','secondary-button']];
+    if(kind==='corrupt'&&!pendingVictory&&pendingActiveRaw===undefined){
+      const saved=readActive();
+      if(saved?.corrupt){pendingDiscardRaw=saved.raw;actions.push([t('modal.discardActive'),'campaign-discard-confirm','secondary-button']);}
+    }
+    showModal(t('modal.saveWarning'),t(kind==='corrupt'?'modal.activeCorrupt':kind==='reward'?'modal.rewardPending':'modal.saveWarningHint')+(pendingDiscardRaw!==undefined?' '+t('modal.discardActiveHint'):''),actions);
+  }
+  function discardCorruptActive(){
+    const expected=pendingDiscardRaw;pendingDiscardRaw=undefined;
+    if(!modalOpen||expected===undefined||pendingVictory||pendingActiveRaw!==undefined||!requireCampaignStorage())return;
+    // Confirm only the exact record the player saw. Never discard a new valid
+    // checkpoint or a terminal reward that appeared while the dialog was open.
+    const saved=readActive();
+    if(!saved?.corrupt||saved.raw!==expected){campaignSaveWarning(saved?.corrupt?'corrupt':'read');return;}
+    let discarded=false;
+    try{store.storage.setItem(ACTIVE_KEY,ACTIVE_DISCARDED);discarded=true;}catch(_){}
+    try{store.storage.removeItem(ACTIVE_KEY);discarded=true;}catch(_){}
+    if(!discarded){campaignSaveWarning('corrupt');return;}
+    engine=null;level=null;trial=null;hideModal();screen('home');
+  }
   function campaignMutationWarning(kind){showModal(t('modal.saveWarning'),t('modal.'+kind+'WriteError'),[[t('modal.close'),'campaign-error-close']]);}
   function finishCampaignVictory(){
     const pending=pendingVictory;
@@ -740,12 +767,12 @@
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       playCue(s.status==='won'?'win':'blast');
-      if(!trial&&s.status==='lost')clearActive();
+      if(!trial&&s.status==='lost')clearActive(true);
       if(trial){
         showModal(t(s.status==='won'?'trial.complete':'trial.tryAgain'),t(s.status==='won'?'trial.completeHint':'trial.tryAgainHint'),[[t('trial.retry'),'restart'],[t('trial.return'),'trial-quests','secondary-button']],s.status==='won'?'bloom':'default');
       }else if(s.status==='won') {
         const completionId=Date.now().toString(36)+'-'+Array.from({length:4},()=>Math.floor(Math.random()*0x100000000).toString(36)).join('-');
-        pendingActiveRaw=undefined; // Never replay a playable snapshot over a terminal record.
+        pendingActiveRaw=undefined;pendingLost=false;activeWriteFailed=false; // Never replay a playable snapshot over a terminal record.
         pendingVictory={stage:level,restored:engine,durable:false,record:{version:1,levelId:level.id,checkpoint:engine.exportCheckpoint(),completionId}};
         finishCampaignVictory();
       }else showModal(t('modal.retry'),t('modal.retryHint')+(pendingActiveRaw!==undefined?' '+t('modal.activePending'):''),[[t('modal.replay'),'restart'],[t('modal.map'),'map','secondary-button']]);
@@ -758,6 +785,7 @@
     showModal(t('modal.saveWarning'),t('modal.saveWarningHint'),[[t('modal.close'),'home']]);return false;
   }
   function act(action,target={dataset:{}}) {
+    if(action!=='campaign-discard-confirm')pendingDiscardRaw=undefined;
     if(!document.hidden){audio.activate();syncMusic();}
     if(action.startsWith('word-')&&!['word-backup-close','word-backup-cancel','word-backup-confirm'].includes(action)&&!requireWordStorage())return;
     if((['start','level','map','kingdom','build','claim','export','preview-region'].includes(action)||(!trial&&['restart','next'].includes(action)))&&!requireCampaignStorage())return;
@@ -788,6 +816,7 @@
       case 'home':if(screenName==='words')saveWordProgress();engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':return screen('settings');
       case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
+      case 'campaign-discard-confirm':return discardCorruptActive();
       case 'campaign-error-close':hideModal();return;
       case 'begin':hideModal();return draw();
       case 'pause':if(engine?.getState().status==='playing'){engine.pause();persistActive();showModal(t('modal.pause'),t('modal.pauseHint')+(pendingActiveRaw!==undefined?' '+t('modal.activePending'):''),[[t('modal.resume'),'resume'],[t('modal.map'),'map','secondary-button']]);}return;
@@ -885,7 +914,7 @@
     const action=CrystalControls.keyboardAction(e,screenName);
     if(action){e.preventDefault();act(action);}
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);flushActive(true);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);flushActive(!activeWriteFailed);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
   window.gameBack=()=>{if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
   function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();flushActive();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);

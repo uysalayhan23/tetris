@@ -319,6 +319,8 @@
     'modal.buildWriteError':['Restorasyon kaydedilemedi. Altın ve restorasyon seviyesi değişmedi; tekrar deneyin.','Restoration could not be saved. Gold and restoration level are unchanged; try again.'],
     'modal.settingWriteError':['Ayar kaydedilemedi. Önceki ayar korundu; tekrar deneyin.','Setting could not be saved. The previous setting was kept; try again.'],
     'modal.activePending':['Oyun kaydı beklemede; uygulamayı kapatmadan tekrar deneyin.','Game save pending; try again before closing the app.'],
+    'modal.discardActive':['Bozuk oyunu sil','Discard damaged game'],
+    'modal.discardActiveHint':['Onaylarsanız yalnızca bu aktif oyun kaydı silinir; bölüm ilerlemesi ve ödüller korunur.','Confirm to discard only this active game save; campaign progress and rewards are kept.'],
     'modal.activeCorrupt':['Aktif oyun kaydı bozuk veya uyumsuz; üzerine yazılmadı.','Active game save is damaged or incompatible; it was not overwritten.'],
     'modal.rewardPending':['Bölüm ödülü henüz kaydedilemedi. Aynı oyunu tekrar kaydetmeyi deneyin.','Level reward is not saved yet. Try saving the same game again.'],
     'modal.saveInvalid':['Geçersiz veya hasarlı yedek dosyası.','Invalid or damaged backup file.'],
