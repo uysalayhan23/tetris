@@ -1,0 +1,5 @@
+KD-05E source-linked question data (js/clue-access-kd05e.js).
+CLDR 47 emoji short names and selected keyword associations, Unicode-3.0.
+https://github.com/unicode-org/cldr-json/tree/47.0.0/cldr-json/cldr-annotations-full/annotations
+Pinned EN blob fd488e04cdf11278fad0b92ab6f14d620bc0a70b; TR blob 8d55ca997c15f5b11f095d19a3670c21a93da851. Copyright Unicode, Inc.; see CLDR-LICENSE.txt. Selected tags are source associations, not exhaustive definitions or guarantees of unique linguistic answers.
+History of science: selected atomic numbers and discovered_by fields from Bowserinator/Periodic-Table-JSON, blob f3ff22f80731a29e13de119db1c6576941bf8a2e, CC BY-SA 3.0; see science-NOTICE.txt. Derived history rows remain CC BY-SA 3.0. Questions ask the registry's attribution surname, not a definitive account of priority or all contributors. Author-written question templates, filtered source records, uppercase answers.
