@@ -28,9 +28,31 @@
   // terminal game stops ticking; never delete a review before mastery is saved.
   const pendingWordWrites=new Map();
   let lastWordWriteAttempt=0;
+  let wordStorageLoaded=false,wordStorageReady=false,wordReviewRaw=null;
+  // Do not read a partly rolled-back transaction as a new learning history.
+  // Read every slot before accepting defaults; an I/O error is not an empty slot.
+  function ensureWordStorage(){
+    if(wordStorageReady)return true;
+    try{
+      CrystalWordLearningBackup.recover(store.storage);
+      if(!wordStorageLoaded){
+        const progress=store.storage.getItem(WORD_KEY),mastery=store.storage.getItem(MASTERY_KEY),review=store.storage.getItem(REVIEW_KEY);
+        loadWordProgress(progress);
+        try{if(mastery&&mastery.length<=12000)wordMastery=CrystalWordMastery.fromCheckpoint(JSON.parse(mastery));}catch(_){/* Invalid optional record retains the historical fallback. */}
+        wordReviewRaw=review;wordStorageLoaded=true;
+      }
+      wordStorageReady=true;return true;
+    }catch(_){return false;}
+  }
+  function requireWordStorage(){
+    if(ensureWordStorage())return true;
+    showModal(t('words.storageBlockedTitle'),t('words.storageBlockedBody'),[[t('words.backupCancel'),'word-backup-close']]);
+    return false;
+  }
   function flushWordWrites(force=false){
     if(!pendingWordWrites.size||(!force&&Date.now()-lastWordWriteAttempt<=750))return;
     lastWordWriteAttempt=Date.now();
+    if(!ensureWordStorage())return;
     for(const key of [MASTERY_KEY,WORD_KEY,REVIEW_KEY]){
       if(!pendingWordWrites.has(key))continue;
       const value=pendingWordWrites.get(key);
@@ -39,16 +61,15 @@
         if(!store.storage)continue;
         if(value===null)store.storage.removeItem(key);
         else store.storage.setItem(key,value);
+        if(key===REVIEW_KEY)wordReviewRaw=value;
         pendingWordWrites.delete(key);
       }catch(_){/* A transient storage failure must not discard the latest snapshot. */}
     }
   }
   function queueWordWrite(key,value){pendingWordWrites.set(key,value);flushWordWrites(true);}
-  function readPendingWordValue(key){return pendingWordWrites.has(key)?pendingWordWrites.get(key):store.storage?.getItem(key);}
-  try{CrystalWordLearningBackup.recover(store.storage);}catch(_){/* Do not guess or erase learning records if a damaged journal cannot be recovered. */}
-  function loadWordProgress(){
+  function readPendingWordValue(key){return pendingWordWrites.has(key)?pendingWordWrites.get(key):key===REVIEW_KEY?wordReviewRaw:store.storage?.getItem(key);}
+  function loadWordProgress(raw){
     try{
-      const raw=store.storage?.getItem(WORD_KEY);
       if(!raw||raw.length>20000)return;
       const saved=JSON.parse(raw);
       if(saved?.version!==1||!['en','tr'].includes(saved.language)||!saved.unlocked||!saved.sessions)return;
@@ -73,11 +94,7 @@
     wordSessions[wordLanguage]=wordGame.toCheckpoint();
     queueWordWrite(WORD_KEY,JSON.stringify({version:1,language:wordLanguage,unlocked:wordUnlocked,sessions:wordSessions}));lastWordSaveAt=Date.now();
   }
-  loadWordProgress();
-  try{
-    const raw=store.storage?.getItem(MASTERY_KEY);
-    if(raw&&raw.length<=12000)wordMastery=CrystalWordMastery.fromCheckpoint(JSON.parse(raw));
-  }catch(_){/* A corrupted optional repetition history cannot block the seven-screen game. */}
+  ensureWordStorage();
   function saveWordMastery(){
     queueWordWrite(MASTERY_KEY,JSON.stringify(wordMastery.toCheckpoint()));
   }
@@ -157,7 +174,9 @@
     if(legend&&!legend.querySelector?.('.mirror-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="mirror-legend"><i class="mirror-cell">╱</i>${html(t('trial.mirrorSeal'))}</span>`);
     if(legend&&!legend.querySelector?.('.well-legend'))legend.insertAdjacentHTML?.('beforeend',`<span class="well-legend"><i class="well-cell">◎</i>${html(t('trial.wellSeal'))}</span>`);
   }
-  function enterWords(lang=wordLanguage,stage=null,reset=false){
+  function enterWords(lang=null,stage=null,reset=false){
+    if(!requireWordStorage())return;
+    lang=lang??wordLanguage;
     if(!['en','tr'].includes(lang))return;
     const wanted=stage||wordSessions[lang]?.stage||1;
     if(!Number.isInteger(wanted)||wanted<1||wanted>wordUnlocked[lang])return;
@@ -693,6 +712,7 @@
   }
   function act(action,target={dataset:{}}) {
     if(!document.hidden){audio.activate();syncMusic();}
+    if(action.startsWith('word-')&&!['word-backup-close','word-backup-cancel','word-backup-confirm'].includes(action)&&!requireWordStorage())return;
     switch(action){
       case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
@@ -765,9 +785,10 @@
   function confirmWordImport(){
     if(!pendingWordImport)return;
     const data=pendingWordImport;pendingWordImport=null;
+    if(!requireWordStorage())return;
     try{CrystalWordLearningBackup.install(store.storage,data);}
-    catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);return;}
-    pendingWordWrites.clear();
+    catch(_){wordStorageReady=false;if(requireWordStorage())showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);return;}
+    pendingWordWrites.clear();wordReviewRaw=data.review===null?null:JSON.stringify(data.review);
     wordGame=null;wordPractice=null;wordObservedScore=0;reviewMemoKey='';reviewMemoGame=null;
     wordLanguage=data.progress.language;wordUnlocked={...data.progress.unlocked};wordSessions={...data.progress.sessions};
     wordMastery=CrystalWordMastery.fromCheckpoint(data.mastery);
@@ -817,6 +838,6 @@
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
   window.gameBack=()=>{if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
-  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
+  function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(Date.now()-lastSavedAt>750)persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();

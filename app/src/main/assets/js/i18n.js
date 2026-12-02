@@ -140,6 +140,8 @@
     'words.backupLoadedBody':['İki dilin kelimeleri, ustalık takvimi ve varsa yarım tekrar geri geldi.','Both language lessons, mastery schedules and any unfinished review are restored.'],
     'words.backupErrorTitle':['Kelime yedeği açılamadı','Word backup could not be opened'],
     'words.backupErrorBody':['Dosya geçersiz, çok büyük veya cihaz kaydı kullanılamıyor. Mevcut öğrenme ve kampanya kayıtların korundu.','The file is invalid, too large, or device storage is unavailable. Your existing learning and campaign records were preserved.'],
+    'words.storageBlockedTitle':['Öğrenme kaydı beklemede','Learning storage unavailable'],
+    'words.storageBlockedBody':['Önce mevcut kayıtlar okunmalı ve varsa yarım kalan geri yükleme tamamlanmalı. Kelime Yağmuru geçici olarak durduruldu; tekrar açmayı deneyin.','Existing learning records must be read and any unfinished restore recovered first. Word Rain is temporarily paused; try opening it again.'],
     'words.backupSaveError':['Kelime yedeği oluşturulamadı','Word backup could not be created'],
     'words.pronounce':['◌ Telaffuz / okunuş','◌ Pronunciation / reading'],
     'words.pronHint':['Yazılı okunuş: {guide} · Ses yalnız cihazda yerel ses yüklüyse çalınır.','Written reading: {guide} · Audio plays only with an installed local device voice.'],
