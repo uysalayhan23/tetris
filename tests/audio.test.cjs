@@ -36,3 +36,37 @@ test('negative: no audio context means silent but stable play, unsupported cues 
   assert.equal(audio.play('untrusted-network-audio',true),false);
   audio.stop();
 });
+
+test('foreground music resumes only an already activated suspended or interrupted context',()=>{
+  let ctx,allocations=0,resumes=0,next=0,notes=0;const timers=new Map();
+  class FakeContext{
+    constructor(){ctx=this;allocations++;this.state='running';this.currentTime=0;this.destination={};}
+    resume(){resumes++;this.state='running';return Promise.resolve();}
+    createOscillator(){return {frequency:{setValueAtTime(){}},connect(){},start(){notes++;},stop(){}};}
+    createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}};}
+  }
+  const a=Audio.create({AudioContext:FakeContext,setInterval:fn=>{timers.set(++next,fn);return next;},clearInterval:id=>timers.delete(id)});
+  assert.equal(a.music(true,'home'),false);assert.equal(allocations,0);
+  a.activate();a.music(true,'home');assert.equal(timers.size,1);
+  for(const state of ['suspended','interrupted']){
+    a.stop();ctx.state=state;const before=resumes,oldNotes=notes;
+    assert.equal(a.music(true,'words'),true);assert.equal(resumes,before+1);assert.equal(ctx.state,'running');assert.equal(notes,oldNotes+4);
+    a.music(true,'words');assert.equal(timers.size,1);assert.equal(allocations,1);assert.equal(resumes,before+1);
+  }
+  a.stop();assert.equal(timers.size,0);
+});
+
+test('blocked context resume does not queue ambient phrases while audio time is frozen',async()=>{
+  let ctx,notes=0,resumes=0;const timers=new Map();let next=0;
+  class FakeContext{
+    constructor(){ctx=this;this.state='running';this.currentTime=0;this.destination={};}
+    resume(){resumes++;return Promise.reject(Error('gesture required'));}
+    createOscillator(){return {frequency:{setValueAtTime(){}},connect(){},start(){notes++;},stop(){}};}
+    createGain(){return {gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}};}
+  }
+  const a=Audio.create({AudioContext:FakeContext,setInterval:fn=>{timers.set(++next,fn);return next;},clearInterval:id=>timers.delete(id)});
+  a.activate();a.music(true,'home');assert.equal(notes,4);a.stop();ctx.state='suspended';
+  a.music(true,'play');await Promise.resolve();assert.equal(resumes,1);assert.equal(notes,4);
+  const tick=[...timers.values()][0];for(let i=0;i<30;i++)tick();assert.equal(notes,4);assert.equal(timers.size,1);
+  ctx.state='running';tick();assert.equal(notes,8);a.stop();assert.equal(timers.size,0);
+});

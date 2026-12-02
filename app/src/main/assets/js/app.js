@@ -12,7 +12,7 @@
     setInterval:typeof window.setInterval==='function'?window.setInterval.bind(window):undefined,
     clearInterval:typeof window.clearInterval==='function'?window.clearInterval.bind(window):undefined});
   const playCue=kind=>audio.play(kind,store.state.settings.sound);
-  const syncMusic=()=>audio.music(store.state.settings.music,screenName==='words'?'words':screenName==='play'?'play':'home');
+  const syncMusic=()=>audio.music(!document.hidden&&store.state.settings.music,screenName==='words'?'words':screenName==='play'?'play':'home');
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
   let engine, level, trial=null, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, previewRegionId=null;
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
@@ -1029,7 +1029,7 @@
   $('hud-progress')?.setAttribute('aria-live','polite');
   $('hud-progress')?.setAttribute('aria-atomic','true');
   document.body?.classList?.toggle('reduce-motion',store.state.settings.reducedMotion);
-  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(modalOpen){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!store.setSetting(key,invert?!field.checked:field.checked)){field.checked=invert?!store.state.settings[key]:store.state.settings[key];campaignMutationWarning('setting');return;}document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){audio.activate();syncMusic();}});}
+  for(const [id,key,invert] of [['setting-sound','sound',false],['setting-music','music',false],['setting-motion','reducedMotion',true],['setting-haptics','vibration',false]]){const field=$(id);if(!field)continue;field.checked=invert?!store.state.settings[key]:store.state.settings[key];field.addEventListener('change',()=>{if(modalOpen){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!requireCampaignStorage()){field.checked=invert?!store.state.settings[key]:store.state.settings[key];return;}if(!store.setSetting(key,invert?!field.checked:field.checked)){field.checked=invert?!store.state.settings[key]:store.state.settings[key];campaignMutationWarning('setting');return;}document.body.classList.toggle('reduce-motion',store.state.settings.reducedMotion);if(key==='music'){if(!document.hidden)audio.activate();syncMusic();}});}
   function refreshLanguage(){
     locale.apply(document,store.state.settings.language);
     if($('setting-language'))$('setting-language').value=store.state.settings.language;
@@ -1074,7 +1074,7 @@
       flushWordWrites(true);flushActive(!activeWriteFailed);
       // An existing consent, warning or tutorial owns the modal; do not replace it.
       if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing')act('pause');
-    }
+    }else{syncMusic();}
   });
   window.gameBack=()=>{
     if(backupReading||pendingCampaignImport!==null||pendingWordImport!==null){hideModal();return;}

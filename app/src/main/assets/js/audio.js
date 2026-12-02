@@ -21,7 +21,7 @@
     function activate(){
       if(!Context)return false;
       if(!ctx)try{ctx=new Context();}catch(_){return false;}
-      if(ctx.state==='suspended')try{const result=ctx.resume?.();result?.catch?.(()=>{});}catch(_){/* Low-power fallback: keep playing silently. */}
+      if(ctx.state==='suspended'||ctx.state==='interrupted')try{const result=ctx.resume?.();result?.catch?.(()=>{});}catch(_){/* Low-power fallback: keep playing silently. */}
       return true;
     }
     function note(frequency,offset,duration,volume,type='sine'){
@@ -41,6 +41,8 @@
       return true;
     }
     function phrase(){
+      // Do not accumulate notes at a frozen AudioContext clock while resume is blocked.
+      if(!ctx||ctx.state==='suspended'||ctx.state==='interrupted'||ctx.state==='closed')return;
       const melody=MELODIES[scene]||MELODIES.home;
       for(let i=0;i<4;i++)note(melody[(step+i)%melody.length],i*.74,.43,.014,'sine');
       step=(step+1)%melody.length;
@@ -49,7 +51,11 @@
       if(Object.prototype.hasOwnProperty.call(MELODIES,nextScene))scene=nextScene;
       if(!enabled){if(timer!==null)host.clearInterval?.(timer);timer=null;return false;}
       if(!ctx)return false; // Media playback starts only after a real user gesture.
-      if(timer===null){phrase();timer=host.setInterval?.(phrase,3300)??null;}
+      if(timer===null){
+        // A visible scene may resume an existing context, never create one without a gesture.
+        if(ctx.state==='suspended'||ctx.state==='interrupted')activate();
+        phrase();timer=host.setInterval?.(phrase,3300)??null;
+      }
       return true;
     }
     function stop(){music(false,scene);}

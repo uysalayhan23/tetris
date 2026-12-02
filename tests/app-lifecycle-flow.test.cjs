@@ -12,9 +12,10 @@ function boot(initial,initialFailures=[]){
   const storage=new Map(Object.entries(initial)),noOp=()=>{},ids=[...fs.readFileSync(path.join(assets,'index.html'),'utf8').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   const canvas=new Proxy({createLinearGradient:()=>({addColorStop:noOp})},{get:(o,k)=>o[k]||noOp});
   const elements=new Map(ids.map(id=>[id,{id,hidden:false,disabled:false,value:'tr',dataset:{},style:{},classList:{toggle:noOp},addEventListener:(name,fn)=>listeners[id+":"+name]=fn,setAttribute:noOp,getContext:()=>canvas,width:300,height:600,innerHTML:'',textContent:'',scrollTop:0}]));
-  const listeners={},timers=[];let frame,time=100,activeScreen="home";
+  const listeners={},timers=[],musicTimers=new Map();let audioContexts=0,musicId=0;
+  class FakeAudioContext{constructor(){audioContexts++;this.state='running';this.currentTime=0;this.destination={};}createOscillator(){return {frequency:{setValueAtTime:noOp},connect:noOp,start:noOp,stop:noOp};}createGain(){return {gain:{setValueAtTime:noOp,exponentialRampToValueAtTime:noOp},connect:noOp};}}let frame,time=100,activeScreen="home";
   class Clock extends Date{constructor(...args){super(...(args.length?args:[clock]));}static now(){return clock;}}
-  const context=vm.createContext({console,Date:Clock,Math,JSON,Number,String,Array,Object,Set,Map,
+  const context=vm.createContext({console,Date:Clock,Math,JSON,Number,String,Array,Object,Set,Map,AudioContext:FakeAudioContext,setInterval:fn=>{musicTimers.set(++musicId,fn);return musicId;},clearInterval:id=>musicTimers.delete(id),
     localStorage:{getItem:k=>{if(failGet.has(k))throw Error("fixture read failure");return storage.get(k)??null;},setItem:(k,v)=>{attempts.push([k,"set",clock]);if(failSet.has(k))throw Error("fixture write failure");storage.set(k,String(v));},removeItem:k=>{attempts.push([k,"remove",clock]);if(failRemove.has(k))throw Error("fixture remove failure");storage.delete(k);}},
     document:{body:{classList:{toggle:noOp}},getElementById:id=>elements.get(id)||null,querySelectorAll:selector=>selector==='.screen'?[...elements.values()].filter(e=>e.id.startsWith('screen-')).map(e=>({...e,classList:{toggle:(k,on)=>{if(k==='active'&&on)activeScreen=e.id.slice(7);}}})):[],querySelector:()=>null,addEventListener:(n,cb)=>listeners[n]=cb,createElement:()=>({click:noOp})},
     scrollTo:noOp,requestAnimationFrame:cb=>{frame=cb;},setTimeout:cb=>{timers.push(cb);},URL:{createObjectURL:()=>'',revokeObjectURL:noOp},Blob:class{},
@@ -23,7 +24,7 @@ function boot(initial,initialFailures=[]){
   for(const name of ['engine','progression','i18n','controls','moon-trials','word-rain','word-mastery','word-learning-backup','word-pronunciation','audio','app'])vm.runInContext(fs.readFileSync(path.join(assets,'js',name+'.js'),'utf8'),context,{filename:name+'.js'});
   const action=(name,id)=>{const target={disabled:false,dataset:{action:name,id,region:id},closest:()=>target};listeners.click({target});};
   const step=()=>{const cb=frame;assert.equal(typeof cb,'function');cb(time++);};
-  return {screen:()=>activeScreen,visibility:hidden=>{context.document.hidden=hidden;listeners.visibilitychange();},frameBy:ms=>{clock+=ms;time+=ms;frame(time);},choose:(kind,file)=>{const id=kind==='campaign'?'save-file-input':'word-backup-file-input',target=elements.get(id);target.files=[file];target.value=file.name||'fixture.json';return listeners[id+":change"]({target});},attempts,storage,elements,action,setting:(id,value)=>{const field=elements.get(id);field.checked=value;field.value=value;listeners[id+":change"]({target:field});},step,timers,failGet,failSet,failRemove,importBackup:json=>context.window.importWordLearningBackup(json),importCampaign:json=>context.window.importGameBackup(json),back:()=>context.window.gameBack(),hide:()=>{context.document.hidden=true;listeners.visibilitychange();},advance:ms=>{clock+=ms;step();},saved:()=>JSON.parse(storage.get(WORD))};
+  return {audioState:()=>({contexts:audioContexts,timers:musicTimers.size}),screen:()=>activeScreen,visibility:hidden=>{context.document.hidden=hidden;listeners.visibilitychange();},frameBy:ms=>{clock+=ms;time+=ms;frame(time);},choose:(kind,file)=>{const id=kind==='campaign'?'save-file-input':'word-backup-file-input',target=elements.get(id);target.files=[file];target.value=file.name||'fixture.json';return listeners[id+":change"]({target});},attempts,storage,elements,action,setting:(id,value)=>{const field=elements.get(id);field.checked=value;field.value=value;listeners[id+":change"]({target:field});},step,timers,failGet,failSet,failRemove,importBackup:json=>context.window.importWordLearningBackup(json),importCampaign:json=>context.window.importGameBackup(json),back:()=>context.window.gameBack(),hide:()=>{context.document.hidden=true;listeners.visibilitychange();},advance:ms=>{clock+=ms;step();},saved:()=>JSON.parse(storage.get(WORD))};
 }
 
 const Engine=require(path.join(assets,'js/engine.js'));
@@ -93,4 +94,18 @@ test('Android back from a finished Moon Temple returns to quests without campaig
  const h=boot(fixture()),before=h.storage.get(SAVE_KEY),checkpoint=h.storage.get(ACTIVE);h.action('trial','moon-bridge');
  for(let i=0;i<30&&!/trial-quests/.test(actions(h));i++)h.action('drop');
  assert.match(actions(h),/trial-quests/);h.back();assert.equal(h.screen(),'quests');assert.equal(h.storage.get(SAVE_KEY),before);assert.equal(h.storage.get(ACTIVE),checkpoint);
+});
+
+
+test('audio lifecycle restores enabled ambient music after repeated foreground transitions',()=>{
+ const h=boot(fixture());assert.deepEqual(h.audioState(),{contexts:0,timers:0});
+ h.visibility(true);h.visibility(false);assert.deepEqual(h.audioState(),{contexts:0,timers:0});
+ h.action('home');assert.deepEqual(h.audioState(),{contexts:1,timers:1});
+ for(let i=0;i<4;i++){h.visibility(true);assert.equal(h.audioState().timers,0);h.visibility(false);assert.deepEqual(h.audioState(),{contexts:1,timers:1});h.visibility(false);assert.equal(h.audioState().timers,1);}
+ h.setting('setting-music',false);h.visibility(true);h.visibility(false);assert.equal(h.audioState().timers,0);
+});
+test('audio lifecycle never schedules music from hidden navigation or settings changes',()=>{
+ const h=boot(fixture());h.action('home');h.visibility(true);h.action('home');assert.equal(h.audioState().timers,0);
+ h.setting('setting-music',false);h.setting('setting-music',true);assert.equal(h.audioState().timers,0);
+ h.visibility(false);assert.equal(h.audioState().timers,1);
 });
