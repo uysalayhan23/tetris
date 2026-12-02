@@ -12,3 +12,5 @@ This notice concerns the selected lexical data, not a change to the game's origi
 KD-03: 50 further exact pairs in js/word-search.js (PAIRS), normalized and used as letter-search targets in each language. Same pinned upstream source and GPL-2.0-or-later data license.
 
 KD-04: 50 further exact pairs in js/crossword.js (PAIRS), same upstream source and GPL-2.0-or-later data license.
+
+KD-05B: 60 further selected pairs in js/crossword.js (EXTRA), same pinned FreeDict source and GPL-2.0-or-later data license; cw-v2 only.

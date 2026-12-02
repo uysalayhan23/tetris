@@ -1,0 +1,6 @@
+Selected elemental facts, source: Bowserinator/Periodic-Table-JSON, PeriodicTableJSON.json, Git blob f3ff22f80731a29e13de119db1c6576941bf8a2e.
+https://github.com/Bowserinator/Periodic-Table-JSON/blob/master/PeriodicTableJSON.json
+Upstream CC BY-SA 3.0 (Wikipedia attribution): https://creativecommons.org/licenses/by-sa/3.0/ ; LICENSE.md blob 7895d2d79cda66cc9900c939042d3df9f53a013b.
+Derived ELEMENTS table in js/clue-crossword.js is CC BY-SA 3.0; selected atomic numbers, symbols, English names, added Turkish names, authored question templates. No source prose copied.
+Turkish name fact checks: https://bilimgenc.tubitak.gov.tr/periyodik-tablo and https://bilimografi.com/kimya/interactive/periyodik-tablo/ .
+No endorsement implied; this notice concerns selected data, not the original game code license.

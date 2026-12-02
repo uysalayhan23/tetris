@@ -87,20 +87,122 @@ const trExcluded=new Set(['BD','CD','GN','KG','KR','LC','SC','SS','WS','CV']);
 const alphabet={tr:/^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]{3,8}$/u,en:/^[A-Z]{3,8}$/};
 const single={tr:/^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]$/u,en:/^[A-Z]$/};
 const validLang=l=>l==='tr'||l==='en';
-function catalog(lang){if(!validLang(lang))throw Error('Invalid language');const out=new Map(),upper=s=>s.toLocaleUpperCase(lang);
+function geography(lang){if(!validLang(lang))throw Error('Invalid language');const out=new Map(),upper=s=>s.toLocaleUpperCase(lang);
  for(const [code,en,tr,capital] of ROWS){if(lang==='tr'&&trExcluded.has(code))continue;const country=lang==='tr'?tr:en;
   const add=(answer,clue,direction)=>{answer=upper(answer);if(alphabet[lang].test(answer)&&!upper(clue).includes(answer)&&!out.has(answer))out.set(answer,Object.freeze({answer,clue,sourceId:SOURCE+':'+code+':'+direction}));};
   // Prompts are authored, country/capital facts are from pinned source.
   add(capital,lang==='tr'?country+' — başkent?':'Capital of '+country+'?','capital');
   add(country,lang==='tr'?capital+' hangi ülkenin başkentidir?':'Which country has '+capital+' as its capital?','country');
  }return [...out.values()];}
+// Source-linked elemental facts, CC BY-SA 3.0; see licenses/science-NOTICE.txt.
+const CONTENT_VERSION='clue-content-v1',categories=Object.freeze(['geo','science','mixed']);
+const ELEMENTS=`1|H|Hydrogen|Hidrojen
+2|He|Helium|Helyum
+3|Li|Lithium|Lityum
+4|Be|Beryllium|Berilyum
+5|B|Boron|Bor
+6|C|Carbon|Karbon
+7|N|Nitrogen|Azot
+8|O|Oxygen|Oksijen
+9|F|Fluorine|Flor
+10|Ne|Neon|Neon
+11|Na|Sodium|Sodyum
+12|Mg|Magnesium|Magnezyum
+13|Al|Aluminium|Alüminyum
+14|Si|Silicon|Silisyum
+15|P|Phosphorus|Fosfor
+16|S|Sulfur|Kükürt
+17|Cl|Chlorine|Klor
+18|Ar|Argon|Argon
+19|K|Potassium|Potasyum
+20|Ca|Calcium|Kalsiyum
+21|Sc|Scandium|Skandiyum
+22|Ti|Titanium|Titanyum
+23|V|Vanadium|Vanadyum
+24|Cr|Chromium|Krom
+25|Mn|Manganese|Mangan
+26|Fe|Iron|Demir
+27|Co|Cobalt|Kobalt
+28|Ni|Nickel|Nikel
+29|Cu|Copper|Bakır
+30|Zn|Zinc|Çinko
+31|Ga|Gallium|Galyum
+32|Ge|Germanium|Germanyum
+33|As|Arsenic|Arsenik
+34|Se|Selenium|Selenyum
+35|Br|Bromine|Brom
+36|Kr|Krypton|Kripton
+37|Rb|Rubidium|Rubidyum
+38|Sr|Strontium|Stronsiyum
+39|Y|Yttrium|İtriyum
+40|Zr|Zirconium|Zirkonyum
+41|Nb|Niobium|Niyobyum
+42|Mo|Molybdenum|Molibden
+43|Tc|Technetium|Teknesyum
+44|Ru|Ruthenium|Rutenyum
+45|Rh|Rhodium|Rodyum
+46|Pd|Palladium|Paladyum
+47|Ag|Silver|Gümüş
+48|Cd|Cadmium|Kadmiyum
+49|In|Indium|İndiyum
+50|Sn|Tin|Kalay
+51|Sb|Antimony|Antimon
+52|Te|Tellurium|Tellür
+53|I|Iodine|İyot
+54|Xe|Xenon|Ksenon
+55|Cs|Cesium|Sezyum
+56|Ba|Barium|Baryum
+57|La|Lanthanum|Lantan
+58|Ce|Cerium|Seryum
+62|Sm|Samarium|Samaryum
+65|Tb|Terbium|Terbiyum
+67|Ho|Holmium|Holmiyum
+68|Er|Erbium|Erbiyum
+69|Tm|Thulium|Tulyum
+70|Yb|Ytterbium|İterbiyum
+71|Lu|Lutetium|Lütesyum
+72|Hf|Hafnium|Hafniyum
+73|Ta|Tantalum|Tantal
+74|W|Tungsten|Tungsten
+75|Re|Rhenium|Renyum
+76|Os|Osmium|Osmiyum
+77|Ir|Iridium|İridyum
+78|Pt|Platinum|Platin
+79|Au|Gold|Altın
+80|Hg|Mercury|Cıva
+81|Tl|Thallium|Talyum
+82|Pb|Lead|Kurşun
+83|Bi|Bismuth|Bizmut
+84|Po|Polonium|Polonyum
+85|At|Astatine|Astatin
+86|Rn|Radon|Radon
+88|Ra|Radium|Radyum
+89|Ac|Actinium|Aktinyum
+90|Th|Thorium|Toryum
+92|U|Uranium|Uranyum
+94|Pu|Plutonium|Plütonyum
+96|Cm|Curium|Küryum
+100|Fm|Fermium|Fermiyum
+102|No|Nobelium|Nobelyum
+105|Db|Dubnium|Dubnyum
+107|Bh|Bohrium|Bohriyum
+108|Hs|Hassium|Hassiyum
+113|Nh|Nihonium|Nihonyum
+114|Fl|Flerovium|Flerovyum
+115|Mc|Moscovium|Moskovyum`.split('\n').map(row=>row.split('|'));
+function catalog(lang,category='geo'){
+ if(!validLang(lang)||!categories.includes(category))throw Error('Invalid clue category');
+ if(category==='geo')return geography(lang);
+ const science=ELEMENTS.map(([n,symbol,en,tr])=>({answer:(lang==='tr'?tr:en).toLocaleUpperCase(lang),clue:lang==='tr'?'Atom numarası '+n+', simgesi '+symbol+' olan element?':'Element with atomic number '+n+' and symbol '+symbol+'?',sourceId:'periodic:f3ff22f80731a29e13de119db1c6576941bf8a2e:'+n})).filter(e=>alphabet[lang].test(e.answer)&&!e.clue.toLocaleUpperCase(lang).includes(e.answer));
+ const entries=category==='science'?science:[...geography(lang),...science];return [...new Map(entries.map(e=>[e.answer,Object.freeze(e)])).values()];
+}
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-function create({lang='tr',difficulty='easy',seed=1}={}){if(!validLang(lang)||!difficulties.includes(difficulty)||!uint(seed))throw Error('Invalid clue crossword options');const entries=catalog(lang),byWord=new Map(entries.map(e=>[e.answer,e]));const base=C.generate({lang,difficulty,seed},entries.map(e=>e.answer));return {version:VERSION,lang,difficulty,seed,size:base.size,slots:base.slots.map(s=>({...s,clue:byWord.get(s.word).clue,sourceId:byWord.get(s.word).sourceId})),entries:{},hints:[]};}
+function create({lang='tr',difficulty='easy',seed=1,category='geo'}={}){if(!validLang(lang)||!difficulties.includes(difficulty)||!uint(seed))throw Error('Invalid clue crossword options');const entries=catalog(lang,category),byWord=new Map(entries.map(e=>[e.answer,e]));const base=C.generate({lang,difficulty,seed},entries.map(e=>e.answer));return {version:category==='geo'?VERSION:CONTENT_VERSION,...(category==='geo'?{}:{category}),lang,difficulty,seed,size:base.size,slots:base.slots.map(s=>({...s,clue:byWord.get(s.word).clue,sourceId:byWord.get(s.word).sourceId})),entries:{},hints:[]};}
 function solution(p){const out={};for(const s of p.slots)s.cells.forEach((c,i)=>out[c]=s.word[i]);return out;}
 function enter(p,cell,value){if(!Number.isInteger(cell)||!Object.prototype.hasOwnProperty.call(solution(p),cell)||p.hints.includes(cell)||typeof value!=='string'||[...value].length>1)return p;const letter=value.normalize('NFC').toLocaleUpperCase(p.lang);if(letter!==''&&!single[p.lang].test(letter))return p;const entries={...p.entries};if(letter==='')delete entries[cell];else entries[cell]=letter;if(JSON.stringify(entries)===JSON.stringify(p.entries))return p;return {...p,entries};}
 function hint(p,cell){const answer=solution(p)[cell];if(!Number.isInteger(cell)||!answer||p.hints.includes(cell))return p;return {...p,entries:{...p.entries,[cell]:answer},hints:p.hints.concat(cell)};}
 const progress=p=>p.slots.filter(s=>s.cells.every((c,i)=>p.entries[c]===s.word[i])).length;
 const complete=p=>progress(p)===p.slots.length;
-function restore(raw){if(typeof raw!=='string'||raw.length>32000)throw Error('Invalid clue crossword save');const p=JSON.parse(raw);if(!p||p.version!==VERSION||!p.entries||typeof p.entries!=='object'||Array.isArray(p.entries)||!Array.isArray(p.hints)||new Set(p.hints).size!==p.hints.length||!uint(p.seed))throw Error('Invalid clue crossword save');const q=create(p);if(q.size!==p.size||JSON.stringify(q.slots)!==JSON.stringify(p.slots))throw Error('Invalid clue crossword save');const sol=solution(q);for(const [k,v] of Object.entries(p.entries)){if(!Object.prototype.hasOwnProperty.call(sol,k)||typeof v!=='string'||!single[q.lang].test(v))throw Error('Invalid clue crossword letter');}if(p.hints.some(c=>!Number.isInteger(c)||!sol[c]||p.entries[c]!==sol[c]))throw Error('Invalid clue crossword hint');return {...q,entries:{...p.entries},hints:p.hints.slice()};}
-return {VERSION,difficulties,catalog,create,enter,hint,solution,progress,complete,restore};
+function restore(raw){if(typeof raw!=='string'||raw.length>32000)throw Error('Invalid clue crossword save');const p=JSON.parse(raw);if(!p||(p.version!==VERSION&&p.version!==CONTENT_VERSION)||p.version===VERSION&&Object.prototype.hasOwnProperty.call(p,'category')||p.version===CONTENT_VERSION&&!['science','mixed'].includes(p.category)||!p.entries||typeof p.entries!=='object'||Array.isArray(p.entries)||!Array.isArray(p.hints)||new Set(p.hints).size!==p.hints.length||!uint(p.seed))throw Error('Invalid clue crossword save');const q=create(p);if(q.version!==p.version||q.size!==p.size||JSON.stringify(q.slots)!==JSON.stringify(p.slots))throw Error('Invalid clue crossword save');const sol=solution(q);for(const [k,v] of Object.entries(p.entries)){if(!Object.prototype.hasOwnProperty.call(sol,k)||typeof v!=='string'||!single[q.lang].test(v))throw Error('Invalid clue crossword letter');}if(p.hints.some(c=>!Number.isInteger(c)||!sol[c]||p.entries[c]!==sol[c]))throw Error('Invalid clue crossword hint');return {...q,entries:{...p.entries},hints:p.hints.slice()};}
+return {VERSION,CONTENT_VERSION,categories,difficulties,catalog,create,enter,hint,solution,progress,complete,restore};
 });

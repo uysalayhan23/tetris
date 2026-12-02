@@ -53,8 +53,70 @@ ZOOLOGY ZOOLOJİ
 GIRAFFE ZÜRAFA
 APRON ÖNLÜK`.split('\n').map(s=>s.split(' '));
 const pool=lang=>{if(!['tr','en'].includes(lang))throw Error('Invalid language');return [...new Set([...Hunt.pool(lang,'all').slice(0,400),...PAIRS.map(p=>p[lang==='en'?0:1])])];};
+// Source-linked FreeDict lexical extension, GPL-2.0-or-later. cw-v1 stays frozen.
+const EXTRA=`MONUMENT ABİDE
+SISTER ABLA
+STRANGE ACAYİP
+HASTE ACELE
+NOVICE ACEMİ
+AGENT ACENTE
+URGENT ACİL
+BITTER ACI
+ACTOR AKTÖR
+IRONY ALAY
+ALMANAC ALMANAK
+AMATEUR AMATÖR
+AMMONIA AMONYAK
+ANATOMY ANATOMİ
+SEEK ARAMAK
+BETWEEN ARASINDA
+CENTURY ASIR
+THROW ATMAK
+BENEFIT AVANTAJ
+OPEN AÇMAK
+CLEARLY AÇIKÇA
+SYMMETRY SİMETRİ
+BANK BANKA
+BATHROOM BANYO
+BEGIN BAŞLAMAK
+PETROL BENZİN
+HORSE BEYGİR
+LIKE BEĞENMEK
+KNOW BİLMEK
+BROTHER BİRADER
+BOXER BOKSÖR
+MAIZE DARI
+SMITH DEMİRCİ
+LEATHER DERİ
+DIPLOMAT DİPLOMAT
+LOAF EKMEK
+CLOTHES ELBİSE
+IVORY FİLDİŞİ
+ANECDOTE FIKRA
+BELLY GÖBEK
+SEE GÖRMEK
+CAVIAR HAVYAR
+ROOSTER HOROZ
+NICE HOŞ
+CUCUMBER HIYAR
+TWO İKİ
+CLOSE KAPAMAK
+BUTCHER KASAP
+CUT KESMEK
+DIRTY KİRLİ
+FORCE KUVVET
+BLUE MAVİ
+NORMAL NORMAL
+FLEA PİRE
+BANDAGE SARGI
+IVY SARMAŞIK
+SELL SATMAK
+COUNT SAYMAK
+LOVE SEVMEK
+CHOOSE SEÇMEK`.split('\n').map(s=>s.split(' '));
+const expandedPool=lang=>[...new Set([...pool(lang),...EXTRA.map(p=>p[lang==='en'?0:1])])];
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-function create(options={}){return generate(options,pool(options.lang??'tr'));}
+function create(options={}){const version=options.version??VERSION;if(![VERSION,'cw-v2'].includes(version))throw Error('Invalid crossword version');return {...generate(options,(version===VERSION?pool:expandedPool)(options.lang??'tr')),version};}
 function generate({lang='tr',difficulty='easy',seed=1}={},dictionary){
  if(!uint(seed)||!difficulties.includes(difficulty))throw Error('Invalid crossword options');
  const tier=difficulties.indexOf(difficulty),size=[9,11,13,15][tier],count=[5,7,9,11][tier];let rng=seed;
@@ -78,6 +140,6 @@ function letters(p){const cells={};for(const s of p.slots){const word=p.assignme
 function remove(p,id){if(!Object.prototype.hasOwnProperty.call(p.assignments,id))return p;const assignments={...p.assignments};delete assignments[id];return {...p,assignments};}
 function place(p,id,word){const s=p.slots.find(s=>s.id===id);if(!s||typeof word!=='string'||!p.bank.includes(word)||word.length!==s.cells.length||p.assignments[id]===word)return p;const q=remove(p,id);if(Object.values(q.assignments).includes(word))return p;const cells=letters(q);if(s.cells.some((c,i)=>cells[c]!==undefined&&cells[c]!==word[i]))return p;return {...q,assignments:{...q.assignments,[id]:word}};}
 const complete=p=>p.slots.length===Object.keys(p.assignments).length;
-function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||p.version!==VERSION||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
-return {VERSION,difficulties,pool,create,generate,letters,place,remove,complete,restore};
+function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||![VERSION,'cw-v2'].includes(p.version)||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
+return {VERSION,difficulties,pool,expandedPool,create,generate,letters,place,remove,complete,restore};
 });
