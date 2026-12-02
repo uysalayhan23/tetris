@@ -23,9 +23,9 @@ import android.content.*
 import android.os.Bundle
 import android.webkit.WebView
 class Window {var statusBarColor=0;var navigationBarColor=0}
-open class Activity { val window=Window();val contentResolver=ContentResolver();lateinit var view:WebView;val launched=mutableListOf<Pair<Intent,Int>>();var failLaunch=false
+open class Activity { val window=Window();val contentResolver=ContentResolver();lateinit var view:WebView;val launched=mutableListOf<Pair<Intent,Int>>();var failLaunch=false;var denyLaunch=false
  open fun onCreate(savedInstanceState:Bundle?){};open fun onSaveInstanceState(outState:Bundle){};open fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){};open fun onBackPressed(){};open fun onDestroy(){}
- fun setContentView(w:WebView){view=w};fun runOnUiThread(block:()->Unit){block()};fun startActivityForResult(i:Intent,r:Int){if(failLaunch)throw ActivityNotFoundException();launched.add(i to r)}
+ fun setContentView(w:WebView){view=w};fun runOnUiThread(block:()->Unit){block()};fun startActivityForResult(i:Intent,r:Int){if(denyLaunch)throw SecurityException();if(failLaunch)throw ActivityNotFoundException();launched.add(i to r)}
  companion object {const val RESULT_OK=-1;const val RESULT_CANCELED=0}
 }
 ''',
@@ -52,7 +52,7 @@ class TextToSpeech(a:Activity,listener:(Int)->Unit){init{listener(SUCCESS)};val 
 ''',
 'Toast.kt':'''package android.widget
 import android.app.Activity
-class Toast{fun show(){};companion object{const val LENGTH_SHORT=0;const val LENGTH_LONG=1;fun makeText(a:Activity,t:String,d:Int)=Toast()}}
+class Toast{fun show(){};companion object{const val LENGTH_SHORT=0;const val LENGTH_LONG=1;val messages=mutableListOf<String>();fun makeText(a:Activity,t:String,d:Int)=Toast().also{messages.add(t)}}}
 ''',
 'PickerTest.kt':'''package com.uysalayhan.kristalkralligi
 import android.app.Activity
@@ -74,6 +74,10 @@ fun main(){var passed=0;var total=0;fun checkCase(name:String,block:()->Unit){to
  checkCase("failed launch consumes callback once and reports handled") {val h=host();h.failLaunch=true;val a=mutableListOf<String?>();check(select(h,a));check(a==listOf(null));h.onDestroy();check(a.size==1)}
  checkCase("normal result and normal JS back still work") {val h=host();val a=mutableListOf<String?>();select(h,a);deliver(h,h.launched.last().second,"valid");check(a==listOf("valid"));h.onBackPressed();check(h.view.js.last().contains("gameBack"))}
  checkCase("destroyed Activity ignores late export") {val h=host();export(h,"old");val old=h.launched.last().second;h.onDestroy();deliver(h,old,"dest");check(h.contentResolver.writes.isEmpty())}
+ checkCase("SecurityException import cancels exactly once and allows retry") {val h=host();h.denyLaunch=true;val a=mutableListOf<String?>();check(select(h,a));check(a==listOf(null));h.denyLaunch=false;val b=mutableListOf<String?>();select(h,b);deliver(h,h.launched.last().second,"ok");check(b==listOf("ok"));check(a.size==1)}
+ checkCase("SecurityException export releases owner and payload") {val h=host();h.denyLaunch=true;export(h,"denied");check(h.launched.isEmpty());h.denyLaunch=false;export(h,"fresh");deliver(h,h.launched.last().second,"dest");check(h.contentResolver.writes.single().toString()=="fresh")}
+ checkCase("exhausted import declines without code reuse and reports failure") {val state=Bundle();state.putInt("nextPickerRequest",65534);val h=host(state);val a=mutableListOf<String?>();select(h,a);check(h.launched.last().second==65534);deliver(h,65534,null);val count=android.widget.Toast.messages.size;val b=mutableListOf<String?>();check(select(h,b));check(b==listOf(null));check(h.launched.size==1);check(android.widget.Toast.messages.size>count)}
+ checkCase("exhausted export reports failure after recreation and never writes") {val state=Bundle();state.putInt("nextPickerRequest",65535);val h=host(state);val count=android.widget.Toast.messages.size;export(h,"blocked");check(h.launched.isEmpty());deliver(h,65534,"stale");check(h.contentResolver.writes.isEmpty());check(android.widget.Toast.messages.size>count)}
  println("$passed/$total passed");exitProcess(if(passed==total)0 else 1)
 }
 '''}

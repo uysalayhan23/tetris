@@ -720,9 +720,39 @@
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
-  let modalReturnFocus=null;
+  let modalReturnFocus=null,modalBackgroundState=[];
   function modalBackground(blocked){
-    for(const node of document.querySelectorAll('header.topbar, main'))node.inert=blocked;
+    if(blocked){
+      if(modalBackgroundState.length)return;
+      for(const node of document.querySelectorAll('header.topbar, main')){
+        if('inert' in node){modalBackgroundState.push({node,inert:node.inert});node.inert=true;continue;}
+        // Old WebViews may lack inert. Keep exact pre-modal attributes/styles.
+        if(!node.getAttribute||!node.style)continue;
+        const fields=Array.from(node.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex],[contenteditable]'),el=>[el,el.getAttribute('tabindex')]);
+        modalBackgroundState.push({node,aria:node.getAttribute('aria-hidden'),pointer:node.style.pointerEvents,fields});
+        node.setAttribute('aria-hidden','true');node.style.pointerEvents='none';
+        for(const [el] of fields)el.setAttribute('tabindex','-1');
+      }
+    }else{
+      for(const state of modalBackgroundState){
+        const {node}=state;
+        if('inert' in state){node.inert=state.inert;continue;}
+        if(state.aria===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',state.aria);
+        node.style.pointerEvents=state.pointer;
+        for(const [el,value] of state.fields){if(value===null)el.removeAttribute('tabindex');else el.setAttribute('tabindex',value);}
+      }
+      modalBackgroundState=[];
+    }
+  }
+  function restoreModalFocus(previous){
+    if(previous?.isConnected&&!previous.closest?.('[hidden]')&&previous.getClientRects?.().length&&!previous.disabled){
+      previous.focus?.({preventScroll:true});if(document.activeElement===previous)return;
+    }
+    const heading=document.querySelector?.('.screen.active h1, .screen.active h2');
+    if(heading?.getClientRects?.().length){
+      if(!heading.hasAttribute('tabindex'))heading.setAttribute('tabindex','-1');
+      heading.focus({preventScroll:true});
+    }
   }
   function focusModal(){ $('modal')?.focus?.({preventScroll:true}); }
   function showModal(title, body, actions, theme='default') {
@@ -739,7 +769,7 @@
     invalidateBackupIntent();touch.cancel();wordTouch.cancel();
     const wasOpen=modalOpen;$('modal').hidden=true;modalOpen=false;modalBackground(false);
     const previous=modalReturnFocus;modalReturnFocus=null;
-    if(wasOpen&&previous?.isConnected&&previous.getClientRects?.().length&&!previous.disabled)previous.focus?.({preventScroll:true});
+    if(wasOpen)restoreModalFocus(previous);
   }
   function drawCell(ctx,x,y,size,type,ghost=false) {
     if(y<0||y>=20)return;

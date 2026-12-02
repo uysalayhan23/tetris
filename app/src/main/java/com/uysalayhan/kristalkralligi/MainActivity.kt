@@ -36,8 +36,11 @@ class MainActivity : Activity() {
     private var importRequest: Int? = null
     private var exportRequest: Int? = null
     private var destroyed = false
-    private fun allocatePickerRequest(): Int? =
-        if (nextPickerRequest < 65535) nextPickerRequest++ else null
+    private fun allocatePickerRequest(): Int? {
+        if (nextPickerRequest < 65535) return nextPickerRequest++
+        Toast.makeText(this, "Dosya seçme sınırına ulaşıldı / File picker limit reached", Toast.LENGTH_LONG).show()
+        return null
+    }
 
     private fun completeImport(request: Int, selected: Array<Uri>?) {
         if (importRequest != request) return
