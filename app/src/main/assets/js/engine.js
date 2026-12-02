@@ -179,28 +179,30 @@ class TetrisEngine{
       lastClear:this.lastClear,lastAward:this.lastAward,status:this.status,
       gravityElapsed:this.gravityElapsed,groundElapsed:this.groundElapsed,lockResets:this.lockResets,lastRotation:this.lastRotation};
   }
-  restoreCheckpoint(cp){
+  restoreCheckpoint(cp,{allowWon=false}={}){
     const fail=()=>{throw new Error('Invalid game checkpoint');};
     const obj=cp&&typeof cp==='object'&&!Array.isArray(cp);
     if(!obj||cp.version!==1||!validInt(cp.seed,0,Number.MAX_SAFE_INTEGER)||!validInt(cp.startLevel,1,30)||!validInt(cp.randomState,1,0xffffffff))fail();
     if(!cp.objectives||typeof cp.objectives!=='object'||Array.isArray(cp.objectives)||Object.entries(cp.objectives).some(([k,v])=>!['targetLines','targetScore','targetPieces','targetCombo','targetCrystals','targetIce','targetLocked','targetUnlocks','targetBlooms','targetPrisms','targetLanterns','targetMirrors','targetWells'].includes(k)||!validInt(v,1,10000000)))fail();
     if(!Array.isArray(cp.board)||cp.board.length!==HEIGHT||cp.board.some(row=>!Array.isArray(row)||row.length!==WIDTH||row.some(c=>!validCell(c))))fail();
     if(!Array.isArray(cp.bag)||cp.bag.length>7||cp.bag.some(t=>!TYPES.includes(t))||new Set(cp.bag).size!==cp.bag.length||!Array.isArray(cp.queue)||cp.queue.length!==7||cp.queue.some(t=>!TYPES.includes(t)))fail();
-    if(!cp.active||!TYPES.includes(cp.active.type)||!validInt(cp.active.rotation,0,3)||!validInt(cp.active.x,-3,9)||!validInt(cp.active.y,-4,19)||!['playing','paused'].includes(cp.status))fail();
+    const terminal=allowWon&&cp.status==='won';
+    if(terminal?cp.active!==null:(!cp.active||!TYPES.includes(cp.active.type)||!validInt(cp.active.rotation,0,3)||!validInt(cp.active.x,-3,9)||!validInt(cp.active.y,-4,19)||!['playing','paused'].includes(cp.status)))fail();
     if(cp.held!==null&&!TYPES.includes(cp.held))fail();
     if(['holdUsed','backToBack','lastRotation'].some(k=>typeof cp[k]!=='boolean'))fail();
     if(['score','lines','level','maxCombo','piecesPlaced','crystals','iceCleared','locksOpened','lastClear','lastAward','lockResets'].some(k=>!validInt(cp[k],0,100000000))||!validInt(cp.bloomsGrown??0,0,100000000)||!validInt(cp.prismsLit??0,0,100000000)||!validInt(cp.lanternsLit??0,0,100000000)||!validInt(cp.mirrorsLit??0,0,100000000)||!validInt(cp.wellsCharged??0,0,100000000)||!validInt(cp.combo,-1,10000000)||cp.lockResets>15)fail();
     if(['gravityElapsed','groundElapsed'].some(k=>typeof cp[k]!=='number'||!Number.isFinite(cp[k])||cp[k]<0||cp[k]>1000))fail();
     const candidate=new TetrisEngine({seed:cp.seed,level:cp.startLevel,objectives:cp.objectives});
-    candidate.board=cp.board.map(row=>row.map(cloneCell));candidate.active={...cp.active};
-    if(!candidate._fits(candidate.active))fail();
+    candidate.board=cp.board.map(row=>row.map(cloneCell));candidate.active=terminal?null:{...cp.active};
+    if(!terminal&&!candidate._fits(candidate.active))fail();
     candidate.bag=cp.bag.slice();candidate.queue=cp.queue.slice();candidate.random.setState(cp.randomState);
     for(const k of ['held','holdUsed','score','lines','level','combo','maxCombo','backToBack','piecesPlaced','crystals','iceCleared','locksOpened','lastClear','lastAward','status','gravityElapsed','groundElapsed','lockResets','lastRotation'])candidate[k]=cp[k];
     candidate.bloomsGrown=cp.bloomsGrown??0;candidate.prismsLit=cp.prismsLit??0;candidate.lanternsLit=cp.lanternsLit??0;candidate.mirrorsLit=cp.mirrorsLit??0;candidate.wellsCharged=cp.wellsCharged??0;
+    if(terminal&&!candidate.objectiveCompleted())fail();
     Object.assign(this,candidate);
     return this.getState();
   }
-  static fromCheckpoint(cp){const engine=new TetrisEngine();engine.restoreCheckpoint(cp);return engine;}
+  static fromCheckpoint(cp,options){const engine=new TetrisEngine();engine.restoreCheckpoint(cp,options);return engine;}
   getState(){return{width:WIDTH,height:HEIGHT,board:this.board.map(row=>row.map(cloneCell)),active:this.active?{...this.active}:null,activeCells:this.active?cells(this.active.type,this.active.rotation).map(([x,y])=>[x+this.active.x,y+this.active.y]):[],ghostY:this.ghostY(),hold:this.held,held:this.held,next:this.queue.slice(0,5),canHold:this.status==='playing'&&!this.holdUsed,score:this.score,lines:this.lines,level:this.level,combo:this.combo,maxCombo:this.maxCombo,backToBack:this.backToBack,crystals:this.crystals,crystalsCollected:this.crystals,iceCleared:this.iceCleared,iceBroken:this.iceCleared,locksOpened:this.locksOpened,bloomsGrown:this.bloomsGrown,prismsLit:this.prismsLit,lanternsLit:this.lanternsLit,mirrorsLit:this.mirrorsLit,wellsCharged:this.wellsCharged,piecesPlaced:this.piecesPlaced,lastClear:this.lastClear,lastAward:this.lastAward,status:this.status,objectives:{...this.objectives}};}
   static cells(type,rotation=0){return cells(type,rotation);}
 }

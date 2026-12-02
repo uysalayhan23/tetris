@@ -79,6 +79,7 @@ function validate(value){
  if(isObject(value.settings)){if(['tr','en'].includes(value.settings.language))out.settings.language=value.settings.language;
   if(['economy','balanced','high'].includes(value.settings.graphics))out.settings.graphics=value.settings.graphics;
   for(const k of ['music','sound','vibration','reducedMotion'])if(typeof value.settings[k]==='boolean')out.settings[k]=value.settings[k];}
+ if(typeof value.lastCompletionId==='string'&&/^[A-Za-z0-9-]{1,100}$/.test(value.lastCompletionId))out.lastCompletionId=value.lastCompletionId;
  out.updatedAt=integer(value.updatedAt);return out;
 }
 class ProgressionStore{
@@ -88,7 +89,7 @@ class ProgressionStore{
  // until the original bytes have been read and validated.
  ensureLoaded(){if(this.loaded)return true;this.readSucceeded=false;
   try{const raw=this.storage?this.storage.getItem(SAVE_KEY):null;this.readSucceeded=true;
-   this.state=raw?validate(JSON.parse(raw)):blank();this.loaded=true;this.loadError=null;return true;
+   this.state=raw==null?blank():validate(JSON.parse(raw));this.loaded=true;this.loadError=null;return true;
   }catch(err){this.loadError=err.message;return false;}}
 
  getLevel(id){return LEVELS[id-1]||null;}
@@ -99,13 +100,17 @@ class ProgressionStore{
  _refreshDaily(){if(!this.ensureLoaded())return false;const day=this.now().toISOString().slice(0,10);if(this.state.daily.day!==day){const prior=this.state.daily,updatedAt=this.state.updatedAt;this.state.daily={day,progress:{play:0,lines:0,score:0},claimed:[]};try{this.save();}catch(_){this.state.daily=prior;this.state.updatedAt=updatedAt;return false;}}return true;}
  getDailyQuests(){if(!this._refreshDaily())return [];return [{id:'play',title:'2 bölüm tamamla',target:2,reward:50},{id:'lines',title:'10 satır temizle',target:10,reward:65},{id:'score',title:'3000 puan kazan',target:3000,reward:80}].map(q=>({...q,current:this.state.daily.progress[q.id]||0,claimed:this.state.daily.claimed.includes(q.id)}));}
  claimDailyQuest(id){const q=this.getDailyQuests().find(q=>q.id===id);if(!q||q.claimed||q.current<q.target)return false;this.state.daily.claimed.push(id);this.state.coins+=q.reward;this.save();return true;}
- completeLevel(id,stats={}){
+ completeLevel(id,stats={},completionId=null){
+  if(!this.ensureLoaded())return {ok:false,reason:'storage'};
+  if(completionId!==null&&(typeof completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(completionId)))return {ok:false,reason:'completion'};
+  if(completionId!==null&&this.state.lastCompletionId===completionId)return {ok:true,alreadyApplied:true,stars:this.state.completed[id]?.stars||1,firstClear:false,reward:{coins:0,crystals:0},nextLevel:this.state.unlockedLevel};
   if(!this._refreshDaily())return {ok:false,reason:'storage'};
   const level=this.getLevel(id);if(!level||!this.isUnlocked(id))return {ok:false,reason:'locked'};
   const score=integer(stats.score),lines=integer(stats.lines,0,1000),combo=integer(stats.maxCombo??stats.combo,0,1000);
   const crystals=integer(stats.crystals,0,1000),ice=integer(stats.ice,0,1000),locked=integer(stats.locked,0,1000),bloom=integer(stats.blooms,0,1000);
   const current={score,lines,combo,crystals,ice,locked,bloom}[level.objective.type];
   if(current<level.objective.target)return {ok:false,reason:'goal',current,target:level.objective.target};
+  const prior=JSON.parse(JSON.stringify(this.state));
   const stars=score>=level.starScore[2]?3:score>=level.starScore[1]?2:1,old=this.state.completed[id],firstClear=!old,previousStars=old?.stars||0;
   this.state.completed[id]={stars:Math.max(stars,previousStars),bestScore:Math.max(score,old?.bestScore||0),plays:old?old.plays+1:1};
   this.state.stars+=Math.max(0,stars-previousStars);
@@ -113,7 +118,9 @@ class ProgressionStore{
   this.state.totalScore+=score;this.state.daily.progress.play++;this.state.daily.progress.lines+=lines;this.state.daily.progress.score+=score;
   const count=Object.keys(this.state.completed).length;
   for(const [name,condition] of [['first-step',count>=1],['ten-levels',count>=10],['fifty-levels',count>=50],['kingdom-hero',count>=100],['star-collector',this.state.stars>=100]])if(condition&&!this.state.achievements.includes(name))this.state.achievements.push(name);
-  this.save();return {ok:true,stars,firstClear,reward:firstClear?level.reward:{coins:0,crystals:0},nextLevel:this.state.unlockedLevel};
+  if(completionId!==null)this.state.lastCompletionId=completionId;
+  try{this.save();}catch(_){this.state=prior;return {ok:false,reason:'storage'};}
+  return {ok:true,stars,firstClear,reward:firstClear?level.reward:{coins:0,crystals:0},nextLevel:this.state.unlockedLevel};
  }
  build(regionId,upgradeId){if(!this.ensureLoaded())return {ok:false,reason:'storage'};const region=REGIONS.find(r=>r.id===regionId);if(!region||!this.isUnlocked(region.start))return {ok:false,reason:'locked'};
   const stage=this.state.regions[regionId]?.stage||0;if(stage>=5)return {ok:false,reason:'complete'};

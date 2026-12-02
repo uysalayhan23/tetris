@@ -20,6 +20,7 @@
   const MASTERY_KEY = 'crystal-word-mastery-v1';
   const REVIEW_KEY = 'crystal-word-review-v1';
   let lastSavedAt = 0;
+  let pendingVictory=null;
   let wordGame=null,wordHintLevel=0,wordStage=1,wordLanguage='en',wordUnlocked={en:1,tr:1},wordSessions={en:null,tr:null},lastWordSaveAt=0;
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false,lastWordBoardLabel='',wordPronRequest=0;
   let reviewMemoKey='',reviewMemoGame=null;
@@ -128,38 +129,63 @@
     }
     wordObservedScore=state.score;
   }
-  function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* local storage disabled */ } }
+  function clearActive() { try { store.storage?.removeItem?.(ACTIVE_KEY); } catch (_) { /* A committed receipt makes a surviving terminal record safe to retry. */ } }
   function readActive() {
+    let raw;
+    try{raw=store.storage?.getItem(ACTIVE_KEY);}catch(_){return {blocked:true};}
+    let terminal=false;
     try {
-      const raw = store.storage?.getItem(ACTIVE_KEY);
       if(!raw || raw.length>30000)return null;
-      const saved = JSON.parse(raw);
-      if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return null;
-      const stage=store.getLevel(saved.levelId), cp=saved.checkpoint;
+      const saved=JSON.parse(raw),cp=saved?.checkpoint;
+      terminal=cp?.status==='won'||saved?.completionId!==undefined;
+      const invalid=()=>terminal?{blocked:true}:null;
+      if(saved?.version!==1 || !store.isUnlocked(saved.levelId))return invalid();
+      const stage=store.getLevel(saved.levelId);
       const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[stage.objective.type];
-      if(!cp || Object.keys(cp.objectives||{}).length!==1 || cp.objectives[type]!==stage.objective.target)return null;
-      const restored=TetrisEngine.fromCheckpoint(cp);
-      return {stage,restored};
-    }catch(_){return null;}
+      if(!cp || Object.keys(cp.objectives||{}).length!==1 || cp.objectives[type]!==stage.objective.target)return invalid();
+      if(terminal&&(cp.status!=='won'||typeof saved.completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(saved.completionId)))return invalid();
+      const restored=TetrisEngine.fromCheckpoint(cp,{allowWon:terminal});
+      return {stage,restored,terminal,record:saved};
+    }catch(_){return terminal?{blocked:true}:null;}
   }
   function persistActive() {
     if(!engine||!level||trial)return; // A Moon Temple session never touches campaign checkpoints.
     const status=engine.getState().status;
-    if(status==='won'||status==='lost'){clearActive();return;}
     if(!['playing','paused'].includes(status))return;
     try { store.storage?.setItem(ACTIVE_KEY,JSON.stringify({version:1,levelId:level.id,checkpoint:engine.exportCheckpoint()}));lastSavedAt=Date.now(); }
     catch(_) { /* Storage limits must not interrupt gameplay. */ }
   }
+  function campaignSaveWarning(){showModal(t('modal.saveWarning'),t('modal.saveWarningHint'),[[t('modal.resume'),'campaign-save-retry'],[t('modal.close'),'home','secondary-button']]);}
+  function finishCampaignVictory(){
+    const pending=pendingVictory;
+    if(!pending)return;
+    // Durable terminal checkpoint first, then reward and receipt in one save.
+    // A crash between these writes or before cleanup is recoverable.
+    try{
+      if(!pending.durable){if(!store.storage)throw Error('Campaign storage unavailable');store.storage.setItem(ACTIVE_KEY,JSON.stringify(pending.record));pending.durable=true;}
+    }catch(_){campaignSaveWarning();return;}
+    const s=pending.restored.getState();
+    const result=store.completeLevel(pending.stage.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown},pending.record.completionId);
+    if(!result.ok){campaignSaveWarning();return;}
+    pendingVictory=null;clearActive();
+    const bloomVictory=pending.stage.objective.type==='bloom';
+    showModal(t(bloomVictory?'modal.bloomWin':'modal.win'),t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}),[[t('modal.next'),'next'],[t('modal.map'),'map','secondary-button']],bloomVictory?'bloom':'default');
+    home();
+  }
   function resumeSaved() {
-    const saved=readActive();if(!saved)return false;
+    const saved=pendingVictory||readActive();if(!saved)return false;
+    if(saved.blocked){campaignSaveWarning();return true;}
     trial=null;level=saved.stage;engine=saved.restored;
     if(engine.getState().status==='paused')engine.start();
-    previousStatus='playing';hideModal();
+    const terminal=engine.getState().status==='won';
+    previousStatus=terminal?'won':'playing';hideModal();
     $('play-level-title').textContent=levelName(level);$('hud-goal').textContent=goalName(level);
     if($('play-chapter'))$('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
     if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';$('screen-play').dataset.trial='';}
-    screen('play');updateCoach();draw();persistActive();return true;
+    screen('play');updateCoach();draw();
+    if(terminal){pendingVictory=pendingVictory||{...saved,durable:true};finishCampaignVictory();}else persistActive();
+    return true;
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const button = (label, action, extra='') => `<button class="${extra||'primary-button'}" data-action="${action}">${html(label)}</button>`;
@@ -563,7 +589,7 @@
     if (document.querySelector?.('.mode-choice-grid'))document.querySelector('.mode-choice-grid').setAttribute?.('aria-label',t('home.modeChoose'));
     if (document.querySelector?.('.mode-choice-words'))document.querySelector('.mode-choice-words').setAttribute?.('aria-label',t('home.modeWords'));
     if (document.querySelector?.('.mode-choice-tetris'))document.querySelector('.mode-choice-tetris').setAttribute?.('aria-label',t('home.modeTetris'));
-    if ($('continue-label')) $('continue-label').textContent=readActive()?t('home.resume'):t('home.waiting',{n:store.getUnlockedLevel()});
+    if ($('continue-label')){const saved=pendingVictory||readActive();$('continue-label').textContent=saved?.blocked?t('modal.saveWarning'):saved?t('home.resume'):t('home.waiting',{n:store.getUnlockedLevel()});}
   }
   function map() {
     const current=store.getUnlockedLevel(),region=store.regions.find(r=>r.start<=current&&current<=r.end)||store.regions[4];
@@ -603,6 +629,9 @@
       `<section class="moon-archive" role="group" aria-label="${html(t('trial.archive'))}"><h3>${html(t('trial.archive'))}</h3><p>${html(t('trial.archiveHint'))}</p><div class="moon-archive-grid">${CrystalMoonTrials.IDS.map(id=>{const puzzle=CrystalMoonTrials.make(id);return `<button data-action="trial" data-id="${id}" aria-label="${html(t('trial.play')+': '+t(puzzle.titleKey))}">${html(t(puzzle.titleKey))}</button>`;}).join('')}</div></section>`;
   }
   function start(id) {
+    const saved=pendingVictory||readActive();
+    if(saved?.blocked){campaignSaveWarning();return;}
+    if(pendingVictory||saved?.terminal){resumeSaved();return;}
     if(!store.isUnlocked(id))return;
     trial=null;
     level=store.getLevel(id);
@@ -698,13 +727,13 @@
     if($('hud-progress').textContent!==progressText)$('hud-progress').textContent=progressText;
     if(previousStatus==='playing'&&(s.status==='won'||s.status==='lost')) {
       playCue(s.status==='won'?'win':'blast');
-      if(!trial)clearActive();
+      if(!trial&&s.status==='lost')clearActive();
       if(trial){
         showModal(t(s.status==='won'?'trial.complete':'trial.tryAgain'),t(s.status==='won'?'trial.completeHint':'trial.tryAgainHint'),[[t('trial.retry'),'restart'],[t('trial.return'),'trial-quests','secondary-button']],s.status==='won'?'bloom':'default');
       }else if(s.status==='won') {
-        const result=store.completeLevel(level.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown});
-        const bloomVictory=level.objective.type==='bloom';
-        showModal(result.ok?t(bloomVictory?'modal.bloomWin':'modal.win'):t('modal.goalFail'),result.ok?t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}):t('modal.goalError'),[[t('modal.next'),'next'],[t('modal.map'),'map','secondary-button']],result.ok&&bloomVictory?'bloom':'default');
+        const completionId=Date.now().toString(36)+'-'+Array.from({length:4},()=>Math.floor(Math.random()*0x100000000).toString(36)).join('-');
+        pendingVictory={stage:level,restored:engine,durable:false,record:{version:1,levelId:level.id,checkpoint:engine.exportCheckpoint(),completionId}};
+        finishCampaignVictory();
       }else showModal(t('modal.retry'),t('modal.retryHint'),[[t('modal.replay'),'restart'],[t('modal.map'),'map','secondary-button']]);
       home();
     }
@@ -719,7 +748,7 @@
     if(action.startsWith('word-')&&!['word-backup-close','word-backup-cancel','word-backup-confirm'].includes(action)&&!requireWordStorage())return;
     if((['start','level','map','kingdom','build','claim','export','preview-region'].includes(action)||(!trial&&['restart','next'].includes(action)))&&!requireCampaignStorage())return;
     switch(action){
-      case 'start':if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
+      case 'campaign-save-retry':case 'start':if(!requireCampaignStorage())return;if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
       case 'words':return enterWords();
       case 'word-lang':return enterWords(target.dataset.id);
@@ -800,7 +829,7 @@
     hideModal();enterWords(wordLanguage);
     showModal(t('words.backupLoadedTitle'),t('words.backupLoadedBody'),[[t('words.backupCancel'),'word-backup-close']]);
   }
-  window.importGameBackup=json=>{try{store.importSave(json);refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);}catch(e){showModal(t('modal.saveError'),locale.backupError(e.message,store.state.settings.language),[[t('modal.close'),'settings']]);}};
+  window.importGameBackup=json=>{const saved=pendingVictory||readActive();if(pendingVictory||saved?.blocked||saved?.terminal){campaignSaveWarning();return;}try{store.importSave(json);refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);}catch(e){showModal(t('modal.saveError'),locale.backupError(e.message,store.state.settings.language),[[t('modal.close'),'settings']]);}};
   $('save-file-input')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>1048576){showModal(t('modal.large'),t('modal.largeHint'),[[t('modal.close'),'settings']]);return;}window.importGameBackup(await f.text());e.target.value='';});
   $('word-backup-file-input')?.addEventListener('change',async e=>{
     const f=e.target.files?.[0];if(!f)return;
