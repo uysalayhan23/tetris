@@ -31,6 +31,10 @@
   let wordMastery=CrystalWordMastery.create(),wordPractice=null,wordObservedScore=0,wordMapLast='',wordPronShown=false,lastWordBoardLabel='',wordPronRequest=0;
   let reviewMemoKey='',reviewMemoGame=null;
   let pendingWordImport=null,pendingCampaignImport=null;
+  let backupReadEpoch=0,backupReading=null;
+  // Both backup flows share one consent owner. Closing or replacing a modal
+  // invalidates every older asynchronous read, even if File.text later rejects.
+  function invalidateBackupIntent(){++backupReadEpoch;backupReading=null;pendingWordImport=null;pendingCampaignImport=null;}
   // Keep only the latest desired value per learning key. Retry even after a
   // terminal game stops ticking; never delete a review before mastery is saved.
   const pendingWordWrites=new Map();
@@ -717,13 +721,13 @@
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
   function showModal(title, body, actions, theme='default') {
-    pendingCampaignImport=null;
+    invalidateBackupIntent();
     $('modal-title').textContent=title; $('modal-body').textContent=body;
     $('modal').dataset.theme=theme;
     $('modal-actions').innerHTML=actions.map(([label,action,style])=>button(label,action,style)).join('');
     $('modal').hidden=false; modalOpen=true;
   }
-  function hideModal() {pendingCampaignImport=null;$('modal').hidden=true;modalOpen=false;}
+  function hideModal() {invalidateBackupIntent();$('modal').hidden=true;modalOpen=false;}
   function drawCell(ctx,x,y,size,type,ghost=false) {
     if(y<0||y>=20)return;
     const px=x*size,py=y*size,c=colors[type]||'#c1d5eb';ctx.save();ctx.globalAlpha=ghost?.22:1;
@@ -796,7 +800,9 @@
     showModal(t('modal.saveWarning'),t('modal.saveWarningHint'),[[t('modal.close'),'home']]);return false;
   }
   function act(action,target={dataset:{}}) {
+    if(backupReading&&action!==(backupReading==='campaign'?'campaign-restore-cancel':'word-backup-cancel'))return;
     if(pendingCampaignImport&&!['campaign-restore-confirm','campaign-restore-cancel'].includes(action))return;
+    if(pendingWordImport&&!['word-backup-confirm','word-backup-cancel','word-backup-close'].includes(action))return;
     if(action!=='campaign-discard-confirm')pendingDiscardRaw=undefined;
     if(!document.hidden){audio.activate();syncMusic();}
     if(action.startsWith('word-')&&!['word-backup-close','word-backup-cancel','word-backup-confirm'].includes(action)&&!requireWordStorage())return;
@@ -867,15 +873,16 @@
     }catch(_){showModal(t('words.backupSaveError'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
   }
   window.importWordLearningBackup=json=>{
-    pendingWordImport=null;
+    invalidateBackupIntent();pendingDiscardRaw=undefined;
     try{
-      pendingWordImport=CrystalWordLearningBackup.parse(json);
+      const data=CrystalWordLearningBackup.parse(json);
       showModal(t('words.backupConfirmTitle'),t('words.backupConfirmBody'),[
         [t('words.backupConfirm'),'word-backup-confirm'],[t('words.backupCancel'),'word-backup-cancel','secondary-button']]);
+      pendingWordImport=data;
     }catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
   };
   function confirmWordImport(){
-    if(!pendingWordImport)return;
+    if(!modalOpen||!pendingWordImport)return;
     const data=pendingWordImport;pendingWordImport=null;
     if(!requireWordStorage())return;
     try{CrystalWordLearningBackup.install(store.storage,data);}
@@ -895,7 +902,7 @@
     return true;
   }
   window.importGameBackup=json=>{
-    pendingCampaignImport=null;pendingDiscardRaw=undefined;pendingWordImport=null;
+    invalidateBackupIntent();pendingDiscardRaw=undefined;
     if(!campaignRestoreAllowed())return;
     try{
       if(typeof json==='string'&&json.length>1048576)throw Error('Geçersiz yedek dosyası.');
@@ -917,15 +924,30 @@
       hideModal();screen('home');refreshLanguage();home();showModal(t('modal.saveLoaded'),t('modal.saveLoadedHint'),[[t('back'),'home']]);
     }catch(_){showModal(t('modal.saveError'),t('modal.restoreWriteError'),[[t('modal.close'),'settings']]);}
   }
-  $('save-file-input')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;pendingCampaignImport=null;try{if(f.size>1048576){showModal(t('modal.large'),t('modal.largeHint'),[[t('modal.close'),'settings']]);return;}window.importGameBackup(await f.text());}catch(_){showModal(t('modal.saveError'),t('modal.saveInvalid'),[[t('modal.close'),'settings']]);}finally{e.target.value='';}});
-  $('word-backup-file-input')?.addEventListener('change',async e=>{
+  async function readBackupFile(kind,e){
     const f=e.target.files?.[0];if(!f)return;
+    // Capture the file before clearing the input. Never clear it in a stale
+    // callback: a newer selection may already own that input.
+    e.target.value='';pendingDiscardRaw=undefined;
+    const campaign=kind==='campaign';
+    showModal(t('modal.backupReadingTitle'),t('modal.backupReadingBody'),[[t('modal.restoreCancel'),campaign?'campaign-restore-cancel':'word-backup-cancel','secondary-button']]);
+    backupReading=kind;const epoch=backupReadEpoch;
     try{
-      if(f.size>CrystalWordLearningBackup.MAX_LENGTH)throw new RangeError('Too large');
-      window.importWordLearningBackup(await f.text());
-    }catch(_){showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);}
-    e.target.value='';
-  });
+      if(f.size>(campaign?1048576:CrystalWordLearningBackup.MAX_LENGTH)){
+        if(campaign){showModal(t('modal.large'),t('modal.largeHint'),[[t('modal.close'),'settings']]);return;}
+        throw new RangeError('Too large');
+      }
+      const raw=await f.text();
+      if(epoch!==backupReadEpoch)return;
+      if(campaign)window.importGameBackup(raw);else window.importWordLearningBackup(raw);
+    }catch(_){
+      if(epoch!==backupReadEpoch)return;
+      if(campaign)showModal(t('modal.saveError'),t('modal.saveInvalid'),[[t('modal.close'),'settings']]);
+      else showModal(t('words.backupErrorTitle'),t('words.backupErrorBody'),[[t('words.backupCancel'),'word-backup-close']]);
+    }
+  }
+  $('save-file-input')?.addEventListener('change',e=>readBackupFile('campaign',e));
+  $('word-backup-file-input')?.addEventListener('change',e=>readBackupFile('word',e));
   document.addEventListener('click',e=>{const item=e.target.closest('[data-action]');if(item&&!item.disabled)act(item.dataset.action,item);});
   $('hud-progress')?.setAttribute('role','status');
   $('hud-progress')?.setAttribute('aria-live','polite');
@@ -958,7 +980,7 @@
     if(action){e.preventDefault();act(action);}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.stop();touch.cancel();wordTouch.cancel();if(screenName==='words')saveWordProgress();flushWordWrites(true);flushActive(!activeWriteFailed);if(screenName==='play'&&engine?.getState().status==='playing')act('pause');}});
-  window.gameBack=()=>{if(pendingCampaignImport!==null){hideModal();return;}if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
+  window.gameBack=()=>{if(backupReading||pendingCampaignImport!==null||pendingWordImport!==null){hideModal();return;}if(modalOpen){pendingWordImport=null;hideModal();if(engine?.getState().status==='paused')engine.start();}else if(screenName==='play')act('pause');else act('home');};
   function frame(t){const dt=Math.min(200,t-(lastTick||t));lastTick=t;if(screenName==='play'&&!modalOpen&&engine?.getState().status==='playing'){engine.tick(dt);draw();if(saveDue(lastSavedAt))persistActive();}if(screenName==='words'&&!modalOpen&&wordStorageReady&&wordGame){const before=wordGame.getState();if(before.status==='playing'){wordGame.tick(dt);finishWordStep(before);}}flushWordWrites();flushActive();requestAnimationFrame(frame);}refreshLanguage();home();requestAnimationFrame(frame);
   if(store.loadError)showModal(t('modal.saveWarning'),t('modal.saveWarningHint')+locale.backupError(store.loadError,store.state.settings.language),[[t('modal.close'),'home']]);
 })();

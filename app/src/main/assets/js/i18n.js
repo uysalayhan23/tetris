@@ -307,6 +307,8 @@
     'modal.pause':['Mola zamanı','Take a breather'],
     'modal.pauseHint':['Hazırsan devam et.','Continue when you’re ready.'],
     'modal.resume':['Devam et','Continue'],
+    'modal.backupReadingTitle':['Yedek okunuyor','Reading backup'],
+    'modal.backupReadingBody':['Dosya doğrulanıyor. İptal ederseniz kayıtlarınız değişmez.','Checking the file. Cancelling leaves your records unchanged.'],
     'modal.restoreConfirmTitle':['Kampanya yedeğini yükle?','Restore campaign backup?'],
     'modal.restoreConfirmBody':['Bu işlem mevcut kampanya ilerlemesini değiştirir ve önceki aktif Tetris oyununu sona erdirir. Kelime Yağmuru kayıtları korunur. Onaylamadan hiçbir yedek uygulanmaz.','This replaces current campaign progress and ends the previous active Tetris game. Word Rain records are kept. No backup is applied until you confirm.'],
     'modal.restoreConfirm':['Yedeği yükle','Restore backup'],
