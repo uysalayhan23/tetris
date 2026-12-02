@@ -29,7 +29,7 @@
     // Let focused native and ARIA controls handle Space, arrows and Enter.
     // Otherwise Space on a selected button drops a piece instead of clicking it.
     const target=event.target;
-    if(target?.isContentEditable||target?.closest?.('button,a,input,select,textarea,summary,[contenteditable],[contenteditable="true"],[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="menuitem"],[role="slider"],[role="spinbutton"],[role="switch"],[role="textbox"]'))return null;
+    if(target?.isContentEditable||target?.closest?.('button,a,input,select,textarea,summary,[contenteditable],[contenteditable="true"],[role="button"],[role="link"],[role="checkbox"],[role="combobox"],[role="menuitem"],[role="slider"],[role="spinbutton"],[role="switch"],[role="textbox"],.word-status-tray'))return null;
     if(event.key===' '&&event.repeat)return null;
     const play={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop',c:'hold',Escape:'pause'};
     const words={ArrowLeft:'word-left',ArrowRight:'word-right',ArrowDown:'word-down',ArrowUp:'word-bomb-switch',' ':'word-drop',Escape:'home'};

@@ -389,3 +389,81 @@ body{color:var(--moonlight-ivory)}
   }
   #screen-play .control-tip{margin-top:10px}
 }
+
+/* Stable playfield geometry: content changes and page scroll must never move
+   a primary touch target. Preserve normal scrolling for optional learning UI. */
+.app-shell:has(#screen-play.active,#screen-words.active) .topbar{height:52px}
+#screen-play.active,#screen-words.active{
+  animation:none;padding-top:6px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+}
+#screen-play .play-heading{height:65px;gap:8px}
+#screen-play .play-heading>div{min-width:0;max-height:100%;overflow:auto}
+#screen-play .play-heading .icon-button{flex:0 0 48px;width:48px;height:48px}
+#screen-play .target-bar{
+  box-sizing:border-box;height:76px;display:grid;grid-template-columns:28px minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:4px 9px;padding:6px 10px;overflow:hidden;
+}
+#screen-play .target-bar>div{min-width:0;max-height:100%;overflow:auto}
+#screen-play .target-bar #hud-progress{
+  grid-column:1/-1;min-height:0;max-height:100%;overflow:auto;text-align:left;overflow-wrap:anywhere;
+}
+#screen-play .side-tray,#screen-play .stat-card,#screen-words .word-sidebar,#screen-words .word-side-card{min-width:0;min-height:0}
+#screen-play .stat-card b,#screen-words .word-side-card b{max-width:100%;min-width:0;white-space:nowrap;overflow-x:auto}
+#screen-play .game-controls,#screen-words .word-controls{
+  position:fixed;z-index:6;left:50%;bottom:calc(4px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);margin:0;max-width:none;box-sizing:border-box;
+  border-radius:13px;background:linear-gradient(180deg,#203253f5,#142540ff);
+  box-shadow:0 -5px 17px #07122c76;
+}
+#screen-play .game-controls{width:min(550px,calc(100% - 16px));height:54px;gap:3px}
+#screen-play .game-controls button{height:54px;min-height:54px;min-width:0}
+#screen-words .word-controls{width:min(460px,calc(100% - 22px));height:64px;padding:5px 4px;gap:6px}
+#screen-words .word-controls button{height:54px;min-height:54px;min-width:0}
+#screen-words .word-options{margin-top:10px}
+#screen-words .word-stagebar{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,44px);gap:4px}
+#screen-words .word-stagebar>span{min-width:0;overflow-x:auto;white-space:nowrap}
+#screen-words .word-stagebar button{width:44px;height:44px}
+/* Reserve room for the board, feedback and fixed rail on compact portrait phones. */
+@media(max-width:480px) and (max-height:960px){
+  #screen-words .word-rain-header{height:34px;display:grid;place-items:center;margin:0 0 4px;overflow:hidden}
+  #screen-words .word-rain-header .eyebrow,#screen-words .word-rain-header p{display:none}
+  #screen-words .word-rain-header h2{font-size:24px;line-height:1.15;margin:0}
+  #screen-words .word-language-group,#screen-words .word-stagebar,#screen-words .word-learning-card,#screen-words .word-skill-strip{margin-bottom:4px}
+  #screen-words .word-game-region{grid-template-columns:minmax(0,clamp(120px,calc(66.6667svh - 283px),246px)) minmax(64px,76px);gap:6px}
+  #screen-words .word-board-status{margin:5px 0 3px}
+  #screen-words .word-status-tray{margin-bottom:4px}
+}
+@media(max-width:480px) and (max-height:700px){
+  #screen-words .word-learning-card{height:54px;padding:5px 8px}
+  #screen-words .word-skill-strip span{height:34px;min-height:0;padding:3px 4px}
+  #screen-words .word-status-tray{height:44px}
+  #screen-words .word-status-tray>p{padding:4px 6px}
+  #screen-words .word-side-card{gap:3px;padding:3px}
+}
+
+/* Keep guidance above the fixed rail, including compact portrait viewports.
+   Geometry depends on viewport dimensions, never on the current word or score. */
+@media(max-width:480px) and (min-height:701px) and (max-height:820px){
+  #screen-words .word-game-region{grid-template-columns:minmax(0,clamp(120px,calc(66.6667svh - 320px),246px)) minmax(64px,76px)}
+}
+@media(max-width:480px) and (max-height:600px){
+  .app-shell:has(#screen-words.active) .topbar{height:44px;padding-top:2px;padding-bottom:2px}
+  #screen-words .word-rain-header{height:26px;margin-bottom:2px}
+  #screen-words .word-rain-header h2{font-size:21px}
+  #screen-words .word-learning-card{height:46px;margin-bottom:2px;padding:3px 6px}
+  #screen-words .word-skill-strip{margin-bottom:2px}
+  #screen-words .word-skill-strip span{height:28px;padding:2px 4px}
+  #screen-words .word-language-group,#screen-words .word-stagebar{margin-bottom:2px}
+}
+/* Extremely short portrait screens reserve the same bottom rail for Tetris.
+   Fit the entire 20-row canvas above it without moving any command. */
+@media(max-width:480px) and (max-height:600px){
+  .app-shell:has(#screen-play.active) .topbar{height:44px;padding-top:2px;padding-bottom:2px}
+  #screen-play .play-heading{height:52px;margin-bottom:8px}
+  #screen-play .target-bar{height:64px}
+  #screen-play .game-region{margin:6px auto;grid-template-columns:minmax(0,1fr) minmax(0,min(62%,calc(50svh - 117px))) minmax(0,1fr)}
+}
+
+/* Keep keyboard focus and intentional scrolling clear of the fixed play rail. */
+html:has(#screen-words.active){scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html:has(#screen-play.active){scroll-padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
