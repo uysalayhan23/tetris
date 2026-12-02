@@ -258,7 +258,12 @@ class MainActivity : Activity() {
                         ?: throw IllegalStateException("Output unavailable")
                     Toast.makeText(this, "Yedek kaydedildi", Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) {
-                    Toast.makeText(this, "Yedek kaydedilemedi", Toast.LENGTH_LONG).show()
+                    // A provider may have truncated or partially written the selected file.
+                    // Do not delete a destination the user may have chosen to overwrite.
+                    val message = if (data?.data != null)
+                        "Yedek kaydedilemedi. Dosya eksik olabilir; yeni dosyaya tekrar kaydedin. / Backup failed. File may be partial; retry to a new file."
+                    else "Yedek kaydedilemedi"
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             }
         }

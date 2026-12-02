@@ -720,42 +720,57 @@
     if($('screen-play')){$('screen-play').dataset.region='moon-kingdom';$('screen-play').dataset.mode='trial';$('screen-play').dataset.goal='trial';$('screen-play').dataset.level='0';$('screen-play').dataset.seals=String(Object.keys(trial.objectives).length);$('screen-play').dataset.trial=trial.id;}
     screen('play');ensureTrialLegend();updateCoach();draw();
   }
-  let modalReturnFocus=null,modalBackgroundState=[],modalObserver=null;
+  let modalReturnFocus=null,modalBackgroundState=new Map(),modalFields=new Map(),modalObserver=null;
   const modalFieldSelector='button,input,select,textarea,a[href],summary,[tabindex],[contenteditable]';
-  function refreshModalFields(state){
-    for(const el of state.node.querySelectorAll(modalFieldSelector)){
+  function restoreModalField(el,value){
+    // Preserve an external change made in the same task as modal close.
+    if(el.getAttribute('tabindex')!=='-1')return;
+    if(value===null)el.removeAttribute('tabindex');else el.setAttribute('tabindex',value);
+  }
+  function restoreModalRoot(node,state){
+    if('inert' in state){node.inert=state.inert;return;}
+    if(state.aria===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',state.aria);
+    node.style.pointerEvents=state.pointer;
+  }
+  function refreshModalBackground(){
+    const roots=new Set(document.querySelectorAll('header.topbar, main'));
+    for(const [node,state] of modalBackgroundState){
+      if(!roots.has(node)){restoreModalRoot(node,state);modalBackgroundState.delete(node);}
+    }
+    const fields=new Set();
+    for(const node of roots){
+      if(!modalBackgroundState.has(node)){
+        if('inert' in node){modalBackgroundState.set(node,{inert:node.inert});node.inert=true;}
+        else if(node.getAttribute&&node.style){
+          modalBackgroundState.set(node,{aria:node.getAttribute('aria-hidden'),pointer:node.style.pointerEvents});
+          node.setAttribute('aria-hidden','true');node.style.pointerEvents='none';
+        }
+      }
+      const state=modalBackgroundState.get(node);
+      if(state&&!('inert' in state))for(const el of node.querySelectorAll(modalFieldSelector))fields.add(el);
+    }
+    // One record per element, independent of which background root owns it.
+    for(const [el,value] of modalFields){
+      if(!fields.has(el)){restoreModalField(el,value);modalFields.delete(el);}
+    }
+    for(const el of fields){
       const value=el.getAttribute('tabindex');
-      if(!state.fields.has(el)||value!=='-1')state.fields.set(el,value);
+      if(!modalFields.has(el)||value!=='-1')modalFields.set(el,value);
       if(value!=='-1')el.setAttribute('tabindex','-1');
     }
   }
   function modalBackground(blocked){
     if(blocked){
-      if(modalBackgroundState.length)return;
-      for(const node of document.querySelectorAll('header.topbar, main')){
-        if('inert' in node){modalBackgroundState.push({node,inert:node.inert});node.inert=true;continue;}
-        // Old WebViews may lack inert. Keep exact pre-modal attributes/styles.
-        if(!node.getAttribute||!node.style)continue;
-        const state={node,aria:node.getAttribute('aria-hidden'),pointer:node.style.pointerEvents,fields:new Map()};
-        modalBackgroundState.push(state);
-        node.setAttribute('aria-hidden','true');node.style.pointerEvents='none';
-        refreshModalFields(state);
-      }
-      const fallback=modalBackgroundState.filter(state=>state.fields);
-      if(fallback.length&&typeof MutationObserver==='function'){
-        modalObserver=new MutationObserver(()=>{if(modalOpen)for(const state of fallback)refreshModalFields(state);});
-        for(const state of fallback)modalObserver.observe(state.node,{subtree:true,childList:true,attributes:true,attributeFilter:['tabindex','href','contenteditable']});
+      refreshModalBackground();
+      if(!modalObserver&&document.body&&typeof MutationObserver==='function'){
+        modalObserver=new MutationObserver(()=>{if(modalOpen)refreshModalBackground();});
+        modalObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['tabindex','href','contenteditable','class']});
       }
     }else{
       modalObserver?.disconnect();modalObserver=null;
-      for(const state of modalBackgroundState){
-        const {node}=state;
-        if('inert' in state){node.inert=state.inert;continue;}
-        if(state.aria===null)node.removeAttribute('aria-hidden');else node.setAttribute('aria-hidden',state.aria);
-        node.style.pointerEvents=state.pointer;
-        for(const [el,value] of state.fields){if(value===null)el.removeAttribute('tabindex');else el.setAttribute('tabindex',value);}
-      }
-      modalBackgroundState=[];
+      for(const [el,value] of modalFields)restoreModalField(el,value);
+      for(const [node,state] of modalBackgroundState)restoreModalRoot(node,state);
+      modalFields.clear();modalBackgroundState.clear();
     }
   }
   function restoreModalFocus(previous){
