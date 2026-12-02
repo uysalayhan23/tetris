@@ -1,0 +1,11 @@
+KD-05G selected Turkish and English lexical definitions and CLDR 47 visual associations.
+Data file: js/clue-data-kd05g.js. Definitions retain source wording except trimmed surrounding whitespace and normalized YAML line wrapping; source IDs and source domain are retained. Game category assignment and uppercase conversion are local changes. A crossword clue may admit other linguistic answers; independent comprehensive linguistic review is not claimed.
+
+Turkish records: StarlangSoftware TurkishWordNet (KeNet).
+https://github.com/StarlangSoftware/TurkishWordNet
+Source README.md blob aff213e4ac4521a10161518ad86f9d772d9f25ab expressly licenses XML data and lexical assets under CC BY-SA 4.0; https://creativecommons.org/licenses/by-sa/4.0/ . Attribution: KeNet / StarlangSoftware and its contributors. Selected Turkish rows and their adaptations are made available under CC BY-SA 4.0. This is the upstream publisher's license statement, not an independent audit of third-party rights. No software code from that repository is included.
+Pinned source blobs: spor_wordnet.xml 7eeb91a4a8db3dccadfdb1182c716499d16f2505; bilim_wordnet.xml d1c9f42a0fb80f560b2ab1c254908c6bcdeddccf; aile_wordnet.xml a7290489899ee0aad11415b0000bef31bc127e03. The selected rows are a curated subset, not the full databases. The independent fill-in Turkish word list is derived from these selected headwords; it is not a bilingual translation list.
+
+English records: Open English WordNet / Princeton WordNet, CC BY 4.0 and underlying Princeton WordNet license. Full prior notice and attribution in kd05f-NOTICE.txt. https://github.com/globalwordnet/english-wordnet ; https://creativecommons.org/licenses/by/4.0/ . Pinned source blobs: src/yaml/noun.act.yaml 05a7809a0598b6a5c0c118c8f06b2e62c54fcb56; src/yaml/noun.artifact.yaml 493ec752ee834eac68903128aa613db6bce7710b. Selected rows and English headword extension use these source records.
+
+CLDR 47: Unicode, Inc., Unicode-3.0; see CLDR-LICENSE.txt and visual-NOTICE.txt. EN annotation source fd488e04cdf11278fad0b92ab6f14d620bc0a70b; TR source 8d55ca997c15f5b11f095d19a3670c21a93da851. Selected short names and source keywords; not full dictionary definitions or unique-answer guarantees. Only display alternatives change; existing puzzle snapshots are not modified.

@@ -1,5 +1,5 @@
 /* Connected fill-in crossword, cw-v1. FreeDict data: see licenses/freedict-NOTICE.txt. */
-(function(root,factory){const hunt=typeof module==='object'&&module.exports?require('./word-search.js'):root.CrystalWordSearch;const api=factory(hunt);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalCrossword=api;})(globalThis,function(Hunt){
+(function(root,factory){const hunt=typeof module==='object'&&module.exports?require('./word-search.js'):root.CrystalWordSearch;const data=typeof module==='object'&&module.exports?require('./clue-data-kd05g.js'):root.CrystalClueDataKD05G;const api=factory(hunt,data);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.CrystalCrossword=api;})(globalThis,function(Hunt,Data){
 'use strict';
 const VERSION='cw-v1',difficulties=Object.freeze(['easy','medium','hard','expert']);
 const PAIRS=`CIRCUS SİRK
@@ -252,8 +252,9 @@ JAW ÇENE
 HAT ŞAPKA
 DRIVER ŞOFÖR`.split('\n').map(s=>s.split(' '));
 const kd05fPool=lang=>[...new Set([...latestPool(lang),...EXTRA_KD05F.map(p=>p[lang==='en'?0:1])])];
+const kd05gPool=lang=>[...new Set([...kd05fPool(lang),...Data.definitions.filter(r=>r[0]===lang).map(r=>r[4].toLocaleUpperCase(lang))])];
 const uint=n=>Number.isInteger(n)&&n>=0&&n<=0xffffffff;
-function create(options={}){const version=options.version??VERSION;if(![VERSION,'cw-v2','cw-v3','cw-v4'].includes(version))throw Error('Invalid crossword version');return {...generate(options,(version===VERSION?pool:version==='cw-v2'?expandedPool:version==='cw-v3'?latestPool:kd05fPool)(options.lang??'tr')),version};}
+function create(options={}){const version=options.version??VERSION;if(![VERSION,'cw-v2','cw-v3','cw-v4','cw-v5'].includes(version))throw Error('Invalid crossword version');return {...generate(options,(version===VERSION?pool:version==='cw-v2'?expandedPool:version==='cw-v3'?latestPool:version==='cw-v4'?kd05fPool:kd05gPool)(options.lang??'tr')),version};}
 function generate({lang='tr',difficulty='easy',seed=1}={},dictionary){
  if(!uint(seed)||!difficulties.includes(difficulty))throw Error('Invalid crossword options');
  const tier=difficulties.indexOf(difficulty),size=[9,11,13,15][tier],count=[5,7,9,11][tier];let rng=seed;
@@ -277,6 +278,6 @@ function letters(p){const cells={};for(const s of p.slots){const word=p.assignme
 function remove(p,id){if(!Object.prototype.hasOwnProperty.call(p.assignments,id))return p;const assignments={...p.assignments};delete assignments[id];return {...p,assignments};}
 function place(p,id,word){const s=p.slots.find(s=>s.id===id);if(!s||typeof word!=='string'||!p.bank.includes(word)||word.length!==s.cells.length||p.assignments[id]===word)return p;const q=remove(p,id);if(Object.values(q.assignments).includes(word))return p;const cells=letters(q);if(s.cells.some((c,i)=>cells[c]!==undefined&&cells[c]!==word[i]))return p;return {...q,assignments:{...q.assignments,[id]:word}};}
 const complete=p=>p.slots.length===Object.keys(p.assignments).length;
-function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||![VERSION,'cw-v2','cw-v3','cw-v4'].includes(p.version)||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
-return {VERSION,difficulties,pool,expandedPool,latestPool,kd05fPool,create,generate,letters,place,remove,complete,restore};
+function restore(raw){if(typeof raw!=='string'||raw.length>24000)throw Error('Invalid crossword save');const p=JSON.parse(raw);if(!p||![VERSION,'cw-v2','cw-v3','cw-v4','cw-v5'].includes(p.version)||!p.assignments||typeof p.assignments!=='object'||Array.isArray(p.assignments)||!uint(p.seed))throw Error('Invalid crossword save');let q=create(p);for(const k of ['size','slots','bank'])if(JSON.stringify(q[k])!==JSON.stringify(p[k]))throw Error('Invalid crossword save');for(const [id,word] of Object.entries(p.assignments)){if(String(Number(id))!==id)throw Error('Invalid crossword save');const next=place(q,Number(id),word);if(next===q)throw Error('Invalid crossword assignment');q=next;}return q;}
+return {VERSION,difficulties,pool,expandedPool,latestPool,kd05fPool,kd05gPool,create,generate,letters,place,remove,complete,restore};
 });
