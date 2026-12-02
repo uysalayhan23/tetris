@@ -281,7 +281,8 @@
     wordPractice=null;wordMapLast='';resetWordAids();
     wordLanguage=lang;wordStage=wanted;
     const checkpoint=wordSessions[lang];
-    wordGame=!reset&&checkpoint?.stage===wanted?CrystalWordRain.fromCheckpoint(checkpoint):CrystalWordRain.create({language:lang,stage:wanted,roundSize:CrystalWordRain.ROUND_SIZE,seed:Date.now()>>>0});
+    const roundSeed=Date.now()>>>0;
+    wordGame=!reset&&checkpoint?.stage===wanted?CrystalWordRain.fromCheckpoint(checkpoint):CrystalWordRain.create({language:lang,stage:wanted,roundSize:CrystalWordRain.ROUND_SIZE,seed:roundSeed,catalogVersion:CrystalWordRain.CATALOG_VERSION,orderSeed:roundSeed});
     if(wordGame.getState().status==='paused')wordGame.resume();
     const state=wordGame.getState();
     wordObservedScore=state.score;unlockWordStage(state);
