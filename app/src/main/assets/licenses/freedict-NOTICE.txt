@@ -8,3 +8,5 @@ Pinned Git blob: https://api.github.com/repos/freedict/fd-dictionaries/git/blobs
 Changes: selected 100 exact one-word translation pairs, normalized to uppercase, grouped in sets of 20, also used in reverse as contextual translation clues.
 Corresponding editable lexical source: KD02C_PAIRS in js/word-rain.js; the 100-pair list is not an exhaustive dictionary and does not assert all possible senses.
 This notice concerns the selected lexical data, not a change to the game's original code license.
+
+KD-03: 50 further exact pairs in js/word-search.js (PAIRS), normalized and used as letter-search targets in each language. Same pinned upstream source and GPL-2.0-or-later data license.

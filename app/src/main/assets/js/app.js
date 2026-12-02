@@ -646,6 +646,7 @@
     }
   }
   function screen(name) {
+    if(screenName==='hunt')window.CrystalWordSearchUI?.cancel();
     touch.cancel();
     wordTouch.cancel();
     screenName = name;
@@ -658,6 +659,7 @@
     scrollTo(0,0);
   }
   function home() {
+    window.CrystalWordSearchUI?.label(store.state.settings.language);
     if ($('wallet-coins')) $('wallet-coins').textContent=store.state.coins;
     if ($('home-tetris-title')) $('home-tetris-title').textContent=t('home.modeTetris');
     if ($('home-words-title')) $('home-words-title').textContent=t('home.modeWords');
@@ -904,6 +906,8 @@
     switch(action){
       case 'campaign-save-retry':case 'start':if(!requireCampaignStorage())return;if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
+      case 'hunt':if(!window.CrystalWordSearchUI)return;screen('hunt');return window.CrystalWordSearchUI.open(store.state.settings.language);
+      case 'hunt-lang':if(screenName!=='hunt'||!['tr','en'].includes(target.dataset.id)||!setWordInterfaceLanguage(target.dataset.id))return;return window.CrystalWordSearchUI?.open(target.dataset.id);
       case 'words':return enterWords();
       case 'word-lang':return enterWords(target.dataset.id);
       case 'word-mode':return selectWordDisplayMode(target.dataset.id);
