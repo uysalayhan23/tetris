@@ -250,7 +250,7 @@ def validated_rows(raw, version='K'):
         if len(parts) != 5:
             raise ValueError(f'Invalid field count at row {number}')
         lang, source, record, word, clue = parts
-        if source not in SOURCES or SOURCES[source][0] != lang or (version not in ('N','O','P') and source in {'object','artifact'}):
+        if source not in SOURCES or SOURCES[source][0] != lang or (version not in ('N','O','P','Q') and source in {'object','artifact'}):
             raise ValueError(f'Unknown or mismatched source at row {number}')
         prefix, pattern = SOURCES[source][1:]
         if not re.fullmatch(pattern, record) or not re.fullmatch(ALPHABET[lang], word):
@@ -258,7 +258,7 @@ def validated_rows(raw, version='K'):
         if not 15 <= len(clue) <= 240 or clue != clue.strip() or any(unicodedata.category(c).startswith('C') for c in clue) or any(c in clue for c in '<>|`\\'):
             raise ValueError(f'Invalid clue at row {number}')
         w, c = upper(word, lang), upper(clue, lang)
-        leak = boundary_answer_leak(word,clue,lang,N_EMBEDDED.get((prefix+record,w),())) if version in ('N','O','P') else w in c
+        leak = boundary_answer_leak(word,clue,lang,N_EMBEDDED.get((prefix+record,w),())) if version in ('N','O','P','Q') else w in c
         if leak or (lang, w) in words or (lang, c) in clues or (source, record) in ids:
             raise ValueError(f'Answer leak or duplicate at row {number}')
         if any(unicodedata.normalize('NFC', s) != s for s in parts):
@@ -270,22 +270,22 @@ def validated_rows(raw, version='K'):
     return rows
 
 def build(raw, expected, version="K"):
-    if version not in ("K", "L", "M", "N", "O", "P"):
+    if version not in ("K", "L", "M", "N", "O", "P", "Q"):
         raise ValueError("Unsupported frozen package version")
     if not re.fullmatch(r'[0-9a-f]{64}', expected) or hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Selection SHA256 mismatch')
     rows = validated_rows(raw.decode('utf-8'), version)
-    if version in ('L','M','N','O','P') and near_clue_conflicts(rows):
+    if version in ('L','M','N','O','P','Q') and near_clue_conflicts(rows):
         raise ValueError('Near-duplicate clue in new selection')
     if version == 'M' and any(answer_form_leak(w,c,l) for l,_,w,c in rows):
         raise ValueError('Inflected answer leak in new selection')
-    if version in ('O','P') and (any(short_clue_risk(l,c) for l,_,w,c in rows) or short_clue_conflicts(rows)):
+    if version in ('O','P','Q') and (any(short_clue_risk(l,c) for l,_,w,c in rows) or short_clue_conflicts(rows)):
         raise ValueError('Short clue ambiguity in new selection')
-    if version == 'P' and sense_conflicts(rows):
+    if version in ('P','Q') and sense_conflicts(rows):
         raise ValueError('Source sense conflict in new selection')
     data = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     metadata = ''
-    if version in ('N','O','P'):
+    if version in ('N','O','P','Q'):
         embedded = [[l,src,w,sorted(N_EMBEDDED[(src,upper(w,l))])] for l,src,w,c in rows if (src,upper(w,l)) in N_EMBEDDED and upper(w,l) in upper(c,l)]
         metadata = ',embedded:Object.freeze('+json.dumps(embedded,ensure_ascii=False,separators=(',',':'))+'.map(r=>Object.freeze([r[0],r[1],r[2],Object.freeze(r[3])])))'
     return (f'/* Frozen KD-05{version} reviewed lexical selection; licenses/kd05{version.lower()}-NOTICE.txt. */\n'
@@ -297,7 +297,7 @@ def build(raw, expected, version="K"):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('selection', type=Path); p.add_argument('sha256'); p.add_argument('output', type=Path)
-    p.add_argument('--version', choices=['K','L','M','N','O','P'], default='K')
+    p.add_argument('--version', choices=['K','L','M','N','O','P','Q'], default='K')
     args = p.parse_args()
     args.output.write_text(build(args.selection.read_bytes(), args.sha256, args.version), encoding='utf-8')
 
