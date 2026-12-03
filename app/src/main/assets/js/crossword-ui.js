@@ -7,7 +7,7 @@ let lang='tr',game=null,selected=null,status='';
 const key=l=>'crystal-crossword-v1-'+l;
 function label(l){if($('home-cross-title'))$('home-cross-title').textContent=labels[l].home;}
 function write(p){game=p;sessions[lang]=p;try{localStorage.setItem(key(lang),JSON.stringify(p));status='saved';}catch(_){status='failed';}}
-function start(){try{write(C.create({lang,version:'cw-v16',difficulty:$('cross-difficulty').value,seed:(Date.now()^Math.floor(Math.random()*0x100000000))>>>0}));selected=null;$('cross-settings').open=false;render();}catch(_){status='failed';refresh();}}
+function start(){try{write(C.create({lang,version:'cw-v17',difficulty:$('cross-difficulty').value,seed:(Date.now()^Math.floor(Math.random()*0x100000000))>>>0}));selected=null;$('cross-settings').open=false;render();}catch(_){status='failed';refresh();}}
 function open(l){lang=l==='en'?'en':'tr';label(lang);const t=labels[lang];selected=null;status='';game=null;
  for(const id of ['title','help','settings','difficulty','new','bank','remove','back'])$('cross-'+id+'-label').textContent=t[id];$('cross-grid').setAttribute('aria-label',t.board);
  $('cross-difficulty').replaceChildren(...C.difficulties.map(v=>{const o=document.createElement('option');o.value=v;o.textContent=t[v];return o;}));for(const l of ['tr','en'])$('cross-lang-'+l).setAttribute('aria-pressed',String(l===lang));
