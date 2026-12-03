@@ -18,7 +18,10 @@ with sync_playwright() as p:
             page=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=1,reduced_motion='reduce');errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html);tag=f'{w}x{h} {lang}'
             page.locator('#screen-home [data-action="words"]').tap();snap=lambda:page.evaluate("()=>[...document.querySelectorAll('.word-controls button')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})");before=snap();old=page.evaluate("fixtureStorage.get('crystal-word-rain-v1')")
             page.locator('.top-back').tap()
-            cp=page.evaluate("""lang=>{for(let seed=0;seed<100;seed++){const p=CrystalClueCrossword.create({lang,category:'nature',seed});if(p.slots.some(s=>CrystalClueCrossword.textAlternative(lang,s))&&p.slots.some(s=>!CrystalClueCrossword.textAlternative(lang,s))){fixtureStorage.set('crystal-clue-crossword-v1-'+lang,JSON.stringify(p));return p;}}throw Error('No mixed fixture')}""",lang)
+            # Full visual coverage is now intentional. Inject one missing result in
+            # the test environment only, before opening the saved puzzle, to retain
+            # explicit coverage of the legacy missing-alternative fallback.
+            cp=page.evaluate("""lang=>{const C=CrystalClueCrossword,p=C.create({lang,category:'nature',seed:0});const real=C.textAlternative;const absent=p.slots[1].sourceId;C.textAlternative=(l,s)=>s.sourceId===absent?null:real(l,s);fixtureStorage.set('crystal-clue-crossword-v1-'+lang,JSON.stringify(p));return p;}""",lang)
             page.locator('#home-clue-title').tap();page.locator('#clue-settings summary').tap();page.locator('#clue-lang-'+lang).tap();page.evaluate("document.getElementById('clue-settings').open=false")
             read=lambda:page.evaluate("JSON.parse(fixtureStorage.get('crystal-clue-crossword-v1-"+lang+"'))")
             check(read()==cp,tag+' old visual checkpoint unchanged');check(page.locator('#clue-text-mode').is_visible(),tag+' text toggle visible')
