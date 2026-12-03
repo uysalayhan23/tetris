@@ -16,6 +16,7 @@ from pathlib import Path
 SOURCES = {
     'aile': ('tr', 'kenet:a7290489899ee0aad11415b0000bef31bc127e03:', r'TUR10-\d{7}'),
     'bilim': ('tr', 'kenet:d1c9f42a0fb80f560b2ab1c254908c6bcdeddccf:', r'TUR10-\d{7}'),
+    'plant': ('en', 'oewn:e6567cb9c02c6b3fac510da2775d4140fcd1df2a:', r'\d{8}-n'),
     'person': ('en', 'oewn:a72a7cf1e6ab687f0eadb410e0151014ccab9475:', r'\d{8}-n'),
 }
 ALPHABET = {'tr': r'[abcçdefgğhıijklmnoöprsştuüvyz]{3,8}', 'en': r'[a-z]{3,8}'}
@@ -78,6 +79,53 @@ def near_clue_conflicts(rows, baseline=(), threshold=.75):
         add(row)
     return conflicts
 
+# Deliberately bounded noun-form heuristic; not a general morphological parser.
+TR_DROPS = {'BURUN':'BURN','AĞIZ':'AĞZ','ŞEHİR':'ŞEHR','OĞUL':'OĞL',
+            'BOYUN':'BOYN','ALIN':'ALN','GÖĞÜS':'GÖĞS','KARIN':'KARN',
+            'OMUZ':'OMZ','BEYİN':'BEYN','İSİM':'İSM','AKIL':'AKL','FİKİR':'FİKR'}
+EN_IRREGULAR = {'CHILD':{'CHILDREN'},'MOUSE':{'MICE'},'PERSON':{'PEOPLE'},
+                'MAN':{'MEN'},'WOMAN':{'WOMEN'},'TOOTH':{'TEETH'},'FOOT':{'FEET'},
+                'GOOSE':{'GEESE'},'OX':{'OXEN'},'RUN':{'RAN','RUNNING'}}
+EN_VES = {'KNIFE','WIFE','LIFE','LEAF','WOLF','SHELF','HALF','LOAF','CALF','THIEF','SELF'}
+
+def answer_form_leak(word, clue, lang):
+    """Detect complete tokens with a bounded set of plausible inflections.
+
+    No unrestricted prefix matches or generic stemming. Homographs and
+    unlisted irregular forms need review; this does not prove semantic quality.
+    Historical direct substring checks remain separate and unchanged.
+    """
+    w = upper(word, lang)
+    forms = {w}
+    if lang == 'tr':
+        vowels = [c for c in w if c in 'AEIİOÖUÜ']
+        if vowels and len(w) >= 3:
+            last = vowels[-1]
+            i = dict(zip('AEIİOÖUÜ','IİIİUÜUÜ'))[last]
+            a = 'A' if last in 'AIOU' else 'E'
+            # Vowel-initial case/possessive endings, with bounded combinations.
+            endings = {i,a,i+'M',i+'N',i+'M'+i,i+'N'+i,i+'N'+a,i+'N'+i+'N',
+                       i+'M'+a,i+'M'+i+'Z',i+'N'+i+'Z',i+'M'+i+'N',i+'YLA',i+'YLE',
+                       i+'NDA',i+'NDE',i+'NDAN',i+'NDEN',i+'NLA',i+'NLE',i+'NA',i+'NE'}
+            stems = {w}
+            if len(w)>=4 and w[-1] in 'PÇTK':
+                stems.add(w[:-1]+{'P':'B','Ç':'C','T':'D','K':'Ğ'}[w[-1]])
+                if w.endswith('NK'): stems.add(w[:-1]+'G')
+            if w in TR_DROPS: stems.add(TR_DROPS[w])
+            for stem in stems:
+                forms.update(stem+s for s in endings)
+    elif lang == 'en':
+        forms.update(EN_IRREGULAR.get(w,()))
+        if w.endswith('Y') and len(w)>2 and w[-2] not in 'AEIOU':
+            forms.update({w[:-1]+'IES',w[:-1]+'IED'})
+        if w in EN_VES:
+            forms.add(w[:-2]+'VES' if w.endswith('FE') else w[:-1]+'VES')
+        forms.update({w+'S',w+'ES',w+'ED',w+'ING'})
+        if w.endswith('E'): forms.update({w+'D',w[:-1]+'ING'})
+    else:
+        raise ValueError('Unsupported language')
+    return bool(forms.intersection(clue_tokens(clue,lang)))
+
 def validated_rows(raw):
     rows, words, clues, ids = [], set(), set(), set()
     for number, line in enumerate(raw.splitlines(), 1):
@@ -104,13 +152,15 @@ def validated_rows(raw):
     return rows
 
 def build(raw, expected, version="K"):
-    if version not in ("K", "L"):
+    if version not in ("K", "L", "M"):
         raise ValueError("Unsupported frozen package version")
     if not re.fullmatch(r'[0-9a-f]{64}', expected) or hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Selection SHA256 mismatch')
     rows = validated_rows(raw.decode('utf-8'))
-    if version == 'L' and near_clue_conflicts(rows):
+    if version in ('L','M') and near_clue_conflicts(rows):
         raise ValueError('Near-duplicate clue in new selection')
+    if version == 'M' and any(answer_form_leak(w,c,l) for l,_,w,c in rows):
+        raise ValueError('Inflected answer leak in new selection')
     data = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     return (f'/* Frozen KD-05{version} reviewed lexical selection; licenses/kd05{version.lower()}-NOTICE.txt. */\n'
             '(function(root){const definitions=' + data + ';\n'
@@ -121,7 +171,7 @@ def build(raw, expected, version="K"):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('selection', type=Path); p.add_argument('sha256'); p.add_argument('output', type=Path)
-    p.add_argument('--version', choices=['K','L'], default='K')
+    p.add_argument('--version', choices=['K','L','M'], default='K')
     args = p.parse_args()
     args.output.write_text(build(args.selection.read_bytes(), args.sha256, args.version), encoding='utf-8')
 
