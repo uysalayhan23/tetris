@@ -17,6 +17,8 @@ SOURCES = {
     'aile': ('tr', 'kenet:a7290489899ee0aad11415b0000bef31bc127e03:', r'TUR10-\d{7}'),
     'bilim': ('tr', 'kenet:d1c9f42a0fb80f560b2ab1c254908c6bcdeddccf:', r'TUR10-\d{7}'),
     'plant': ('en', 'oewn:e6567cb9c02c6b3fac510da2775d4140fcd1df2a:', r'\d{8}-n'),
+    'object': ('en', 'oewn:191a8e52bb8b85eff675a1a33f74b804ec4e7a01:', r'\d{8}-n'),
+    'artifact': ('en', 'oewn:493ec752ee834eac68903128aa613db6bce7710b:', r'\d{8}-n'),
     'person': ('en', 'oewn:a72a7cf1e6ab687f0eadb410e0151014ccab9475:', r'\d{8}-n'),
 }
 ALPHABET = {'tr': r'[abcçdefgğhıijklmnoöprsştuüvyz]{3,8}', 'en': r'[a-z]{3,8}'}
@@ -126,14 +128,62 @@ def answer_form_leak(word, clue, lang):
         raise ValueError('Unsupported language')
     return bool(forms.intersection(clue_tokens(clue,lang)))
 
-def validated_rows(raw):
+# Frozen, individually reviewed embedded collisions for N only. Full source ID,
+# exact answer and complete token are required. Related compounds are not approved.
+N_EMBEDDED = {
+    ('oewn:493ec752ee834eac68903128aa613db6bce7710b:02676145-n','ACE'): frozenset({'FACE'}),
+    ('oewn:493ec752ee834eac68903128aa613db6bce7710b:03364796-n','FLAT'): frozenset({'DEFLATED'}),
+    ('oewn:493ec752ee834eac68903128aa613db6bce7710b:03502782-n','HAT'): frozenset({'THAT'}),
+    ('oewn:493ec752ee834eac68903128aa613db6bce7710b:04545847-n','VICE'): frozenset({'DEVICE'}),
+}
+
+def n_turkish_forms(word):
+    """Bounded extra case/possessive forms; conservative, not a stemmer."""
+    w = upper(word, 'tr')
+    vowels = [c for c in w if c in 'AEIİOÖUÜ']
+    if not vowels: return {w}
+    i = dict(zip('AEIİOÖUÜ','IİIİUÜUÜ'))[vowels[-1]]
+    a = 'A' if vowels[-1] in 'AIOU' else 'E'
+    stems = {w}
+    if len(w) >= 4 and w[-1] in 'PÇTK':
+        stems.add(w[:-1]+{'P':'B','Ç':'C','T':'D','K':'Ğ'}[w[-1]])
+        if w.endswith('NK'): stems.add(w[:-1]+'G')
+    if w in TR_DROPS: stems.add(TR_DROPS[w])
+    stems.update({'HAK':{'HAKK'},'HİS':{'HİSS'},'AF':{'AFF'},'ZAN':{'ZANN'}}.get(w,()))
+    forms = {w}
+    for stem in stems:
+        vowel = stem[-1] in 'AEIİOÖUÜ'
+        for suf in [i,a,i+'N',i+'M',i+'N'+i,i+'N'+a,i+'N'+i+'N',i+'NDA',i+'NDE',i+'NDAN',i+'NDEN',i+'MIZ',i+'MİZ',i+'MUZ',i+'MÜZ']:
+            forms.add(stem+('Y' if vowel else '')+suf)
+        if vowel:
+            forms.update(stem+suf for suf in ['N','M','N'+i,'N'+a,'N'+i+'N','NDA','NDE','NDAN','NDEN','S'+i,'S'+i+'N'+a,'S'+i+'N'+i])
+    # Plural is followed by bounded case/possessive endings; harmony after LAR/LER.
+    plural=w+'L'+a+'R'; pi='I' if a=='A' else 'İ'
+    forms.update(plural+suf for suf in ['',pi,a,pi+'N',pi+'M',pi+'N'+pi,pi+'N'+a,pi+'N'+pi+'N','D'+a,'D'+a+'N',pi+'ND'+a+'N',pi+'ND'+a])
+    return forms
+
+def boundary_answer_leak(word, clue, lang, approved=()):
+    """Fail closed except reviewed non-prefix collisions of 3-4 letter answers.
+
+    Approvals never override exact tokens or known inflections. Unlisted or
+    related embedded words remain blocked; K/L/M keep the old substring rule.
+    """
+    w=upper(word,lang); tokens=clue_tokens(clue,lang)
+    if answer_form_leak(word,clue,lang) or lang=='tr' and n_turkish_forms(word).intersection(tokens):
+        return True
+    if w not in upper(clue,lang): return False
+    if not 3<=len(w)<=4: return True
+    collisions={t for t in tokens if w in t}
+    return not collisions or any(t.startswith(w) or t not in approved for t in collisions)
+
+def validated_rows(raw, version='K'):
     rows, words, clues, ids = [], set(), set(), set()
     for number, line in enumerate(raw.splitlines(), 1):
         parts = line.split('\t')
         if len(parts) != 5:
             raise ValueError(f'Invalid field count at row {number}')
         lang, source, record, word, clue = parts
-        if source not in SOURCES or SOURCES[source][0] != lang:
+        if source not in SOURCES or SOURCES[source][0] != lang or (version != 'N' and source in {'object','artifact'}):
             raise ValueError(f'Unknown or mismatched source at row {number}')
         prefix, pattern = SOURCES[source][1:]
         if not re.fullmatch(pattern, record) or not re.fullmatch(ALPHABET[lang], word):
@@ -141,7 +191,8 @@ def validated_rows(raw):
         if not 15 <= len(clue) <= 240 or clue != clue.strip() or any(unicodedata.category(c).startswith('C') for c in clue) or any(c in clue for c in '<>|`\\'):
             raise ValueError(f'Invalid clue at row {number}')
         w, c = upper(word, lang), upper(clue, lang)
-        if w in c or (lang, w) in words or (lang, c) in clues or (source, record) in ids:
+        leak = boundary_answer_leak(word,clue,lang,N_EMBEDDED.get((prefix+record,w),())) if version=='N' else w in c
+        if leak or (lang, w) in words or (lang, c) in clues or (source, record) in ids:
             raise ValueError(f'Answer leak or duplicate at row {number}')
         if any(unicodedata.normalize('NFC', s) != s for s in parts):
             raise ValueError(f'Non-NFC record at row {number}')
@@ -152,26 +203,30 @@ def validated_rows(raw):
     return rows
 
 def build(raw, expected, version="K"):
-    if version not in ("K", "L", "M"):
+    if version not in ("K", "L", "M", "N"):
         raise ValueError("Unsupported frozen package version")
     if not re.fullmatch(r'[0-9a-f]{64}', expected) or hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Selection SHA256 mismatch')
-    rows = validated_rows(raw.decode('utf-8'))
-    if version in ('L','M') and near_clue_conflicts(rows):
+    rows = validated_rows(raw.decode('utf-8'), version)
+    if version in ('L','M','N') and near_clue_conflicts(rows):
         raise ValueError('Near-duplicate clue in new selection')
     if version == 'M' and any(answer_form_leak(w,c,l) for l,_,w,c in rows):
         raise ValueError('Inflected answer leak in new selection')
     data = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
+    metadata = ''
+    if version == 'N':
+        embedded = [[l,src,w,sorted(N_EMBEDDED[(src,upper(w,l))])] for l,src,w,c in rows if (src,upper(w,l)) in N_EMBEDDED and upper(w,l) in upper(c,l)]
+        metadata = ',embedded:Object.freeze('+json.dumps(embedded,ensure_ascii=False,separators=(',',':'))+'.map(r=>Object.freeze([r[0],r[1],r[2],Object.freeze(r[3])])))'
     return (f'/* Frozen KD-05{version} reviewed lexical selection; licenses/kd05{version.lower()}-NOTICE.txt. */\n'
             '(function(root){const definitions=' + data + ';\n'
-            'const api=Object.freeze({definitions:Object.freeze(definitions.map(Object.freeze))});'
+            'const api=Object.freeze({definitions:Object.freeze(definitions.map(Object.freeze))'+metadata+'});'
             "if(typeof module==='object'&&module.exports)module.exports=api;"
             'if(root)root.CrystalClueDataKD05'+version+'=api;})(globalThis);\n')
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('selection', type=Path); p.add_argument('sha256'); p.add_argument('output', type=Path)
-    p.add_argument('--version', choices=['K','L','M'], default='K')
+    p.add_argument('--version', choices=['K','L','M','N'], default='K')
     args = p.parse_args()
     args.output.write_text(build(args.selection.read_bytes(), args.sha256, args.version), encoding='utf-8')
 
