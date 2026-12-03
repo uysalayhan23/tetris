@@ -7,6 +7,7 @@ required before a new version is shipped.
 """
 import argparse
 import hashlib
+from difflib import SequenceMatcher
 import json
 import re
 import unicodedata
@@ -24,6 +25,58 @@ def upper(text, lang):
     if lang == 'tr':
         text = text.translate(str.maketrans({'i': 'İ', 'ı': 'I'}))
     return text.upper()
+
+def clue_tokens(clue, lang):
+    """NFC, Turkish-aware case and punctuation/space normalization."""
+    return tuple(re.findall(r'[^\W_]+', upper(clue, lang), flags=re.UNICODE))
+
+def clue_similarity(a, b, lang):
+    """Exact normalized matches or conservative long-clue token similarity.
+
+    Short distinct clues are not scored: shared generic words alone are not
+    evidence of ambiguity. This is a lexical heuristic, not semantic review.
+    """
+    x, y = clue_tokens(a, lang), clue_tokens(b, lang)
+    if x and x == y:
+        return 1.0
+    if min(len(x), len(y)) < 5 or min(len(x), len(y)) / max(len(x), len(y)) < .75:
+        return 0.0
+    # Symmetric, ordered token matching; do not depend on hash iteration order.
+    return min(SequenceMatcher(None, x, y, autojunk=False).ratio(),
+               SequenceMatcher(None, y, x, autojunk=False).ratio())
+
+def near_clue_conflicts(rows, baseline=(), threshold=.75):
+    """Compare only new rows against prior rows and preceding new rows.
+
+    Same-answer pairs are not conflicting clues. No historical row is removed.
+    The indexed token overlap prefilter is an upper bound on ordered similarity.
+    """
+    from collections import Counter, defaultdict
+    index = defaultdict(set)
+    known = []
+    def add(row):
+        lang, source, word, clue = row
+        tokens = clue_tokens(clue, lang)
+        i = len(known)
+        known.append((row, tokens, Counter(tokens)))
+        for token in set(tokens): index[(lang, token)].add(i)
+    for row in baseline: add(row)
+    conflicts = []
+    for row in rows:
+        lang, source, word, clue = row
+        tokens = clue_tokens(clue, lang); counts = Counter(tokens)
+        candidates = set().union(*(index[(lang, t)] for t in counts))
+        for i in sorted(candidates):
+            other, ot, oc = known[i]
+            if upper(word, lang) == upper(other[2], lang): continue
+            if 2 * sum((counts & oc).values()) < threshold * (len(tokens) + len(ot)): continue
+            score = clue_similarity(clue, other[3], lang)
+            if score >= threshold:
+                conflicts.append({'language':lang,'answer':word,'sourceId':source,
+                                  'otherAnswer':other[2],'otherSourceId':other[1],
+                                  'score':round(score,6)})
+        add(row)
+    return conflicts
 
 def validated_rows(raw):
     rows, words, clues, ids = [], set(), set(), set()
@@ -50,22 +103,27 @@ def validated_rows(raw):
         raise ValueError('Both languages required')
     return rows
 
-def build(raw, expected):
+def build(raw, expected, version="K"):
+    if version not in ("K", "L"):
+        raise ValueError("Unsupported frozen package version")
     if not re.fullmatch(r'[0-9a-f]{64}', expected) or hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError('Selection SHA256 mismatch')
     rows = validated_rows(raw.decode('utf-8'))
+    if version == 'L' and near_clue_conflicts(rows):
+        raise ValueError('Near-duplicate clue in new selection')
     data = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
-    return ('/* Frozen KD-05K reviewed lexical selection; licenses/kd05k-NOTICE.txt. */\n'
+    return (f'/* Frozen KD-05{version} reviewed lexical selection; licenses/kd05{version.lower()}-NOTICE.txt. */\n'
             '(function(root){const definitions=' + data + ';\n'
             'const api=Object.freeze({definitions:Object.freeze(definitions.map(Object.freeze))});'
             "if(typeof module==='object'&&module.exports)module.exports=api;"
-            'if(root)root.CrystalClueDataKD05K=api;})(globalThis);\n')
+            'if(root)root.CrystalClueDataKD05'+version+'=api;})(globalThis);\n')
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('selection', type=Path); p.add_argument('sha256'); p.add_argument('output', type=Path)
+    p.add_argument('--version', choices=['K','L'], default='K')
     args = p.parse_args()
-    args.output.write_text(build(args.selection.read_bytes(), args.sha256), encoding='utf-8')
+    args.output.write_text(build(args.selection.read_bytes(), args.sha256, args.version), encoding='utf-8')
 
 if __name__ == '__main__':
     main()

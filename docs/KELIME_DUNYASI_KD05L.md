@@ -1,0 +1,19 @@
+# KD-05L — Toplum ve kültür, benzer ipucu kalite kapısı
+
+## Taban ve kapsam
+Canlı main 27fc3ea54aa7b8f417004468c4320355ec204023, tree c7cc9835f4bad0c02a90e77bf4f9c883807547c9, parent 69594f56fc9b610b5cfd93e57c7f0c4b6f8478ca. Bağımsız açılmış KD-05K kaynak ZIP SHA256 d22cd37533620ab2ebe8868a532e8e53d2ce18718e2f070e6d1f62634c5ed40e ve 188 kaynak tree aynı; kanıt ZIP b8cbc97ec1be7d6fdd8b87f9a410eb854e0bdb70a753dea240688ad685eb5c2d, iki ZIP CRC ve kanıt 85/85 iç SHA256 geçti. Otomasyon get 404 Action not found; değiştirilmedi.
+
+## Ürün ve kaynak
+society-culture-definitions / mixed-v11, clue-content-v11; cw-v10. 149 TR / 31 EN yeni tanım; karma 1537 TR / 1511 EN (+149/+31), genel kelime 1104 TR / 892 EN (+140/+28). Karma ve kelime havuzu append-only, eski sıra ve kayıtlar değişmez. 183 adaydan hoca (öğretmenle aynı kaynak tanımı), strateji (prosedürle .75 benzerlik), otel (eski cevap) çıkarıldı. Yeni kaynaklar KeNet bilim_wordnet.xml blob d1c9f42a0fb80f560b2ab1c254908c6bcdeddccf CC BY-SA4.0 (149), OEWN noun.person.yaml blob a72a7cf1e6ab687f0eadb410e0151014ccab9475 CC BY4.0 ve Princeton WordNet (31). Tekrar sorguda 149/149 ve 31/31 kayıt, FNV-1a TR be858764 EN a0ba5a1c eşleşti; FNV kriptografik kanıt değildir. Seçki TSV SHA256 b2adbfcda1e12e20d2a1d4bedb963d3887adfd51037983ed29a88c1d715063fb. Kaynak lisans bildirimi bağımsız hak denetimi değildir. Tanımlar çeviri listesi değildir.
+
+## Kalite kapısı
+`tools/build_lexical_pack.py` K sürümünde byte-eşdeğer çıktı üretir. L sürümü, NFC/Türkçe büyük harf, noktalama ve boşluk normalizasyonu; kısa metinde tam token eşitliği, en az 5 token ve uzunluk oranı >=.75 için simetrik sıralı token benzerliği (SequenceMatcher, autojunk kapalı) kullanır. Varsayılan eşik .75. Ters token indeksi ve çokluk kesişimi üst sınırı, olası çiftleri azaltır. Aynı cevap ve farklı diller çakışma sayılmaz. Üretici yeni seçki içi çakışmaları reddeder; `tests/test_lexical_similarity.py` önceki mixed-v10 kataloğuna karşı da kapıyı zorunlu kılar. Tarihsel kataloglardan kayıt silmez. `python tools/build_lexical_pack.py tools/kd05l-reviewed.tsv b2adbfcda1e12e20d2a1d4bedb963d3887adfd51037983ed29a88c1d715063fb app/src/main/assets/js/clue-data-kd05l.js --version L` yeniden üretim komutu. Eşik dilsel semantik eşdeğerlik veya tek doğru cevabı garanti etmez; kısa benzer fakat farklı tokenlı metinler puanlanmaz; bağımsız dil/konu uzmanı kabulü açık. CSS, kampanya, Word Rain/Avı, SRS, yedek, ses, Android kabuğu değiştirilmedi.
+
+## Hedefli kabul
+Ürün RED 3/7 → GREEN 7/7; benzerlik RED 0/8 → GREEN 8/8 → genişletilmiş 10/10; eski üretici 9/9. 73 grup, 1168/1168 eski kayıt SHA256 fixture ve bağımsız KD-05K tabanına karşı 3504 doğrudan JSON byte karşılaştırması (create, hint/place, restore). 384/384 görsel metin kapsamı. Yeni Chromium 36/36, 320x568 ve 390x844 TR/EN, gerçek kategori, kaynak, restore, taşma, eski Word Rain kaydı ve 0px kontrol kayması. mixed-v11 128/128 üretim, restore, yanlış sürüm denetimi; yerel medyan 18.67ms, p95 57.58ms, maksimum 129.28ms (eşzamanlı yük, Android cihaz ölçümü değil).
+
+## Tam kabul
+Node 436/436, Chromium 2500/2500 (32 grup), Kotlin/JVM 18/18 Android API test doubles, JS 27/27, Python 23/23, toplam 3004/3004; 37/37 süreç exit0, ayrıca 27 JS sözdizimi kontrolü. Gerçek Android SDK/APK/WebView/IME/TalkBack/TTS ve bağımsız dil/konu uzmanı kabulü NOT_RUN.
+
+## Sonraki iş
+KD-05M: büyük Türkçe/İngilizce içerik seçkileri; sözcük biçimi/cevap kökü sızıntısı ve benzer ipuçlarının dilsel denetimi. Kataloglar append-only, 1168 eski kayıt, 384/384 görsel metin, 0px kontrol kayması ve tam regresyon korunur. 5000+/10000+ hedefleri, KD-06 güvenli katalog güncellemesi, KD-07 öğrenme yedeği, QA-24 ses iptali, fiziksel Android kabul açık. Work/Actions/APK/branch/PR/force-push yok; yalnız mevcut main expected-HEAD force:false [skip ci]. Otomasyonu değiştirme.
