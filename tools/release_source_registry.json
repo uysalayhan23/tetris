@@ -1,0 +1,35 @@
+{
+  "aile": {
+    "gitBlob": "a7290489899ee0aad11415b0000bef31bc127e03",
+    "bytes": 713930,
+    "sha256": "da57040413ad000c5dfcfabefa707c52659e1afd447126ae41237f70842081f4",
+    "repository": "StarlangSoftware/TurkishWordNet",
+    "path": "aile_wordnet.xml",
+    "license": "CC BY-SA 4.0 (publisher data declaration)",
+    "rows": 2998,
+    "unique": 2998,
+    "canonicalSha256": "92495b443196e1b9a91fb201fe3d36589e508c82a143eadc1ba38002db711632"
+  },
+  "bilim": {
+    "gitBlob": "d1c9f42a0fb80f560b2ab1c254908c6bcdeddccf",
+    "bytes": 685455,
+    "sha256": "b5527ca260ca217e04f1e2ba9df73a035df8f5af59bbab86e91e52788a1a5190",
+    "repository": "StarlangSoftware/TurkishWordNet",
+    "path": "bilim_wordnet.xml",
+    "license": "CC BY-SA 4.0 (publisher data declaration)",
+    "rows": 2283,
+    "unique": 2282,
+    "canonicalSha256": "8514bc647c876130a56ade1eb5a7970f14031deddc22cf94b6738ebb7663efd3"
+  },
+  "artifact": {
+    "gitBlob": "493ec752ee834eac68903128aa613db6bce7710b",
+    "bytes": 2538195,
+    "sha256": "f5ab605c82277c1cd685c95b91af80cd06d0a8ca040ff2c78eccdc73ebfa3b2b",
+    "repository": "globalwordnet/english-wordnet",
+    "path": "src/yaml/noun.artifact.yaml",
+    "license": "CC BY 4.0 and Princeton WordNet license",
+    "rows": 7354,
+    "unique": 7354,
+    "canonicalSha256": "af0911b16e7daac9ad7290022b056daa41dbaa492edd6f88bfb7e9b6f8df03e5"
+  }
+}

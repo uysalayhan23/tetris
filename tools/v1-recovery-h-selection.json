@@ -1,0 +1,4687 @@
+{
+  "en": [
+    {
+      "word": "one",
+      "sense": "13764713-n",
+      "clue": "the smallest whole number or a numeral representing this number",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "will",
+      "sense": "05660438-n",
+      "clue": "the capability of conscious choice and decision and intention",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "two",
+      "sense": "13765409-n",
+      "clue": "the cardinal number that is the sum of one and one or a numeral representing this number",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "little",
+      "sense": "13784857-n",
+      "clue": "a small amount or duration",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "here",
+      "sense": "00109247-r",
+      "clue": "in or at this place; where the speaker or writer is",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "every",
+      "sense": "02277553-s",
+      "clue": "(used of count nouns) each and all of the members of a group considered singly and without exception",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "three",
+      "sense": "13766184-n",
+      "clue": "the cardinal number that is the sum of one and one and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "both",
+      "sense": "02275890-s",
+      "clue": "(used with count nouns) two considered together; the two",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "few",
+      "sense": "01557242-a",
+      "clue": "a quantifier that can be used with count nouns and is often preceded by ‘a’; a small but indefinite number",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "present",
+      "sense": "15144478-n",
+      "clue": "the period of time that is happening now; any continuous stretch of time including the moment of speech",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "above",
+      "sense": "06404303-n",
+      "clue": "an earlier section of a written text",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "four",
+      "sense": "13766444-n",
+      "clue": "the cardinal number that is the sum of three and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "five",
+      "sense": "13766661-n",
+      "clue": "the cardinal number that is the sum of four and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "twenty",
+      "sense": "13770268-n",
+      "clue": "the cardinal number that is the sum of nineteen and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "best",
+      "sense": "00128351-n",
+      "clue": "the supreme effort one can make",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "together",
+      "sense": "00117901-r",
+      "clue": "assembled in one place",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "thousand",
+      "sense": "13772984-n",
+      "clue": "the cardinal number that is the product of 10 and 100",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "ten",
+      "sense": "13768652-n",
+      "clue": "the cardinal number that is the sum of nine and one; the base of the decimal system",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "six",
+      "sense": "13766862-n",
+      "clue": "the cardinal number that is the sum of five and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "human",
+      "sense": "02474924-n",
+      "clue": "any living or extinct member of the family Hominidae characterized by superior intelligence, articulate speech, and erect carriage",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "soul",
+      "sense": "10646444-n",
+      "clue": "the immaterial part of a person; the actuating cause of an individual life",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "spirit",
+      "sense": "10655996-n",
+      "clue": "the vital principle or animating force within living things",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "seven",
+      "sense": "13767056-n",
+      "clue": "the cardinal number that is the sum of six and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "poor",
+      "sense": "02030204-a",
+      "clue": "having little money or few possessions",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eight",
+      "sense": "13767226-n",
+      "clue": "the cardinal number that is the sum of seven and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "thirty",
+      "sense": "13771547-n",
+      "clue": "the cardinal number that is the product of ten and three",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "church",
+      "sense": "03031762-n",
+      "clue": "a place for public (especially Christian) worship",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "forty",
+      "sense": "13771667-n",
+      "clue": "the cardinal number that is the product of ten and four",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "mean",
+      "sense": "06033377-n",
+      "clue": "an average of n numbers computed by adding some function of the numbers and dividing by some function of n",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "escape",
+      "sense": "00059563-n",
+      "clue": "the act of escaping physically",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "bound",
+      "sense": "08529331-n",
+      "clue": "the line or plane indicating the limit or extent of something",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "fifty",
+      "sense": "13771784-n",
+      "clue": "the cardinal number that is the product of ten and five",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "police",
+      "sense": "02460361-v",
+      "clue": "maintain the security of by carrying out a patrol",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "retreat",
+      "sense": "08660590-n",
+      "clue": "a place of privacy; a place affording peace and quiet",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "joy",
+      "sense": "07542591-n",
+      "clue": "the emotion of great happiness",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "regard",
+      "sense": "07560785-n",
+      "clue": "a feeling of friendship and esteem",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "unknown",
+      "sense": "07286353-n",
+      "clue": "a variable whose values are solutions of an equation",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "big",
+      "sense": "01514159-s",
+      "clue": "serious or severe",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "spot",
+      "sense": "04701789-n",
+      "clue": "a blemish made by dirt",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "bare",
+      "sense": "01342710-v",
+      "clue": "expose to view",
+      "path": "OEWN/src/yaml/verb.contact.yaml"
+    },
+    {
+      "word": "material",
+      "sense": "03735442-n",
+      "clue": "things needed for doing or making something",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "million",
+      "sense": "13773673-n",
+      "clue": "the number that is represented as a one followed by 6 zeros",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "lad",
+      "sense": "09890635-n",
+      "clue": "a male child (a familiar term of address to a boy)",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "nine",
+      "sense": "13767410-n",
+      "clue": "the cardinal number that is the sum of eight and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "fifteen",
+      "sense": "13769609-n",
+      "clue": "the cardinal number that is the sum of fourteen and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "function",
+      "sense": "13803376-n",
+      "clue": "a relation such that one thing is dependent on another",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "sixth",
+      "sense": "13869599-n",
+      "clue": "position six in a countable series of things",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "farm",
+      "sense": "01743695-v",
+      "clue": "cultivate by growing, often involving improvements by means of agricultural techniques",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "joyful",
+      "sense": "01366529-a",
+      "clue": "full of or producing joy",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "energy",
+      "sense": "05043116-n",
+      "clue": "forceful exertion",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "positive",
+      "sense": "01823004-a",
+      "clue": "characterized by or displaying affirmation or acceptance or certainty etc.",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "twelve",
+      "sense": "02195104-s",
+      "clue": "being one more than eleven",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "prayer",
+      "sense": "01044000-n",
+      "clue": "the act of communicating with a deity (especially as a petition or in adoration or contrition or thanksgiving)",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "record",
+      "sense": "06649049-n",
+      "clue": "a compilation of the known facts regarding something or someone",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "license",
+      "sense": "01141515-n",
+      "clue": "the act of giving a formal (usually written) authorization",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "serene",
+      "sense": "00463228-s",
+      "clue": "completely clear and fine",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "navy",
+      "sense": "08208631-n",
+      "clue": "an organization of military vessels belonging to a country and available for sea warfare",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "observe",
+      "sense": "02173796-v",
+      "clue": "watch attentively",
+      "path": "OEWN/src/yaml/verb.perception.yaml"
+    },
+    {
+      "word": "reproach",
+      "sense": "06726451-n",
+      "clue": "a mild rebuke or criticism",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "specific",
+      "sense": "01103644-s",
+      "clue": "stated explicitly or in detail",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "disorder",
+      "sense": "14522846-n",
+      "clue": "a condition in which things are not in their expected places",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "gloomy",
+      "sense": "00276630-s",
+      "clue": "depressingly dark",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "mad",
+      "sense": "00116004-s",
+      "clue": "roused to anger",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "preserve",
+      "sense": "02284977-v",
+      "clue": "keep in safety and protect from harm, decay, loss, or destruction",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "religion",
+      "sense": "05955536-n",
+      "clue": "a strong belief in a supernatural power or powers that control human destiny",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "skeleton",
+      "sense": "05593033-n",
+      "clue": "the hard structure (bones and cartilages) that provides a frame for the body of an animal",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "stir",
+      "sense": "14001613-n",
+      "clue": "a prominent or sensational but short-lived news event",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "mission",
+      "sense": "00732520-n",
+      "clue": "a special assignment that is given to a person or group",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "client",
+      "sense": "10004189-n",
+      "clue": "someone who pays for goods or services",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "expense",
+      "sense": "13296518-n",
+      "clue": "amounts paid for goods and services that may be currently tax deductible (as opposed to capital expenditures)",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "holder",
+      "sense": "03530634-n",
+      "clue": "a holding device",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "resist",
+      "sense": "01118334-v",
+      "clue": "withstand the force of something",
+      "path": "OEWN/src/yaml/verb.competition.yaml"
+    },
+    {
+      "word": "tide",
+      "sense": "07417119-n",
+      "clue": "the periodic rise and fall of the sea level under the gravitational pull of the moon",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "valuable",
+      "sense": "13392203-n",
+      "clue": "something of value",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "abandon",
+      "sense": "02232813-v",
+      "clue": "forsake, leave behind",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "charter",
+      "sense": "06483408-n",
+      "clue": "a document incorporating an institution and specifying its rights; includes the articles of incorporation and the certificate of incorporation",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "passive",
+      "sense": "13825643-n",
+      "clue": "the voice used to indicate that the grammatical subject of the verb is the recipient (not the source) of the action denoted by the verb",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "reserve",
+      "sense": "13389225-n",
+      "clue": "something kept back or saved for future use or a special purpose",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "thirteen",
+      "sense": "13769339-n",
+      "clue": "the cardinal number that is the sum of twelve and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "unusual",
+      "sense": "00492026-a",
+      "clue": "not usual or common or ordinary",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "moderate",
+      "sense": "00199085-v",
+      "clue": "make less fast or intense",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "sixteen",
+      "sense": "13769746-n",
+      "clue": "the cardinal number that is the sum of fifteen and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "stroke",
+      "sense": "00566339-n",
+      "clue": "(sports) the act of swinging or striking at a ball with a club or racket or bat or cue or hand",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "timid",
+      "sense": "00252675-a",
+      "clue": "showing fear and lack of confidence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "hostile",
+      "sense": "01247284-a",
+      "clue": "characterized by enmity or ill will",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "sixty",
+      "sense": "13771918-n",
+      "clue": "the cardinal number that is the product of ten and six",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "compare",
+      "sense": "00654571-v",
+      "clue": "examine and note the similarities or differences of",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "consist",
+      "sense": "02639437-v",
+      "clue": "be composed of",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "content",
+      "sense": "00591490-a",
+      "clue": "satisfied or showing satisfaction with things as they are",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "fourteen",
+      "sense": "13769488-n",
+      "clue": "the cardinal number that is the sum of thirteen and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "lofty",
+      "sense": "01208145-s",
+      "clue": "of imposing height; especially standing out above others",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "uncommon",
+      "sense": "00489640-a",
+      "clue": "not common or ordinarily encountered; unusually great in amount or remarkable in character or kind",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "release",
+      "sense": "00096322-n",
+      "clue": "the act of liberating someone or something",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "probable",
+      "sense": "01416084-a",
+      "clue": "likely but not certain to be or become true or real",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "irony",
+      "sense": "04722351-n",
+      "clue": "incongruity between what might be expected and what actually occurs",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "kingdom",
+      "sense": "08608825-n",
+      "clue": "a country with a king as head of state",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "oath",
+      "sense": "07241501-n",
+      "clue": "a solemn promise, usually invoking a divine witness, regarding your future acts or behavior",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "solitary",
+      "sense": "02258174-s",
+      "clue": "characterized by or preferring solitude",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "agent",
+      "sense": "09796794-n",
+      "clue": "a representative who acts on behalf of other persons or organizations",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "backward",
+      "sense": "00202946-a",
+      "clue": "directed or facing toward the back or rear",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "bar",
+      "sense": "02791712-n",
+      "clue": "a rigid piece of metal or wood; usually used as a fastening or obstruction or weapon",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "deposit",
+      "sense": "13370849-n",
+      "clue": "a partial payment made at the time of purchase; the balance to be paid later",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "propose",
+      "sense": "00708009-v",
+      "clue": "present for consideration, examination, criticism, etc.",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "roar",
+      "sense": "07406880-n",
+      "clue": "the sound made by a lion",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "circular",
+      "sense": "00679539-s",
+      "clue": "describing a circle; moving in a circle",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "collect",
+      "sense": "02309962-v",
+      "clue": "get or gather together",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "dim",
+      "sense": "00276156-s",
+      "clue": "lacking in light; not bright or harsh",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eighteen",
+      "sense": "13770005-n",
+      "clue": "the cardinal number that is the sum of seventeen and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "gradual",
+      "sense": "01146289-a",
+      "clue": "proceeding in small stages",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "nowhere",
+      "sense": "00025873-r",
+      "clue": "not anywhere; in or at or to no place",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "slip",
+      "sense": "00074648-n",
+      "clue": "a minor inadvertent mistake usually observed in speech or writing or in small accidents or memory lapses etc.",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "stake",
+      "sense": "04305903-n",
+      "clue": "a strong wooden or metal post with a point at one end so it can be driven into the ground",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "wise",
+      "sense": "01904789-s",
+      "clue": "marked by the exercise of good judgment or common sense in practical matters",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "audible",
+      "sense": "00175025-a",
+      "clue": "heard or perceptible by the ear",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "adoption",
+      "sense": "00181262-n",
+      "clue": "the act of accepting with approval; favorable reception",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "monarch",
+      "sense": "10648006-n",
+      "clue": "a nation's ruler or head of state usually by hereditary right",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "eighth",
+      "sense": "13869813-n",
+      "clue": "position eight in a countable series of things",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "eighty",
+      "sense": "13772304-n",
+      "clue": "the cardinal number that is the product of ten and eight",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "eleven",
+      "sense": "13768812-n",
+      "clue": "the cardinal number that is the sum of ten and one",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "monarchy",
+      "sense": "08380739-n",
+      "clue": "an autocracy governed by a monarch who usually inherits the authority",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "odour",
+      "sense": "04987257-n",
+      "clue": "any property detected by the olfactory system",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "plea",
+      "sense": "07202298-n",
+      "clue": "a humble request for help from someone in authority",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "seventy",
+      "sense": "13772034-n",
+      "clue": "the cardinal number that is the product of ten and seven",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "advise",
+      "sense": "00874568-v",
+      "clue": "give advice to",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "civilian",
+      "sense": "09944200-n",
+      "clue": "a nonmilitary citizen",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "display",
+      "sense": "03215661-n",
+      "clue": "a visual representation of something",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "doubtful",
+      "sense": "00338911-s",
+      "clue": "fraught with uncertainty or doubt",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "downward",
+      "sense": "02495926-s",
+      "clue": "extending or moving from a higher to a lower place",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "scandal",
+      "sense": "07238471-n",
+      "clue": "disgraceful gossip about the private lives of other people",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "seventh",
+      "sense": "13869695-n",
+      "clue": "position seven in a countable series of things",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "sob",
+      "sense": "00870347-n",
+      "clue": "convulsive gasp made while weeping",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "tenth",
+      "sense": "13870055-n",
+      "clue": "position ten in a countable series of things",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "toxic",
+      "sense": "02458503-a",
+      "clue": "of or relating to or caused by a toxin or poison",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "van",
+      "sense": "08482569-n",
+      "clue": "any creative group active in the innovation and application of new concepts and techniques in a given field (especially in the arts)",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "caution",
+      "sense": "04671415-n",
+      "clue": "the trait of being cautious; being attentive to possible danger",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "fright",
+      "sense": "01783082-v",
+      "clue": "cause fear in",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "upward",
+      "sense": "02495166-s",
+      "clue": "extending or moving toward a higher place",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "boil",
+      "sense": "14206692-n",
+      "clue": "a painful sore with a hard core filled with pus",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "heap",
+      "sense": "02927938-n",
+      "clue": "a car that is old and unreliable",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "petty",
+      "sense": "00785737-n",
+      "clue": "larceny of property having a value less than some amount (the amount varies by locale)",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "soda",
+      "sense": "15069411-n",
+      "clue": "a sodium salt of carbonic acid; used in making soap powders and glass and paper",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "truce",
+      "sense": "13994359-n",
+      "clue": "a state of peace agreed to between opponents so they can discuss peace terms",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "venture",
+      "sense": "13363707-n",
+      "clue": "an investment that is very risky but could yield great profits",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "derive",
+      "sense": "00252677-v",
+      "clue": "obtain from a particular source",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "expose",
+      "sense": "07230228-n",
+      "clue": "the exposure of an impostor or a fraud",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "railroad",
+      "sense": "04055187-n",
+      "clue": "a line of track providing a runway for wheels",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "skillful",
+      "sense": "01844650-s",
+      "clue": "done with delicacy and skill",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "thrill",
+      "sense": "07543858-n",
+      "clue": "the swift release of a store of affective force",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "ultimate",
+      "sense": "04736257-n",
+      "clue": "the finest or most superior quality of its kind",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "couch",
+      "sense": "00983308-v",
+      "clue": "formulate in a particular style or language",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "quest",
+      "sense": "00948466-n",
+      "clue": "the act of searching for something",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "disgust",
+      "sense": "07518499-n",
+      "clue": "strong feelings of dislike",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "downcast",
+      "sense": "00707060-s",
+      "clue": "filled with melancholy and despondency",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "enlarge",
+      "sense": "00157652-v",
+      "clue": "become larger or bigger",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "envy",
+      "sense": "07565182-n",
+      "clue": "a feeling of grudging admiration and desire to have something that is possessed by another",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "everyday",
+      "sense": "01678797-s",
+      "clue": "found in the ordinary course of events",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "exclude",
+      "sense": "02454205-v",
+      "clue": "prevent from entering; shut out",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "fund",
+      "sense": "13379722-n",
+      "clue": "a reserve of money set aside for some purpose",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "govern",
+      "sense": "02592711-v",
+      "clue": "exercise authority over; as of nations",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "hairy",
+      "sense": "00213765-a",
+      "clue": "having or covered with hair",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "handful",
+      "sense": "13789490-n",
+      "clue": "the quantity that can be held in the hand",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "knit",
+      "sense": "03630175-n",
+      "clue": "needlework created by interlacing yarn in a series of connected loops using straight eyeless needles or by machine",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "landlord",
+      "sense": "10264933-n",
+      "clue": "a landowner who leases to others",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "lid",
+      "sense": "03666666-n",
+      "clue": "a movable top or cover (hinged or separate) for closing the opening at the top of a box, chest, jar, pan, etc.",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "neglect",
+      "sense": "05714576-n",
+      "clue": "lack of attention and due care",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "oppose",
+      "sense": "00777876-v",
+      "clue": "be against; express opposition to",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "outburst",
+      "sense": "07027434-n",
+      "clue": "an unrestrained expression of emotion",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "perceive",
+      "sense": "02110960-v",
+      "clue": "to become aware of through the senses",
+      "path": "OEWN/src/yaml/verb.perception.yaml"
+    },
+    {
+      "word": "persuade",
+      "sense": "00768463-v",
+      "clue": "cause somebody to adopt a certain position, belief, or course of action; twist somebody's arm",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "prey",
+      "sense": "02155533-n",
+      "clue": "animal hunted or caught for food",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "quit",
+      "sense": "02387509-v",
+      "clue": "give up or retire from a position",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "regain",
+      "sense": "02252785-v",
+      "clue": "get or find back; recover the use of",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "remorse",
+      "sense": "07551462-n",
+      "clue": "a feeling of deep regret (usually for some misdeed)",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "resolve",
+      "sense": "00700621-v",
+      "clue": "bring to an end; settle conclusively",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "scream",
+      "sense": "07137720-n",
+      "clue": "sharp piercing cry",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "sequel",
+      "sense": "06411146-n",
+      "clue": "a part added to a book or play that continues and extends it",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "shrewd",
+      "sense": "00440649-s",
+      "clue": "marked by practical hardheaded intelligence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "simulate",
+      "sense": "01726857-v",
+      "clue": "create a representation or simulation of",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "specimen",
+      "sense": "05830599-n",
+      "clue": "an example regarded as typical of its class",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "tact",
+      "sense": "04849041-n",
+      "clue": "consideration in dealing with others and avoiding giving offense",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "thorough",
+      "sense": "00312303-s",
+      "clue": "painstakingly careful and accurate",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "transmit",
+      "sense": "02236443-v",
+      "clue": "transfer to another",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "vehicle",
+      "sense": "04531608-n",
+      "clue": "a conveyance that transports people or objects",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "villain",
+      "sense": "10773447-n",
+      "clue": "the principal bad character in a film or work of fiction",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "witty",
+      "sense": "01271304-s",
+      "clue": "combining clever conception and facetious expression",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "ambition",
+      "sense": "04843499-n",
+      "clue": "a strong drive for success",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "bargain",
+      "sense": "13274650-n",
+      "clue": "an advantageous purchase",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "bundle",
+      "sense": "02922798-n",
+      "clue": "a package of several things tied together for carrying or storing",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "convey",
+      "sense": "00930591-v",
+      "clue": "(of information) make known; pass on",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "crimson",
+      "sense": "04970765-n",
+      "clue": "a deep and vivid red color",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "deceive",
+      "sense": "02581157-v",
+      "clue": "be false to; be dishonest with",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "define",
+      "sense": "00959410-v",
+      "clue": "give a definition for the meaning of a word",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "devoid",
+      "sense": "00931219-s",
+      "clue": "completely wanting or lacking",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "diet",
+      "sense": "07576468-n",
+      "clue": "the usual food and drink consumed by an organism (person or animal)",
+      "path": "OEWN/src/yaml/noun.food.yaml"
+    },
+    {
+      "word": "dispose",
+      "sense": "02227100-v",
+      "clue": "throw or cast away",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "estimate",
+      "sense": "05811387-n",
+      "clue": "an approximate calculation of quantity or degree or worth",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "farewell",
+      "sense": "06641899-n",
+      "clue": "an acknowledgment or expression of goodwill at parting",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "gateway",
+      "sense": "03433387-n",
+      "clue": "an entrance that can be closed by a gate",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "guidance",
+      "sense": "06663446-n",
+      "clue": "something that provides direction or advice as to a decision or course of action",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "harvest",
+      "sense": "01017252-n",
+      "clue": "the gathering of a ripened crop",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "heroism",
+      "sense": "04864969-n",
+      "clue": "the qualities of a hero or heroine; exceptional or heroic courage when facing danger (especially in battle)",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "hint",
+      "sense": "07178639-n",
+      "clue": "an indirect suggestion",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "humble",
+      "sense": "01805679-v",
+      "clue": "cause to be unpretentious",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "indirect",
+      "sense": "00774552-s",
+      "clue": "having intervening factors or persons or influences",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "maturity",
+      "sense": "15177777-n",
+      "clue": "the period of time in your life after your physical growth has stopped and you are fully developed",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "mixture",
+      "sense": "08415730-n",
+      "clue": "a collection containing a variety of sorts of things",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "model",
+      "sense": "10344226-n",
+      "clue": "a person who poses for a photographer or painter or sculptor",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "modest",
+      "sense": "01543393-a",
+      "clue": "marked by simplicity; having a humble opinion of yourself",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "network",
+      "sense": "08451269-n",
+      "clue": "an interconnected system of things or people",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "obscure",
+      "sense": "02162161-v",
+      "clue": "make less visible or unclear",
+      "path": "OEWN/src/yaml/verb.perception.yaml"
+    },
+    {
+      "word": "observer",
+      "sense": "09649777-n",
+      "clue": "a person who becomes aware (of things or events) through the senses",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "output",
+      "sense": "03292089-n",
+      "clue": "final product; the things produced",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "pierce",
+      "sense": "01444980-v",
+      "clue": "cut or make a way through",
+      "path": "OEWN/src/yaml/verb.contact.yaml"
+    },
+    {
+      "word": "pioneer",
+      "sense": "10454492-n",
+      "clue": "someone who helps to open up a new line of research or technology or art",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "precise",
+      "sense": "01843460-a",
+      "clue": "sharply exact or accurate or delimited",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "pursue",
+      "sense": "02380222-v",
+      "clue": "carry out or participate in an activity; be involved in",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "readable",
+      "sense": "01408073-s",
+      "clue": "easily deciphered",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "refuge",
+      "sense": "08661508-n",
+      "clue": "a safe place",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "scratch",
+      "sense": "14310051-n",
+      "clue": "an abraded area where the skin is torn or worn off",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "sensible",
+      "sense": "01950023-a",
+      "clue": "showing reason or sound judgment",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "session",
+      "sense": "01234656-n",
+      "clue": "a meeting devoted to a particular activity",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "shrill",
+      "sense": "01217102-s",
+      "clue": "having or emitting a high-pitched and sharp tone or tones",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "slim",
+      "sense": "00994085-s",
+      "clue": "being of delicate or slender build",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "swallow",
+      "sense": "01204494-v",
+      "clue": "pass through the esophagus as part of eating or drinking",
+      "path": "OEWN/src/yaml/verb.consumption.yaml"
+    },
+    {
+      "word": "thirst",
+      "sense": "14064142-n",
+      "clue": "a physiological need to drink",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "uneven",
+      "sense": "00914441-a",
+      "clue": "not even or uniform as e.g. in shape or texture",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "urgent",
+      "sense": "00717023-s",
+      "clue": "compelling immediate action",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "vigor",
+      "sense": "05043116-n",
+      "clue": "forceful exertion",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "warmth",
+      "sense": "05733472-n",
+      "clue": "the sensation caused by heat energy",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "apology",
+      "sense": "06645870-n",
+      "clue": "an expression of regret at having caused trouble for someone",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "appetite",
+      "sense": "07500766-n",
+      "clue": "a feeling of craving something",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "buffalo",
+      "sense": "02413348-n",
+      "clue": "large shaggy-haired brown bison of North American plains",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "bustle",
+      "sense": "00556175-n",
+      "clue": "a rapid active commotion",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "clatter",
+      "sense": "07395073-n",
+      "clue": "a rattling noise (often produced by rapid movement)",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "computer",
+      "sense": "03086983-n",
+      "clue": "a machine for performing calculations automatically",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "confine",
+      "sense": "00234091-v",
+      "clue": "place limits on (extent or amount or access)",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "cordial",
+      "sense": "02541527-s",
+      "clue": "politely warm and friendly",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "cot",
+      "sense": "03136225-n",
+      "clue": "baby bed with high sides made of slats",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "courtesy",
+      "sense": "01230734-n",
+      "clue": "a courteous or respectful or considerate act",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "dread",
+      "sense": "07536913-n",
+      "clue": "fearful expectation or anticipation",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "ecstatic",
+      "sense": "01369924-s",
+      "clue": "feeling great rapture or delight",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eloquent",
+      "sense": "00151773-s",
+      "clue": "expressing yourself readily, clearly, effectively",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eminent",
+      "sense": "02347190-s",
+      "clue": "standing above others in quality or position",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "esteem",
+      "sense": "07515980-n",
+      "clue": "a feeling of delighted approval and liking",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "gleam",
+      "sense": "04961711-n",
+      "clue": "an appearance of reflected light",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "grimace",
+      "sense": "06890628-n",
+      "clue": "a contorted facial expression",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "hearty",
+      "sense": "02569298-s",
+      "clue": "providing abundant nourishment",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "hue",
+      "sense": "04982389-n",
+      "clue": "the quality of a color as determined by its dominant wavelength",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "immunity",
+      "sense": "14550366-n",
+      "clue": "the state of not being susceptible",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "leash",
+      "sense": "03658258-n",
+      "clue": "restraint consisting of a rope (or light chain) used to restrain an animal",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "lump",
+      "sense": "09330206-n",
+      "clue": "a large piece of something without definite shape",
+      "path": "OEWN/src/yaml/noun.object.yaml"
+    },
+    {
+      "word": "mask",
+      "sense": "03730526-n",
+      "clue": "a protective covering worn over the face",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "massive",
+      "sense": "01392104-s",
+      "clue": "imposing in size or bulk or solidity",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "obstacle",
+      "sense": "03845315-n",
+      "clue": "an obstruction that stands in the way (and must be removed or surmounted or circumvented)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "outlet",
+      "sense": "04556057-n",
+      "clue": "receptacle providing a place in a wiring system where current can be taken to run electrical devices",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "plot",
+      "sense": "06384937-n",
+      "clue": "the story that is told in a novel or play or movie etc.",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "romance",
+      "sense": "06382890-n",
+      "clue": "a story dealing with love",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "strategy",
+      "sense": "05913942-n",
+      "clue": "an elaborate and systematic plan of action",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "stubborn",
+      "sense": "02334687-a",
+      "clue": "tenaciously unwilling or marked by tenacious unwillingness to yield",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "surround",
+      "sense": "01469999-v",
+      "clue": "extend on all sides of simultaneously; encircle",
+      "path": "OEWN/src/yaml/verb.contact.yaml"
+    },
+    {
+      "word": "trip",
+      "sense": "00309196-n",
+      "clue": "a journey for some purpose (usually including the return)",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "vent",
+      "sense": "04533536-n",
+      "clue": "a hole for the escape of gas or air",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "vision",
+      "sense": "05662207-n",
+      "clue": "the ability to see; the visual faculty",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "abstract",
+      "sense": "06480622-n",
+      "clue": "a sketchy summary of the main points of an argument or theory",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "agency",
+      "sense": "08073958-n",
+      "clue": "a business or organization that provides a particular service, especially the mediation of transactions between two parties",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "appendix",
+      "sense": "06410980-n",
+      "clue": "supplementary material that is collected and appended at the back of a book",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "avert",
+      "sense": "02458770-v",
+      "clue": "prevent the occurrence of; prevent from happening; to protect from or to keep away anything undesirable; to ward off",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "awe",
+      "sense": "07525423-n",
+      "clue": "an overwhelming feeling of wonder or admiration",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "commence",
+      "sense": "00349400-v",
+      "clue": "set in motion, cause to start",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "crew",
+      "sense": "08290088-n",
+      "clue": "the men and women who man a vehicle (ship, aircraft, etc.)",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "delicacy",
+      "sense": "04820315-n",
+      "clue": "the quality of being beautiful and delicate in appearance",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "doll",
+      "sense": "03223838-n",
+      "clue": "a small replica of a person; used as a toy",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "downhill",
+      "sense": "09292378-n",
+      "clue": "the downward slope of a hill",
+      "path": "OEWN/src/yaml/noun.object.yaml"
+    },
+    {
+      "word": "enact",
+      "sense": "01726324-v",
+      "clue": "act out; represent or perform as if in a play",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "episode",
+      "sense": "06634278-n",
+      "clue": "a part of a broadcast serial",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "fatigue",
+      "sense": "14039832-n",
+      "clue": "temporary loss of strength and energy resulting from hard physical or mental work",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "flee",
+      "sense": "02079709-v",
+      "clue": "run away quickly",
+      "path": "OEWN/src/yaml/verb.motion.yaml"
+    },
+    {
+      "word": "forbid",
+      "sense": "00797525-v",
+      "clue": "command against",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "gallery",
+      "sense": "03416968-n",
+      "clue": "a room or series of rooms where works of art are exhibited",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "graceful",
+      "sense": "01142852-a",
+      "clue": "characterized by beauty of movement, style, form, or execution",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "groan",
+      "sense": "07141091-n",
+      "clue": "an utterance expressing pain or disapproval",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "grudge",
+      "sense": "07565002-n",
+      "clue": "a resentment strong enough to justify retaliation",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "identity",
+      "sense": "04625427-n",
+      "clue": "the distinct personality of an individual regarded as a persisting entity",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "inherent",
+      "sense": "01351376-s",
+      "clue": "existing as an essential constituent or characteristic",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "inspect",
+      "sense": "02169987-v",
+      "clue": "look over carefully",
+      "path": "OEWN/src/yaml/verb.perception.yaml"
+    },
+    {
+      "word": "intrigue",
+      "sense": "02684649-v",
+      "clue": "cause to be interested or curious",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "ironic",
+      "sense": "01269202-s",
+      "clue": "humorously sarcastic or mocking",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "job",
+      "sense": "00583425-n",
+      "clue": "the principal activity in your life that you do to earn money",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "lace",
+      "sense": "03636736-n",
+      "clue": "a cord that is drawn through eyelets or around hooks in order to draw together two edges (as of a shoe or garment)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "lap",
+      "sense": "05570228-n",
+      "clue": "the upper side of the thighs of a seated person",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "mineral",
+      "sense": "14686753-n",
+      "clue": "solid homogeneous inorganic substances occurring in nature having a definite chemical composition",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "monster",
+      "sense": "09515097-n",
+      "clue": "an imaginary creature usually having various human and animal parts",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "napkin",
+      "sense": "03813077-n",
+      "clue": "a small piece of table linen that is used to wipe the mouth and to cover the lap in order to protect clothing",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "oval",
+      "sense": "02053619-s",
+      "clue": "rounded like an egg",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "paste",
+      "sense": "14729127-n",
+      "clue": "an adhesive made from water and flour or starch; used on paper and paperboard",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "pinch",
+      "sense": "13796315-n",
+      "clue": "a slight but appreciable amount",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "rail",
+      "sense": "04054513-n",
+      "clue": "a barrier consisting of a horizontal bar and supports",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "rein",
+      "sense": "04079663-n",
+      "clue": "one of a pair of long straps (usually connected to the bit or the headpiece) used to control a horse",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "resource",
+      "sense": "13352793-n",
+      "clue": "available source of wealth; a new or reserve supply that can be drawn upon when needed",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "resume",
+      "sense": "06480074-n",
+      "clue": "a summary of your academic and work history",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "sausage",
+      "sense": "07691372-n",
+      "clue": "highly seasoned minced meat stuffed in casings",
+      "path": "OEWN/src/yaml/noun.food.yaml"
+    },
+    {
+      "word": "stitch",
+      "sense": "04328376-n",
+      "clue": "a link or loop or knot made by an implement in knitting, crocheting, embroidery, or sewing",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "subside",
+      "sense": "00233328-v",
+      "clue": "wear off or die down",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "sway",
+      "sense": "01879288-v",
+      "clue": "move back and forth or sideways",
+      "path": "OEWN/src/yaml/verb.motion.yaml"
+    },
+    {
+      "word": "tint",
+      "sense": "04966407-n",
+      "clue": "a quality of a given color that differs slightly from another color",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "token",
+      "sense": "04455632-n",
+      "clue": "a metal or plastic disk that can be redeemed or used in designated slot machines",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "topic",
+      "sense": "05822417-n",
+      "clue": "some situation or event that is thought about",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "vivid",
+      "sense": "01947643-s",
+      "clue": "evoking lifelike images within the mind",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "watery",
+      "sense": "02562029-s",
+      "clue": "filled with water",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "wink",
+      "sense": "06891984-n",
+      "clue": "closing one eye quickly as a signal",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "acre",
+      "sense": "13635023-n",
+      "clue": "a unit of area (4840 square yards) used in English-speaking countries",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "brisk",
+      "sense": "00877534-s",
+      "clue": "quick and energetic",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "charcoal",
+      "sense": "14709457-n",
+      "clue": "a carbonaceous material obtained by heating wood or other organic matter in the absence of air",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "comment",
+      "sense": "06775422-n",
+      "clue": "a written explanation or criticism or illustration that is added to a book or other textual material",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "convert",
+      "sense": "00381684-v",
+      "clue": "change from one system to another or to a new plan or policy",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "counsel",
+      "sense": "06663446-n",
+      "clue": "something that provides direction or advice as to a decision or course of action",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "descend",
+      "sense": "00342819-v",
+      "clue": "come as if by falling",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "dew",
+      "sense": "14858302-n",
+      "clue": "water that has condensed on a cool surface overnight from water vapor in the air",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "disguise",
+      "sense": "03211439-n",
+      "clue": "any attire that modifies the appearance in order to conceal the wearer's identity",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "donation",
+      "sense": "13291061-n",
+      "clue": "a voluntary gift (as of money or service or ideas) made to some worthwhile cause",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "dramatic",
+      "sense": "00798380-a",
+      "clue": "suitable to or characteristic of drama",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "entity",
+      "sense": "00001740-n",
+      "clue": "that which is perceived or known or inferred to have its own distinct existence (living or nonliving)",
+      "path": "OEWN/src/yaml/noun.Tops.yaml"
+    },
+    {
+      "word": "era",
+      "sense": "15273375-n",
+      "clue": "a period marked by distinctive character or reckoned from a fixed point or event",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "format",
+      "sense": "06649331-n",
+      "clue": "the organization of information according to preset specifications (usually for computer processing)",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "frighten",
+      "sense": "01783082-v",
+      "clue": "cause fear in",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "glitter",
+      "sense": "04960121-n",
+      "clue": "the quality of shining with a bright reflected light",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "hasten",
+      "sense": "00460453-v",
+      "clue": "act at high speed",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "heir",
+      "sense": "10188177-n",
+      "clue": "a person who is entitled by law or by the terms of a will to inherit the estate of another",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "liquid",
+      "sense": "14504004-n",
+      "clue": "the state in which a substance exhibits a characteristic readiness to flow with little or no tendency to disperse and relatively high incompressibility",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "misty",
+      "sense": "00463642-s",
+      "clue": "filled or abounding with fog or mist",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "moisture",
+      "sense": "14559033-n",
+      "clue": "wetness caused by water",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "momentum",
+      "sense": "05036303-n",
+      "clue": "the product of a body's mass and its velocity",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "noisy",
+      "sense": "01926330-a",
+      "clue": "full of or characterized by loud and nonmusical sounds",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "outlook",
+      "sense": "06205574-n",
+      "clue": "a habitual or characteristic mental attitude that determines how you will interpret and respond to situations",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "porridge",
+      "sense": "07890756-n",
+      "clue": "soft food made by boiling oatmeal or other meal or legumes in water or milk until thick",
+      "path": "OEWN/src/yaml/noun.food.yaml"
+    },
+    {
+      "word": "reassure",
+      "sense": "01021817-v",
+      "clue": "give reassurance to; give or restore confidence in; cause to feel sure or certain",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "rejoice",
+      "sense": "01817851-v",
+      "clue": "feel happiness or joy",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "renewal",
+      "sense": "01251399-n",
+      "clue": "the act of renewing",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "repay",
+      "sense": "02349377-v",
+      "clue": "act or give recompense in recognition of someone's behavior or actions",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "rod",
+      "sense": "04107268-n",
+      "clue": "a long thin implement made of metal or wood",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "rumor",
+      "sense": "07238110-n",
+      "clue": "gossip (usually a mixture of truth and untruth) passed around by word of mouth",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "salesman",
+      "sense": "10568094-n",
+      "clue": "a man salesperson",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "shudder",
+      "sense": "00014194-v",
+      "clue": "shake, as from cold",
+      "path": "OEWN/src/yaml/verb.body.yaml"
+    },
+    {
+      "word": "sturdy",
+      "sense": "02046401-s",
+      "clue": "having rugged physical strength; inured to fatigue or hardships",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "textile",
+      "sense": "03136209-a",
+      "clue": "of or relating to fabrics or fabric making",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "thud",
+      "sense": "07411545-n",
+      "clue": "a heavy dull sound (as made by impact of heavy objects)",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "tropical",
+      "sense": "02452975-s",
+      "clue": "relating to or situated in or characteristic of the tropics (the region on either side of the equator)",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unfair",
+      "sense": "00960366-a",
+      "clue": "not fair; marked by injustice or partiality or deception",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "usage",
+      "sense": "00948944-n",
+      "clue": "the act of using",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "vacancy",
+      "sense": "14479414-n",
+      "clue": "being unoccupied",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "vacant",
+      "sense": "01091666-s",
+      "clue": "without an occupant or incumbent",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "version",
+      "sense": "07188236-n",
+      "clue": "an interpretation of a matter from a particular viewpoint",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "abolish",
+      "sense": "02432181-v",
+      "clue": "do away with",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "abrupt",
+      "sense": "02301854-s",
+      "clue": "marked by sudden changes in subject and sharp transitions",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "adequate",
+      "sense": "00051265-a",
+      "clue": "having the requisite qualities or resources to meet a task",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "ample",
+      "sense": "00106545-a",
+      "clue": "more than enough in size or scope or capacity",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "blissful",
+      "sense": "01152400-s",
+      "clue": "completely happy and contented",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "blonde",
+      "sense": "04973194-n",
+      "clue": "a light grayish yellow to near white",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "blush",
+      "sense": "14074353-n",
+      "clue": "a rosy color (especially in the cheeks) taken as a sign of good health",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "brittle",
+      "sense": "07615354-n",
+      "clue": "caramelized sugar cooled in thin sheets",
+      "path": "OEWN/src/yaml/noun.food.yaml"
+    },
+    {
+      "word": "bushy",
+      "sense": "00616598-s",
+      "clue": "resembling a bush in being thickly branched and spreading",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "casual",
+      "sense": "00547966-s",
+      "clue": "marked by blithe unconcern",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "category",
+      "sense": "08014145-n",
+      "clue": "a collection of things sharing a common attribute",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "champion",
+      "sense": "09926157-n",
+      "clue": "someone who has won first place in a competition",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "chat",
+      "sense": "07149558-n",
+      "clue": "an informal conversation",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "compel",
+      "sense": "02512195-v",
+      "clue": "force somebody to do something",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "conclude",
+      "sense": "00636134-v",
+      "clue": "decide by reasoning; draw or come to a conclusion",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "cork",
+      "sense": "03113504-n",
+      "clue": "the plug in the mouth of a bottle (especially a wine bottle)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "cowboy",
+      "sense": "09992476-n",
+      "clue": "someone who is reckless or irresponsible (especially in driving vehicles)",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "creak",
+      "sense": "07396464-n",
+      "clue": "a squeaking sound",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "dash",
+      "sense": "04820120-n",
+      "clue": "distinctive and stylish elegance",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "decent",
+      "sense": "02000490-s",
+      "clue": "socially or conventionally correct; refined or virtuous",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "delegate",
+      "sense": "10020380-n",
+      "clue": "a person appointed or elected to represent others",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "devise",
+      "sense": "13437414-n",
+      "clue": "a will disposing of real property",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "dislike",
+      "sense": "06210476-n",
+      "clue": "an inclination to withhold approval from some person or group",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "ditch",
+      "sense": "03218956-n",
+      "clue": "a long narrow excavation in the earth",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "elegant",
+      "sense": "00852781-a",
+      "clue": "refined and tasteful in appearance or behavior or style",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "erratic",
+      "sense": "00346106-s",
+      "clue": "liable to sudden unpredictable change",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eternity",
+      "sense": "15268787-n",
+      "clue": "time without end",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "facial",
+      "sense": "00667024-n",
+      "clue": "care for the face that usually involves cleansing and massage and the application of cosmetic creams",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "flora",
+      "sense": "08453769-n",
+      "clue": "all the plant life in a particular region or period",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "foresee",
+      "sense": "00722732-v",
+      "clue": "realize beforehand",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "greet",
+      "sense": "00720831-v",
+      "clue": "react to in a certain way",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "identify",
+      "sense": "00620568-v",
+      "clue": "recognize as being; establish the identity of someone or something",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "illegal",
+      "sense": "01404858-a",
+      "clue": "prohibited by law or by official or accepted rules",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "invite",
+      "sense": "07201321-n",
+      "clue": "a colloquial expression for invitation",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "mail",
+      "sense": "06286287-n",
+      "clue": "the bags of letters and packages that are transported by the postal service",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "mane",
+      "sense": "01902387-n",
+      "clue": "long coarse hair growing from the crest of the animal's neck",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "musical",
+      "sense": "07032286-n",
+      "clue": "a play or film whose action and dialogue is interspersed with singing and dancing",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "novelty",
+      "sense": "04807845-n",
+      "clue": "originality by virtue of being refreshingly novel",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "outward",
+      "sense": "00953896-a",
+      "clue": "relating to physical reality rather than with thoughts or the mind",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "plow",
+      "sense": "03973894-n",
+      "clue": "a farm tool having one or more heavy blades to break the soil and cut a furrow prior to sowing",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "prestige",
+      "sense": "14459275-n",
+      "clue": "a high standing achieved through success or influence or wealth etc.",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "raft",
+      "sense": "04052477-n",
+      "clue": "a flat float (usually made of logs or planks) that can be used for transport or as a platform for swimmers",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "refer",
+      "sense": "02681865-v",
+      "clue": "be relevant to",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "respond",
+      "sense": "00719282-v",
+      "clue": "show a response or a reaction to something",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "selfish",
+      "sense": "02105605-a",
+      "clue": "concerned chiefly or only with yourself and your advantage to the exclusion of others",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "sensory",
+      "sense": "00334509-s",
+      "clue": "of a nerve fiber or impulse originating outside and passing toward the central nervous system",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "shabby",
+      "sense": "02593481-s",
+      "clue": "showing signs of wear and tear",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "shiny",
+      "sense": "00282523-s",
+      "clue": "reflecting light",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "speedy",
+      "sense": "00983053-s",
+      "clue": "characterized by speed; moving with or capable of moving with high speed",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "tragedy",
+      "sense": "07030062-n",
+      "clue": "drama in which the protagonist is overcome by some superior force or circumstance; excites terror or pity",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "tragic",
+      "sense": "01366069-s",
+      "clue": "very sad; especially involving grief or death or destruction",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unwell",
+      "sense": "02553095-s",
+      "clue": "somewhat ill or prone to illness",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "warranty",
+      "sense": "06698201-n",
+      "clue": "a written assurance that some product or service will be provided or will meet certain specifications",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "accuracy",
+      "sense": "04810156-n",
+      "clue": "the quality of being near to the true value",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "adhere",
+      "sense": "02724053-v",
+      "clue": "be compatible or in accordance with",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "appoint",
+      "sense": "02401347-v",
+      "clue": "create and charge with a task or function",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "assemble",
+      "sense": "01660471-v",
+      "clue": "create by putting components or members together",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "assert",
+      "sense": "01018787-v",
+      "clue": "state categorically",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "behavior",
+      "sense": "14031827-n",
+      "clue": "the action or reaction of something (as a machine or substance) under specified circumstances",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "bonnet",
+      "sense": "02873198-n",
+      "clue": "a hat tied under the chin",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "bulky",
+      "sense": "01387372-s",
+      "clue": "of large size for its weight",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "choir",
+      "sense": "08205568-n",
+      "clue": "a chorus that sings as part of a religious ceremony",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "clumsy",
+      "sense": "01144412-s",
+      "clue": "lacking grace in movement or posture",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "density",
+      "sense": "04948630-n",
+      "clue": "the amount per unit size",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "distrust",
+      "sense": "05706756-n",
+      "clue": "doubt about someone's honesty",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "dominant",
+      "sense": "06871316-n",
+      "clue": "(music) the fifth note of the diatonic scale",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "dwell",
+      "sense": "00706015-v",
+      "clue": "think moodily or anxiously about something",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "emerge",
+      "sense": "00424924-v",
+      "clue": "come out into view, as from concealment",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "employee",
+      "sense": "10073616-n",
+      "clue": "a worker who is hired to perform a job",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "endanger",
+      "sense": "02702962-v",
+      "clue": "pose a threat to; present a danger to",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "exert",
+      "sense": "02209346-v",
+      "clue": "have and exercise",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "expanse",
+      "sense": "05135224-n",
+      "clue": "a wide scope",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "extract",
+      "sense": "14872955-n",
+      "clue": "a solution obtained by steeping or soaking a substance (usually in water)",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "fiery",
+      "sense": "01252042-s",
+      "clue": "like or suggestive of fire",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "fist",
+      "sense": "05572697-n",
+      "clue": "a hand with the fingers clenched in the palm (as for hitting)",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "grandson",
+      "sense": "10162819-n",
+      "clue": "a male grandchild",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "greasy",
+      "sense": "00995782-s",
+      "clue": "containing an unusual amount of grease or oil",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "grin",
+      "sense": "00029018-v",
+      "clue": "to draw back the lips and reveal the teeth, in a smile, grimace, or snarl",
+      "path": "OEWN/src/yaml/verb.body.yaml"
+    },
+    {
+      "word": "hardy",
+      "sense": "02046401-s",
+      "clue": "having rugged physical strength; inured to fatigue or hardships",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "harp",
+      "sense": "03500695-n",
+      "clue": "a pair of curved vertical supports for a lampshade",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "helpful",
+      "sense": "01199079-a",
+      "clue": "providing assistance or serving a useful function",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "impose",
+      "sense": "02566249-v",
+      "clue": "compel to behave in a certain way",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "insight",
+      "sense": "05718303-n",
+      "clue": "clear or deep perception of a situation",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "inspire",
+      "sense": "01816687-v",
+      "clue": "heighten or intensify",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "inward",
+      "sense": "00954437-a",
+      "clue": "relating to or existing in the mind or thoughts",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "journal",
+      "sense": "06413674-n",
+      "clue": "a daily written record of (usually personal) experiences and observations",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "leakage",
+      "sense": "07451261-n",
+      "clue": "the discharge of a fluid from some container",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "location",
+      "sense": "00027365-n",
+      "clue": "a point or extent in space; a point or extent in space",
+      "path": "OEWN/src/yaml/noun.Tops.yaml"
+    },
+    {
+      "word": "meek",
+      "sense": "01899577-s",
+      "clue": "humble in spirit or manner; suggesting retiring mildness or even cowed submissiveness",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "modesty",
+      "sense": "04908124-n",
+      "clue": "freedom from vanity or conceit",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "nap",
+      "sense": "15298612-n",
+      "clue": "a period of time spent sleeping",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "nod",
+      "sense": "07289021-n",
+      "clue": "a sign of assent or salutation or command",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "patrol",
+      "sense": "08233097-n",
+      "clue": "a detachment used for security or reconnaissance",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "pretend",
+      "sense": "00756843-n",
+      "clue": "the enactment of a pretense",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "rational",
+      "sense": "13752579-n",
+      "clue": "an integer or a fraction",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "reckon",
+      "sense": "00633399-v",
+      "clue": "expect, believe, or suppose",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "reflex",
+      "sense": "00865191-n",
+      "clue": "an automatic instinctive unlearned reaction to a stimulus",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "rotten",
+      "sense": "02283641-s",
+      "clue": "damaged by decay; hence unsound and useless",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "shield",
+      "sense": "04199901-n",
+      "clue": "a protective covering or structure",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "shiver",
+      "sense": "00869661-n",
+      "clue": "a reflex motion caused by cold or fear or excitement",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "snatch",
+      "sense": "07022158-n",
+      "clue": "a small fragment",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "software",
+      "sense": "06578068-n",
+      "clue": "(computer science) written programs or procedures or rules and associated documentation pertaining to the operation of a computer system and that are stored in read/write memory",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "starry",
+      "sense": "02307118-a",
+      "clue": "abounding with or resembling stars",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "stormy",
+      "sense": "00304526-a",
+      "clue": "(especially of weather) affected or characterized by storms or commotion",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "sublime",
+      "sense": "00366463-v",
+      "clue": "vaporize and then condense right back again",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "superb",
+      "sense": "02350714-s",
+      "clue": "of surpassing excellence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unaware",
+      "sense": "00193091-a",
+      "clue": "(often followed by ‘of’) not aware",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "upright",
+      "sense": "04522424-n",
+      "clue": "a vertical structural member as a post or stake",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "user",
+      "sense": "10761247-n",
+      "clue": "a person who makes use of a thing; someone who uses or employs something",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "vanish",
+      "sense": "00427911-v",
+      "clue": "get lost, as without warning or explanation",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "veranda",
+      "sense": "04534943-n",
+      "clue": "a porch along the outside of a building (sometimes partly enclosed)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "verse",
+      "sense": "06393492-n",
+      "clue": "a piece of poetry",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "villa",
+      "sense": "04542819-n",
+      "clue": "detached or semidetached suburban house",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "admire",
+      "sense": "01831800-v",
+      "clue": "feel admiration for",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "agility",
+      "sense": "05011015-n",
+      "clue": "the gracefulness of a person or animal that is quick and nimble",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "allusion",
+      "sense": "06779335-n",
+      "clue": "passing reference or indirect mention",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "applause",
+      "sense": "06704734-n",
+      "clue": "a demonstration of approval by clapping the hands together",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "artistic",
+      "sense": "03002630-a",
+      "clue": "relating to or characteristic of art or artists",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "attach",
+      "sense": "02543752-v",
+      "clue": "create social or emotional ties",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "autonomy",
+      "sense": "14024516-n",
+      "clue": "personal independence",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "banquet",
+      "sense": "07593658-n",
+      "clue": "a meal that is well prepared and greatly enjoyed",
+      "path": "OEWN/src/yaml/noun.food.yaml"
+    },
+    {
+      "word": "barefoot",
+      "sense": "02164101-s",
+      "clue": "without shoes",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "boxer",
+      "sense": "09889614-n",
+      "clue": "someone who fights with their fists for sport",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "bye",
+      "sense": "07191150-n",
+      "clue": "an automatic advance to the next round in a tournament without playing an opponent",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "chairman",
+      "sense": "83179919-n",
+      "clue": "the male officer who presides at the meetings of an organization",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "charity",
+      "sense": "08423576-n",
+      "clue": "a foundation created to promote the public good (not for assistance to any particular individuals)",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "concept",
+      "sense": "05844071-n",
+      "clue": "an abstract or general idea inferred or derived from specific instances",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "converse",
+      "sense": "06764456-n",
+      "clue": "a proposition obtained by conversion",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "dad",
+      "sense": "10007601-n",
+      "clue": "an informal term for a father; probably derived from baby talk",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "denial",
+      "sense": "07219061-n",
+      "clue": "the act of refusing to comply (as with a request)",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "denote",
+      "sense": "00934123-v",
+      "clue": "be a sign or indication of",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "deserve",
+      "sense": "02652462-v",
+      "clue": "be worthy or deserving",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "diligent",
+      "sense": "01740371-s",
+      "clue": "quietly and steadily persevering especially in detail or exactness",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "disclose",
+      "sense": "02142175-v",
+      "clue": "reveal to view as by removing a cover",
+      "path": "OEWN/src/yaml/verb.perception.yaml"
+    },
+    {
+      "word": "discord",
+      "sense": "14002549-n",
+      "clue": "lack of agreement or harmony",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "dispense",
+      "sense": "02299397-v",
+      "clue": "administer or bestow, as in small portions",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "eligible",
+      "sense": "00854923-a",
+      "clue": "qualified for or allowed or worthy of being chosen",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "errand",
+      "sense": "00733245-n",
+      "clue": "a short trip that is taken in the performance of a necessary task or mission",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "eyelid",
+      "sense": "05321347-n",
+      "clue": "either of two folds of skin that can be moved to cover or open the eye",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "fairy",
+      "sense": "09563541-n",
+      "clue": "a small being, human in form, playful and having magical powers",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "fearful",
+      "sense": "00080075-s",
+      "clue": "experiencing or showing fear",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "feasible",
+      "sense": "01828067-s",
+      "clue": "capable of being done with means at hand and circumstances as they are",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "flatter",
+      "sense": "00881748-v",
+      "clue": "praise somewhat dishonestly",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "frosty",
+      "sense": "01261336-s",
+      "clue": "devoid of warmth and cordiality; expressive of unfriendliness or disdain",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "genial",
+      "sense": "01078866-s",
+      "clue": "diffusing warmth and friendliness",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "grieve",
+      "sense": "01801593-v",
+      "clue": "cause to feel sorrow",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "hardship",
+      "sense": "14499245-n",
+      "clue": "a state of misfortune or affliction",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "hasty",
+      "sense": "01273814-s",
+      "clue": "excessively quick",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "header",
+      "sense": "06355341-n",
+      "clue": "a line of text serving to indicate what the passage below it is about",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "hound",
+      "sense": "02090203-n",
+      "clue": "any of several breeds of dog used for hunting typically having large drooping ears",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "imitate",
+      "sense": "01746767-v",
+      "clue": "reproduce someone's behavior or looks",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "imminent",
+      "sense": "00450348-s",
+      "clue": "close in time; about to occur",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "inherit",
+      "sense": "02320505-v",
+      "clue": "obtain from someone after their death",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "inland",
+      "sense": "00465817-a",
+      "clue": "situated away from an area's coast or border",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "kitten",
+      "sense": "02125600-n",
+      "clue": "young domestic cat",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "knapsack",
+      "sense": "02772753-n",
+      "clue": "a bag carried by a strap on your back or shoulder",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "mastery",
+      "sense": "05649804-n",
+      "clue": "great skillfulness and knowledge of some subject or activity",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "nest",
+      "sense": "09392066-n",
+      "clue": "a structure in which animals lay eggs or give birth to their young",
+      "path": "OEWN/src/yaml/noun.object.yaml"
+    },
+    {
+      "word": "ninety",
+      "sense": "13772437-n",
+      "clue": "the cardinal number that is the product of ten and nine",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "organize",
+      "sense": "02437377-v",
+      "clue": "cause to be structured or ordered or operating according to some principle or idea",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "patent",
+      "sense": "06513132-n",
+      "clue": "a document granting an inventor sole rights to an invention",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "paternal",
+      "sense": "02770376-a",
+      "clue": "belonging to or inherited from one's father",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "pattern",
+      "sense": "03183448-n",
+      "clue": "a decorative or artistic work",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "peril",
+      "sense": "14567154-n",
+      "clue": "a state of danger involving risk",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "plait",
+      "sense": "05266995-n",
+      "clue": "a hairdo formed by braiding or twisting the hair",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "precede",
+      "sense": "02718318-v",
+      "clue": "be earlier in time; go back further",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "ranch",
+      "sense": "04059554-n",
+      "clue": "farm consisting of a large tract of land along with facilities needed to raise livestock (especially cattle)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "regional",
+      "sense": "02883162-a",
+      "clue": "characteristic of a region",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "register",
+      "sense": "06519032-n",
+      "clue": "an official written record of names or events or transactions",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "resident",
+      "sense": "10543112-n",
+      "clue": "someone who lives at a particular place for a prolonged period or who was born there",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "reunion",
+      "sense": "08495382-n",
+      "clue": "a party of former associates who have come together again",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "revival",
+      "sense": "01049262-n",
+      "clue": "bringing again into activity and prominence",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "shriek",
+      "sense": "07137720-n",
+      "clue": "sharp piercing cry",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "slogan",
+      "sense": "07166967-n",
+      "clue": "a favorite saying of a group, organization or individual",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "spark",
+      "sense": "07426910-n",
+      "clue": "a momentary flash of light",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "summon",
+      "sense": "00792796-v",
+      "clue": "call in an official matter, such as to attend court",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "swarm",
+      "sense": "08012591-n",
+      "clue": "a group of many things in the air or on the ground",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "syllable",
+      "sense": "06315661-n",
+      "clue": "a unit of spoken language larger than a phoneme",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "tiresome",
+      "sense": "01348155-s",
+      "clue": "so lacking in interest as to cause mental weariness",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "toilet",
+      "sense": "04453655-n",
+      "clue": "a plumbing fixture for defecation and urination",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "tortoise",
+      "sense": "01672733-n",
+      "clue": "usually herbivorous land turtles having clawed elephant-like limbs; worldwide in arid areas except Australia and Antarctica",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "toy",
+      "sense": "03971038-n",
+      "clue": "an artifact designed to be played with",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "tremor",
+      "sense": "07444084-n",
+      "clue": "a small earthquake",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "twilight",
+      "sense": "11536368-n",
+      "clue": "the diffused light from the sky when the sun is below the horizon but its rays are refracted by the atmosphere of the earth",
+      "path": "OEWN/src/yaml/noun.phenomenon.yaml"
+    },
+    {
+      "word": "untrue",
+      "sense": "02471717-s",
+      "clue": "not according with the facts",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "verbal",
+      "sense": "02834859-a",
+      "clue": "of or relating to or formed from words in general",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "vogue",
+      "sense": "05758160-n",
+      "clue": "the popular taste at a given time",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "wardrobe",
+      "sense": "04557470-n",
+      "clue": "a tall piece of furniture that provides storage space for clothes; has a door and rails or hooks for hanging clothes",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "waxy",
+      "sense": "03016360-a",
+      "clue": "made of or covered with wax",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "weaken",
+      "sense": "00225327-v",
+      "clue": "lessen the strength of",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "yell",
+      "sense": "07135232-n",
+      "clue": "a loud utterance; often in protest or opposition",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "analyze",
+      "sense": "00645135-v",
+      "clue": "make a mathematical, chemical, or grammatical analysis of; break down into components or essential features",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "anew",
+      "sense": "00113764-r",
+      "clue": "again but in a new or different way",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "arid",
+      "sense": "02563185-s",
+      "clue": "lacking sufficient water or rainfall",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "astray",
+      "sense": "00207713-r",
+      "clue": "away from the right path or direction",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "astute",
+      "sense": "00440649-s",
+      "clue": "marked by practical hardheaded intelligence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "awaken",
+      "sense": "00018806-v",
+      "clue": "cause to become awake or conscious",
+      "path": "OEWN/src/yaml/verb.body.yaml"
+    },
+    {
+      "word": "badge",
+      "sense": "06895611-n",
+      "clue": "an emblem (a small piece of plastic or cloth or metal) that signifies your status (rank or membership or affiliation etc.)",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "ban",
+      "sense": "06554038-n",
+      "clue": "a decree that prohibits something",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "bedside",
+      "sense": "08667286-n",
+      "clue": "space by the side of a bed (especially the bed of a sick or dying person)",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "bestow",
+      "sense": "02268500-v",
+      "clue": "give as a gift",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "birthday",
+      "sense": "15274989-n",
+      "clue": "an anniversary of the day on which a person was born (or the celebration of it)",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "brood",
+      "sense": "08007266-n",
+      "clue": "the young of an animal cared for at one time",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "candid",
+      "sense": "00768027-s",
+      "clue": "characterized by directness in manner or speech; without subtlety or evasion",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "canteen",
+      "sense": "02956234-n",
+      "clue": "sells food and personal items to personnel at an institution or school or camp etc.",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "cherish",
+      "sense": "01780135-v",
+      "clue": "be fond of; be attached to",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "classic",
+      "sense": "03042580-n",
+      "clue": "a creation of the highest excellence",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "conform",
+      "sense": "02669057-v",
+      "clue": "be similar, be in line with",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "confound",
+      "sense": "00623406-v",
+      "clue": "be confusing or perplexing to; cause to be unable to think clearly",
+      "path": "OEWN/src/yaml/verb.cognition.yaml"
+    },
+    {
+      "word": "creator",
+      "sense": "09637345-n",
+      "clue": "a person who grows or makes or invents things",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "crisp",
+      "sense": "02456004-s",
+      "clue": "tender and brittle",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "cell",
+      "sense": "00006484-n",
+      "clue": "(biology) the basic structural and functional unit of all organisms; they may exist as independent units of life (as in monads) or may form colonies or tissues as in higher plants and animals",
+      "path": "OEWN/src/yaml/noun.Tops.yaml",
+      "alternate": true
+    },
+    {
+      "word": "wave",
+      "sense": "00346921-n",
+      "clue": "a movement like that of a sudden occurrence or increase in a specified phenomenon",
+      "path": "OEWN/src/yaml/noun.act.yaml",
+      "alternate": true
+    },
+    {
+      "word": "coat",
+      "sense": "03062092-n",
+      "clue": "a thin layer covering something",
+      "path": "OEWN/src/yaml/noun.artifact.yaml",
+      "alternate": true
+    },
+    {
+      "word": "plant",
+      "sense": "03963198-n",
+      "clue": "buildings for carrying on industrial labor",
+      "path": "OEWN/src/yaml/noun.artifact.yaml",
+      "alternate": true
+    },
+    {
+      "word": "trunk",
+      "sense": "04499064-n",
+      "clue": "luggage consisting of a large strong case used when traveling or for storage",
+      "path": "OEWN/src/yaml/noun.artifact.yaml",
+      "alternate": true
+    },
+    {
+      "word": "mole",
+      "sense": "04701152-n",
+      "clue": "a small congenital pigmented spot on the skin",
+      "path": "OEWN/src/yaml/noun.attribute.yaml",
+      "alternate": true
+    },
+    {
+      "word": "file",
+      "sense": "06520807-n",
+      "clue": "a set of related records (either written or electronic) kept together",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "track",
+      "sense": "06625218-n",
+      "clue": "a distinct selection of music from a recording or a compact disc",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "cap",
+      "sense": "06670391-n",
+      "clue": "an upper limit on what is allowed",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "scale",
+      "sense": "06869618-n",
+      "clue": "(music) a series of notes differing in pitch according to a specific scheme (usually within an octave)",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "rock",
+      "sense": "07078755-n",
+      "clue": "a genre of popular music originating in the 1950s; a blend of black rhythm-and-blues with white country-and-western",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "line",
+      "sense": "08447525-n",
+      "clue": "a formation of people or things one beside another",
+      "path": "OEWN/src/yaml/noun.group.yaml",
+      "alternate": true
+    },
+    {
+      "word": "bank",
+      "sense": "09236472-n",
+      "clue": "sloping land (especially the slope beside a body of water)",
+      "path": "OEWN/src/yaml/noun.object.yaml",
+      "alternate": true
+    }
+  ],
+  "tr": [
+    {
+      "ordinal": 337,
+      "id": "tr-oewn:05610915-n",
+      "answer": "çene",
+      "clue": "Ağzın altında yer alan ve alt kısmı çiğnerken hareket eden kemik yapısı."
+    },
+    {
+      "ordinal": 354,
+      "id": "tr-oewn:13910202-n",
+      "answer": "açı",
+      "clue": "Aynı noktadan çıkan iki ışının arasında kalan açıklık."
+    },
+    {
+      "ordinal": 387,
+      "id": "tr-oewn:00913184-s",
+      "answer": "düz",
+      "clue": "Eğrilik, çukur ya da tümsek göstermeyen bir yüzeyin özelliği."
+    },
+    {
+      "ordinal": 533,
+      "id": "tr-oewn:03643825-n",
+      "answer": "sahanlık",
+      "clue": "Merdiven basamaklarının arasında veya sonunda yer alan düz ara bölüm."
+    },
+    {
+      "ordinal": 534,
+      "id": "tr-oewn:04112987-n",
+      "answer": "oda",
+      "clue": "Bir binanın duvar ve kapılarla diğer bölümlerinden ayrılmış iç kısmı."
+    },
+    {
+      "ordinal": 541,
+      "id": "tr-oewn:03219669-n",
+      "answer": "sedir",
+      "clue": "Geleneksel evlerde duvar boyunca uzanan, üstü minderli ve genellikle ahşap kaideli oturma eşyası."
+    },
+    {
+      "ordinal": 544,
+      "id": "tr-oewn:04231230-n",
+      "answer": "sifon",
+      "clue": "İçi sıvıyla dolduğunda onu daha alçak seviyeye aktaran kıvrık boru."
+    },
+    {
+      "ordinal": 546,
+      "id": "tr-oewn:13573473-n",
+      "answer": "paslanma",
+      "clue": "Demirin su ve havayla temas ettikçe üzerinde kırmızımsı kahverengi bir tabaka oluşması."
+    },
+    {
+      "ordinal": 557,
+      "id": "tr-oewn:11819447-n",
+      "answer": "sarmaşık",
+      "clue": "Duvarlara tutunarak yayılan, çoğu zaman kışın da yeşil kalan bitki."
+    },
+    {
+      "ordinal": 566,
+      "id": "tr-oewn:14797183-n",
+      "answer": "bazalt",
+      "clue": "Lavın soğumasıyla oluşan koyu renkli, ince taneli volkanik kayaç."
+    },
+    {
+      "ordinal": 567,
+      "id": "tr-oewn:14914437-n",
+      "answer": "granit",
+      "clue": "Kuvars ve feldispat içeren, sert ve iri taneli magmatik kayaç."
+    },
+    {
+      "ordinal": 589,
+      "id": "tr-oewn:04516887-n",
+      "answer": "forma",
+      "clue": "Bir takımın ya da meslek grubunun üyelerini aynı görünüşle tanıtan özel kıyafet."
+    },
+    {
+      "ordinal": 593,
+      "id": "tr-oewn:03204585-n",
+      "answer": "sandal",
+      "clue": "Kürekle hareket ettirilen ve birkaç kişinin binebildiği küçük tekne."
+    },
+    {
+      "ordinal": 600,
+      "id": "tr-oewn:02767784-n",
+      "answer": "aks",
+      "clue": "Aracın tekerlerini taşıyan, onların dönme eksenini oluşturan mil."
+    },
+    {
+      "ordinal": 605,
+      "id": "tr-oewn:02767049-n",
+      "answer": "balta",
+      "clue": "Odun yarmak için kullanılan, uzun saplı ve ağır kesici başlı alet."
+    },
+    {
+      "ordinal": 609,
+      "id": "tr-oewn:02869271-n",
+      "answer": "sürgü",
+      "clue": "Kapının kilitlenmesi için kilidin içinden çıkıp kasadaki yuvaya giren hareketli metal parça."
+    },
+    {
+      "ordinal": 610,
+      "id": "tr-oewn:02788671-n",
+      "answer": "sargı",
+      "clue": "Bir yarayı örtmek veya pansumanı yerinde tutmak için sarılan uzun bez."
+    },
+    {
+      "ordinal": 612,
+      "id": "tr-oewn:01331343-n",
+      "answer": "virüs",
+      "clue": "Kendi başına çoğalamayıp bir canlının hücresine girerek çoğalan mikroskobik etken."
+    },
+    {
+      "ordinal": 613,
+      "id": "tr-oewn:00006484-n",
+      "answer": "hücre",
+      "clue": "Canlı vücudunun temel yapısal birimi; çevresinde bir zar bulunur."
+    },
+    {
+      "ordinal": 615,
+      "id": "tr-oewn:14643403-n",
+      "answer": "atom",
+      "clue": "Bir elementin özelliklerini taşıyan, çekirdek ve elektronlardan oluşan en küçük parça."
+    },
+    {
+      "ordinal": 616,
+      "id": "tr-oewn:14706294-n",
+      "answer": "molekül",
+      "clue": "Atomların birbirine bağlanmasıyla oluşan, suyun da yapısında bulunan küçük kimyasal birim."
+    },
+    {
+      "ordinal": 617,
+      "id": "tr-oewn:14647071-n",
+      "answer": "element",
+      "clue": "Normal kimyasal yollarla daha basit maddelere ayrılamayan, tek tür atomdan oluşan madde."
+    },
+    {
+      "ordinal": 618,
+      "id": "tr-oewn:14610949-n",
+      "answer": "alaşım",
+      "clue": "İki veya daha fazla element karıştırılarak yapılan, bunlardan en az biri metal olan malzeme."
+    },
+    {
+      "ordinal": 626,
+      "id": "tr-oewn:09351810-n",
+      "answer": "göl",
+      "clue": "Çevresi karayla kapalı, doğal veya insan yapımı durgun su kütlesi."
+    },
+    {
+      "ordinal": 631,
+      "id": "tr-oewn:02015503-n",
+      "answer": "turna",
+      "clue": "Uzun boyunlu ve uzun bacaklı, sulak alanlarda yaşayan göçmen kuş."
+    },
+    {
+      "ordinal": 635,
+      "id": "tr-oewn:01805719-n",
+      "answer": "sülün",
+      "clue": "Erkeği renkli ve uzun kuyruklu, yerde beslenen iri kuş."
+    },
+    {
+      "ordinal": 637,
+      "id": "tr-oewn:01562746-n",
+      "answer": "bülbül",
+      "clue": "Göze çarpmayan kahverengi tüylerine karşılık güzel ve güçlü ötüşüyle bilinen kuş."
+    },
+    {
+      "ordinal": 643,
+      "id": "tr-oewn:01498342-n",
+      "answer": "vatoz",
+      "clue": "Deniz dibine yakın yüzen, yassı gövdesi ve iki yana genişleyen yüzgeçleri olan balık."
+    },
+    {
+      "ordinal": 645,
+      "id": "tr-oewn:01459397-n",
+      "answer": "denizatı",
+      "clue": "Başı atı andıran, denizde dik duruşla yüzen küçük balık."
+    },
+    {
+      "ordinal": 649,
+      "id": "tr-oewn:02444573-n",
+      "answer": "gelincik",
+      "clue": "Dar deliklere girebilen uzun ince gövdeli, kısa bacaklı küçük etçil memeli."
+    },
+    {
+      "ordinal": 652,
+      "id": "tr-oewn:02129704-n",
+      "answer": "vaşak",
+      "clue": "Kulaklarının ucundaki siyah tüy demetleriyle tanınan, kısa kuyruklu yabani kedi."
+    },
+    {
+      "ordinal": 660,
+      "id": "tr-oewn:11703311-n",
+      "answer": "kozalak",
+      "clue": "Çam ve benzeri ağaçların, pullu yapısı içinde tohum taşıyan bölümü."
+    },
+    {
+      "ordinal": 662,
+      "id": "tr-oewn:11711992-n",
+      "answer": "çanak",
+      "clue": "Çiçeğin dış tarafında yer alan ve açılmadan önce iç bölümlerini koruyan yeşil yapraklar bütünü."
+    },
+    {
+      "ordinal": 664,
+      "id": "tr-oewn:14870949-n",
+      "answer": "nektar",
+      "clue": "Çiçeklerde oluşan, arıların toplayıp bal yapımında kullandığı şekerli sıvı."
+    },
+    {
+      "ordinal": 665,
+      "id": "tr-oewn:11695988-n",
+      "answer": "polen",
+      "clue": "Çiçekli bitkilerin çoğalmasında görev alan, taşınabilen ince tanecikler."
+    },
+    {
+      "ordinal": 666,
+      "id": "tr-oewn:13149124-n",
+      "answer": "yumru",
+      "clue": "Patateste olduğu gibi yedek besin depolayan, toprağın altında şişkinleşmiş bitki bölümü."
+    },
+    {
+      "ordinal": 667,
+      "id": "tr-oewn:13185661-n",
+      "answer": "sürgün",
+      "clue": "Bitkide daldan ya da kökten yeni gelişen, genç gövde bölümü."
+    },
+    {
+      "ordinal": 668,
+      "id": "tr-oewn:14918291-n",
+      "answer": "reçine",
+      "clue": "Çam gibi bazı ağaçların yaralı yerinden sızan, yapışkan ve kokulu madde."
+    },
+    {
+      "ordinal": 671,
+      "id": "tr-oewn:09456346-n",
+      "answer": "sahil",
+      "clue": "Kara ile denizin buluştuğu çevre, kıyı boyunca uzanan bölüm."
+    },
+    {
+      "ordinal": 674,
+      "id": "tr-oewn:09495543-n",
+      "answer": "krater",
+      "clue": "Yanardağın tepesinde, patlama veya çökme sonucu oluşan çanak biçimli boşluk."
+    },
+    {
+      "ordinal": 675,
+      "id": "tr-oewn:14955127-n",
+      "answer": "lav",
+      "clue": "Yanardağdan yeryüzüne çıkmış, henüz sıcak ve akışkan kaya."
+    },
+    {
+      "ordinal": 676,
+      "id": "tr-oewn:09493680-n",
+      "answer": "volkan",
+      "clue": "Yer altındaki erimiş kaya ve gazların çıkabildiği dağ ya da yeryüzü açıklığı."
+    },
+    {
+      "ordinal": 679,
+      "id": "tr-oewn:07419737-n",
+      "answer": "çığ",
+      "clue": "Dağ yamacında biriken kar kütlesinin aşağıya birden kayması."
+    },
+    {
+      "ordinal": 704,
+      "id": "tr-oewn:14932973-n",
+      "answer": "humus",
+      "clue": "Çürüyen bitki ve hayvan artıklarından oluşan, toprağı besince zenginleştiren koyu tabaka."
+    },
+    {
+      "ordinal": 760,
+      "id": "tr-oewn:03859585-n",
+      "answer": "org",
+      "clue": "Tuştan gelen hava ile boruları ses veren, büyük salonlarda da kullanılan çalgı."
+    },
+    {
+      "ordinal": 768,
+      "id": "tr-oewn:03162014-n",
+      "answer": "zil",
+      "clue": "Birbirine vurulabilen yuvarlak metal levhalardan ses çıkaran vurmalı çalgı."
+    },
+    {
+      "ordinal": 774,
+      "id": "tr-oewn:06869618-n",
+      "answer": "gam",
+      "clue": "Bir müzik anahtarında belirli sıraya dizilen seslerin çıkıcı veya inici bütünü."
+    },
+    {
+      "ordinal": 885,
+      "id": "tr-oewn:04302017-n",
+      "answer": "ahır",
+      "clue": "At veya başka çiftlik hayvanlarının içinde tutulduğu kapalı bölüm."
+    },
+    {
+      "ordinal": 918,
+      "id": "tr-oewn:03665135-n",
+      "answer": "kaldıraç",
+      "clue": "Ağırlığı bir destek noktasına dayanarak azaltılmış kuvvetle hareket ettiren basit makine."
+    },
+    {
+      "ordinal": 1082,
+      "id": "tr-oewn:11566165-n",
+      "answer": "eğrelti",
+      "clue": "Çiçek açmayan ve yapraklarının altında spor oluşturan bitki."
+    },
+    {
+      "ordinal": 1092,
+      "id": "tr-oewn:02819085-n",
+      "answer": "kiriş",
+      "clue": "Tavan ya da döşeme yükünü kolonlara veya duvarlara taşıyan uzun yapı parçası."
+    },
+    {
+      "ordinal": 1153,
+      "id": "tr-oewn:09861435-n",
+      "answer": "basketçi",
+      "clue": "Takımında topu yüksek çemberden geçirerek sayı kazanmaya çalışan sporcu."
+    },
+    {
+      "ordinal": 1171,
+      "id": "tr-oewn:00106166-v",
+      "answer": "bunalmak",
+      "clue": "Hava çok ağır veya havasız olduğu için rahat nefes alamaz hâle gelmek."
+    },
+    {
+      "ordinal": 1204,
+      "id": "tr-oewn:02180411-s",
+      "answer": "dilimli",
+      "clue": "Kenarları derin kesiklerle birden çok yuvarlak bölüme ayrılmış yaprağı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1240,
+      "id": "tr-oewn:00314284-a",
+      "answer": "etçil",
+      "clue": "Yiyeceğinin çoğunu başka hayvanlardan sağlayan canlıyı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1246,
+      "id": "tr-oewn:05112565-n",
+      "answer": "ferahlık",
+      "clue": "İçeride hareket edecek çok yer olduğunda hissedilen genişlik."
+    },
+    {
+      "ordinal": 1260,
+      "id": "tr-oewn:03569147-n",
+      "answer": "gereç",
+      "clue": "Bir işi yapmaya yarayan el aleti veya yardımcı nesne."
+    },
+    {
+      "ordinal": 1267,
+      "id": "tr-oewn:06901395-n",
+      "answer": "gösterim",
+      "clue": "Bir filmin izleyicilere belirli bir saatte perde üzerinden sunulması."
+    },
+    {
+      "ordinal": 1270,
+      "id": "tr-oewn:02100773-a",
+      "answer": "güvensiz",
+      "clue": "Kendi becerisinden yeterince emin olmayan kişiyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1275,
+      "id": "tr-oewn:01194245-n",
+      "answer": "hakemlik",
+      "clue": "Bir spor karşılaşmasını yönetip kurallara uyulmasını sağlama işi."
+    },
+    {
+      "ordinal": 1281,
+      "id": "tr-oewn:00391389-n",
+      "answer": "heceleme",
+      "clue": "Bir kelimeyi her parçasında bir ünlü bulunacak biçimde ayırma işlemi."
+    },
+    {
+      "ordinal": 1285,
+      "id": "tr-oewn:07564444-n",
+      "answer": "hınç",
+      "clue": "Haksızlığa uğradığını düşünen birinin uzun süre taşıdığı öfke."
+    },
+    {
+      "ordinal": 1290,
+      "id": "tr-oewn:05961545-n",
+      "answer": "hurafe",
+      "clue": "Doğruluğu kanıtlanmadığı hâlde uğur, uğursuzluk gibi nedenlere dayandırılan inanç."
+    },
+    {
+      "ordinal": 1300,
+      "id": "tr-oewn:01055844-n",
+      "answer": "ikamet",
+      "clue": "Bir kişinin belirli bir adreste yerleşik olarak yaşaması."
+    },
+    {
+      "ordinal": 1307,
+      "id": "tr-oewn:08077282-n",
+      "answer": "imalatçı",
+      "clue": "Parçaları işleyerek veya birleştirerek satılacak ürünleri yapan işletme."
+    },
+    {
+      "ordinal": 1313,
+      "id": "tr-oewn:00283541-s",
+      "answer": "ipeksi",
+      "clue": "Dokununca ince ve pürüzsüz bir kumaş hissi veren yüzeyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1314,
+      "id": "tr-oewn:13373153-n",
+      "answer": "ipotek",
+      "clue": "Bir borç ödenmezse alacaklıya taşınmaz üzerinde hak sağlayan güvence."
+    },
+    {
+      "ordinal": 1317,
+      "id": "tr-oewn:00717023-s",
+      "answer": "ivedi",
+      "clue": "Ertelenmeden yapılması gereken işi anlatan sıfat."
+    },
+    {
+      "ordinal": 1319,
+      "id": "tr-oewn:06125308-n",
+      "answer": "jeoloji",
+      "clue": "Dünya’nın taşlarını, katmanlarını ve geçirdiği değişimleri inceleyen bilim dalı."
+    },
+    {
+      "ordinal": 1331,
+      "id": "tr-oewn:01027321-s",
+      "answer": "kaskatı",
+      "clue": "Bastırılınca ya da bükülmeye çalışılınca hiç esnemeyen şeyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1332,
+      "id": "tr-oewn:00467934-s",
+      "answer": "katlanır",
+      "clue": "Kullanılmadığında menteşesinden bükülüp daha az yer kaplayan nesneyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1333,
+      "id": "tr-oewn:00210341-s",
+      "answer": "katmanlı",
+      "clue": "Üst üste gelen birden çok tabakadan oluşan şeyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1337,
+      "id": "tr-oewn:01895886-s",
+      "answer": "kibirli",
+      "clue": "Kendini başkalarından üstün görüp bunu davranışlarında belli eden kişiyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1339,
+      "id": "tr-oewn:02107054-a",
+      "answer": "kıdemli",
+      "clue": "Aynı kurumda daha önce işe başlayıp hizmet süresiyle öne geçen çalışanı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1341,
+      "id": "tr-oewn:00865823-v",
+      "answer": "kınamak",
+      "clue": "Bir davranışın yanlış olduğunu açık ve kesin sözlerle bildirmek."
+    },
+    {
+      "ordinal": 1342,
+      "id": "tr-oewn:01377287-s",
+      "answer": "kırıcı",
+      "clue": "Başkasının duygularını inciten bir sözü veya davranışı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1343,
+      "id": "tr-oewn:01010847-s",
+      "answer": "kısıtlı",
+      "clue": "Belirli bir düzeyin üstüne çıkmasına izin verilmeyen zaman ya da miktarı anlatan sıfat."
+    },
+    {
+      "ordinal": 1346,
+      "id": "tr-oewn:01390253-s",
+      "answer": "kocaman",
+      "clue": "Benzerlerine göre olağanüstü büyük şeyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1349,
+      "id": "tr-oewn:03075025-n",
+      "answer": "kolonya",
+      "clue": "Ele veya tene sürülen, hafif kokulu ve alkollü sıvı."
+    },
+    {
+      "ordinal": 1351,
+      "id": "tr-oewn:07588522-n",
+      "answer": "konserve",
+      "clue": "Bozulmayı geciktirmek için ısıl işlem görüp ağzı sıkıca kapatılan kutulu yiyecek."
+    },
+    {
+      "ordinal": 1352,
+      "id": "tr-oewn:06532935-n",
+      "answer": "kontrat",
+      "clue": "Tarafların ne yapmayı üstlendiğini belirleyen, bağlayıcı yazılı anlaşma."
+    },
+    {
+      "ordinal": 1357,
+      "id": "tr-oewn:08561850-n",
+      "answer": "köşe",
+      "clue": "Geometride iki kenarın birbiriyle birleştiği nokta."
+    },
+    {
+      "ordinal": 1463,
+      "id": "tr-oewn:03000998-n",
+      "answer": "seramik",
+      "clue": "Kil gibi malzemelerin şekillendirilip fırında pişirilmesiyle elde edilen ürün."
+    },
+    {
+      "ordinal": 1464,
+      "id": "tr-oewn:00231015-r",
+      "answer": "sessizce",
+      "clue": "Ses çıkarmadan ya da kimseyi rahatsız etmeyecek kadar az sesle."
+    },
+    {
+      "ordinal": 1465,
+      "id": "tr-oewn:09456038-n",
+      "answer": "sığlık",
+      "clue": "Bir deniz ya da gölde derinliği çevresine göre az olan bölüm."
+    },
+    {
+      "ordinal": 1469,
+      "id": "tr-oewn:13487012-n",
+      "answer": "sindirim",
+      "clue": "Yiyeceklerin vücutta emilebilir küçük bileşenlere ayrılması."
+    },
+    {
+      "ordinal": 1470,
+      "id": "tr-oewn:07320870-n",
+      "answer": "skandal",
+      "clue": "Kamuoyunda büyük tepki ve utanç doğuran olay."
+    },
+    {
+      "ordinal": 1471,
+      "id": "tr-oewn:15261656-n",
+      "answer": "sonbahar",
+      "clue": "Yazı izleyen, yaprakların renk değiştirip döküldüğü mevsim."
+    },
+    {
+      "ordinal": 1472,
+      "id": "tr-oewn:02005010-a",
+      "answer": "sorumsuz",
+      "clue": "Üstlendiği işin sonuçlarını gözetmeyen kişiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1473,
+      "id": "tr-oewn:00284569-a",
+      "answer": "sönük",
+      "clue": "Çok az ışık veren ya da üstüne düşen ışığın pek azını geri yansıtan yüzeyi niteleyen sözcük."
+    },
+    {
+      "ordinal": 1474,
+      "id": "tr-oewn:09814565-n",
+      "answer": "spiker",
+      "clue": "Radyo veya televizyonda dinleyiciye haber ve duyuru okuyan görevli."
+    },
+    {
+      "ordinal": 1475,
+      "id": "tr-oewn:05913942-n",
+      "answer": "strateji",
+      "clue": "Uzun vadeli bir hedefe ulaşmak için seçilen genel yol ve plan."
+    },
+    {
+      "ordinal": 1477,
+      "id": "tr-oewn:02391948-a",
+      "answer": "suskun",
+      "clue": "Konuşmak yerine çoğu zaman sessiz kalmayı seçen kişiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1478,
+      "id": "tr-oewn:07312772-n",
+      "answer": "sürpriz",
+      "clue": "Kişinin önceden beklemediği için şaşırdığı olay ya da hediye."
+    },
+    {
+      "ordinal": 1479,
+      "id": "tr-oewn:01663732-n",
+      "answer": "sürüngen",
+      "clue": "Kertenkele, yılan veya kaplumbağanın dahil olduğu pullu omurgalı canlı grubu."
+    },
+    {
+      "ordinal": 1480,
+      "id": "tr-oewn:03733096-n",
+      "answer": "şaheser",
+      "clue": "Bir sanatçının ulaştığı en üstün başarı örneklerinden biri sayılan yapıt."
+    },
+    {
+      "ordinal": 1481,
+      "id": "tr-oewn:04624919-n",
+      "answer": "şahsiyet",
+      "clue": "Bir kişiye özgü davranış ve düşünce özelliklerinin bütünü."
+    },
+    {
+      "ordinal": 1482,
+      "id": "tr-oewn:01270186-s",
+      "answer": "şakacı",
+      "clue": "Sözleriyle çevresini güldürmekten hoşlanan kimseyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1483,
+      "id": "tr-oewn:15187435-n",
+      "answer": "şenlik",
+      "clue": "Belirli günlerde gösteri, müzik ve eğlenceyle düzenlenen kutlama."
+    },
+    {
+      "ordinal": 1487,
+      "id": "tr-oewn:09983941-n",
+      "answer": "taklitçi",
+      "clue": "Başkasının sesini, davranışını veya sanat tarzını öykünen kişi."
+    },
+    {
+      "ordinal": 1488,
+      "id": "tr-oewn:10578716-n",
+      "answer": "talebe",
+      "clue": "Okulda öğretmenden ders alan kişiye verilen eski ad."
+    },
+    {
+      "ordinal": 1489,
+      "id": "tr-oewn:05907175-n",
+      "answer": "tasarı",
+      "clue": "Henüz uygulanmamış bir işin nasıl yapılacağını belirleyen düşünce veya çizim."
+    },
+    {
+      "ordinal": 1490,
+      "id": "tr-oewn:08074469-n",
+      "answer": "taşıyıcı",
+      "clue": "Bir yerden başka yere yük veya insan götüren kişi ya da kuruluş."
+    },
+    {
+      "ordinal": 1491,
+      "id": "tr-oewn:02249732-s",
+      "answer": "taşlı",
+      "clue": "Yüzeyinde çok sayıda kaya parçası bulunan toprağı anlatan sıfat."
+    },
+    {
+      "ordinal": 1496,
+      "id": "tr-oewn:03631234-n",
+      "answer": "triko",
+      "clue": "İlmeklerin birbirine geçirilmesiyle üretilen örgü giysilerin genel adı."
+    },
+    {
+      "ordinal": 1497,
+      "id": "tr-oewn:08603184-n",
+      "answer": "ufuk",
+      "clue": "Gökyüzüyle yeryüzünün uzakta birleşiyormuş gibi göründüğü sınır."
+    },
+    {
+      "ordinal": 1498,
+      "id": "tr-oewn:00583905-n",
+      "answer": "uğraşı",
+      "clue": "Kişinin vakit ayırıp üzerinde düzenli çalıştığı iş."
+    },
+    {
+      "ordinal": 1499,
+      "id": "tr-oewn:01231893-a",
+      "answer": "umutsuz",
+      "clue": "Bir işin düzelebileceğine artık inanmayan kişiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1501,
+      "id": "tr-oewn:00509948-s",
+      "answer": "uyumlu",
+      "clue": "Bir araya geldiklerinde birbirlerine yakışan renk ya da biçimleri niteleyen sıfat."
+    },
+    {
+      "ordinal": 1502,
+      "id": "tr-oewn:07194002-n",
+      "answer": "uzlaşma",
+      "clue": "Tarafların bazı isteklerinden vazgeçip ortak bir çözümde buluşması."
+    },
+    {
+      "ordinal": 1503,
+      "id": "tr-oewn:14012536-n",
+      "answer": "üzgünlük",
+      "clue": "İnsanın keyfini azaltan, can sıkıntısından daha derin olabilen keder durumu."
+    },
+    {
+      "ordinal": 1504,
+      "id": "tr-oewn:09252316-n",
+      "answer": "çay",
+      "clue": "Bir ırmaktan daha küçük, doğal yatağında akan tatlı su kolu."
+    },
+    {
+      "ordinal": 1508,
+      "id": "tr-oewn:05318579-n",
+      "answer": "göz",
+      "clue": "Işığı algılayarak çevremizdeki nesneleri görmemizi sağlayan duyu organı."
+    },
+    {
+      "ordinal": 1512,
+      "id": "tr-oewn:07699531-n",
+      "answer": "somun",
+      "clue": "Kesilmeden önce tek ve kalın bir parça hâlinde, kabuğuyla bütün olarak pişen ekmek."
+    },
+    {
+      "ordinal": 1513,
+      "id": "tr-oewn:09893984-n",
+      "answer": "duvarcı",
+      "clue": "Tuğlaları aralarına harç sürerek üst üste dizip duvar ören usta."
+    },
+    {
+      "ordinal": 1517,
+      "id": "tr-oewn:03778117-n",
+      "answer": "yelkovan",
+      "clue": "Saat kadranında tam bir turunu bir saatte tamamlayan, dakikaları gösteren uzun kol."
+    },
+    {
+      "ordinal": 1519,
+      "id": "tr-oewn:00403065-a",
+      "answer": "lekeli",
+      "clue": "Üstünde temiz yüzeyden farklı renkte iz kalmış bir kumaşı anlatan sıfat."
+    },
+    {
+      "ordinal": 1520,
+      "id": "tr-oewn:02060498-s",
+      "answer": "paslı",
+      "clue": "Demirinin üstünde kızıl kahverengi aşınma tabakası oluşmuş eşyayı anlatan sıfat."
+    },
+    {
+      "ordinal": 1521,
+      "id": "tr-oewn:07637870-n",
+      "answer": "kırıntı",
+      "clue": "Ekmek ya da bisküviden kopup masaya dağılan çok küçük parça."
+    },
+    {
+      "ordinal": 1522,
+      "id": "tr-oewn:06771546-n",
+      "answer": "abartı",
+      "clue": "Bir olayı olduğundan daha önemli, büyük veya dikkat çekici gösteren anlatım."
+    },
+    {
+      "ordinal": 1523,
+      "id": "tr-oewn:10383612-n",
+      "answer": "acemi",
+      "clue": "Bir işe yeni başladığı için henüz yeterince deneyimi olmayan kişi."
+    },
+    {
+      "ordinal": 1524,
+      "id": "tr-oewn:00030046-s",
+      "answer": "açgözlü",
+      "clue": "Kendisine yetecek kadarını aldıktan sonra da daha fazlasını isteyen kimseyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1525,
+      "id": "tr-oewn:06677590-n",
+      "answer": "adap",
+      "clue": "Resmî ya da toplu bir ortamda insanlardan beklenen davranış biçimleri."
+    },
+    {
+      "ordinal": 1527,
+      "id": "tr-oewn:00905339-v",
+      "answer": "affetmek",
+      "clue": "Sana kötülük yapan birini artık suçlamamaya ve ona kırgın kalmamaya karar vermek."
+    },
+    {
+      "ordinal": 1531,
+      "id": "tr-oewn:05803052-n",
+      "answer": "anlaşma",
+      "clue": "Tarafların bir konuda ortakça kabul ettikleri koşullar bütünü."
+    },
+    {
+      "ordinal": 1533,
+      "id": "tr-oewn:09826367-n",
+      "answer": "arşivci",
+      "clue": "Tarihî belgeyi düzenleyip saklayan ve istenince bulunmasını sağlayan uzman."
+    },
+    {
+      "ordinal": 1534,
+      "id": "tr-oewn:05125737-n",
+      "answer": "aşırılık",
+      "clue": "Alışılmış ve makul sınırların çok dışına çıkan davranış veya miktar."
+    },
+    {
+      "ordinal": 1535,
+      "id": "tr-oewn:00250587-a",
+      "answer": "atılgan",
+      "clue": "Yeni veya güç bir işe girişirken tereddüt etmeyen kişiyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1537,
+      "id": "tr-oewn:13291061-n",
+      "answer": "bağış",
+      "clue": "Bir kurum ya da kişiye karşılık almak istemeden verilen para veya eşya."
+    },
+    {
+      "ordinal": 1538,
+      "id": "tr-oewn:00914426-v",
+      "answer": "bağırmak",
+      "clue": "Sesini yükselterek uzaktan duyulacak biçimde konuşmak."
+    },
+    {
+      "ordinal": 1541,
+      "id": "tr-oewn:02529837-v",
+      "answer": "başarmak",
+      "clue": "Bir hedefe ulaşmak için uğraştıktan sonra istediğin sonucu elde etmek."
+    },
+    {
+      "ordinal": 1543,
+      "id": "tr-oewn:01989937-v",
+      "answer": "batmak",
+      "clue": "Suyun üstünde kalamayan nesnenin dibe doğru gitmesi."
+    },
+    {
+      "ordinal": 1544,
+      "id": "tr-oewn:00023639-v",
+      "answer": "bayılmak",
+      "clue": "Geçici olarak bilinci gidip ayakta duramaz hâle gelmek."
+    },
+    {
+      "ordinal": 1546,
+      "id": "tr-oewn:01180862-v",
+      "answer": "beslemek",
+      "clue": "Bir canlıya yaşamını sürdürebilmesi için yiyecek vermek."
+    },
+    {
+      "ordinal": 1550,
+      "id": "tr-oewn:02473085-v",
+      "answer": "bölmek",
+      "clue": "Bir bütünü daha küçük parçalara ayırmak."
+    },
+    {
+      "ordinal": 1555,
+      "id": "tr-oewn:01740371-s",
+      "answer": "çalışkan",
+      "clue": "Bir işi yapmak için düzenli ve dikkatli biçimde emek veren kişiyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1556,
+      "id": "tr-oewn:07316161-n",
+      "answer": "çarpışma",
+      "clue": "Karşı yönlerde ilerleyen cisimlerin birbirine sertçe değmesi."
+    },
+    {
+      "ordinal": 1558,
+      "id": "tr-oewn:01998474-v",
+      "answer": "çekilmek",
+      "clue": "Yağmurdan sonra yükselen suyun kıyıdan geriye gitmesi."
+    },
+    {
+      "ordinal": 1560,
+      "id": "tr-oewn:02045722-v",
+      "answer": "çökmek",
+      "clue": "Çatının, taşıyacak desteği kalmadığında kendi ağırlığıyla aşağıya yıkılması."
+    },
+    {
+      "ordinal": 1562,
+      "id": "tr-oewn:10354280-n",
+      "answer": "dağcı",
+      "clue": "Yüksek zirvelere tırmanmayı spor olarak yapan kişi."
+    },
+    {
+      "ordinal": 1563,
+      "id": "tr-oewn:02434815-s",
+      "answer": "dağınık",
+      "clue": "Eşyası gelişigüzel bırakılmış, düzgün toplanmamış yeri niteleyen sıfat."
+    },
+    {
+      "ordinal": 1564,
+      "id": "tr-oewn:02075070-v",
+      "answer": "damlamak",
+      "clue": "Sıvının kesintisiz akmayıp tane tane aşağı düşmesi."
+    },
+    {
+      "ordinal": 1566,
+      "id": "tr-oewn:04904939-n",
+      "answer": "davranış",
+      "clue": "Bir insan ya da hayvanın belli bir durumda yaptığı hareket ve eylemlerin bütünü."
+    },
+    {
+      "ordinal": 1569,
+      "id": "tr-oewn:00109468-v",
+      "answer": "değişmek",
+      "clue": "Önceki durumundan başka bir biçime veya niteliğe geçmek."
+    },
+    {
+      "ordinal": 1572,
+      "id": "tr-oewn:00597095-a",
+      "answer": "devamlı",
+      "clue": "Ara vermeden sürüp giden olay veya hareketi anlatan sıfat."
+    },
+    {
+      "ordinal": 1573,
+      "id": "tr-oewn:02040600-v",
+      "answer": "dizilmek",
+      "clue": "Kişilerin tek tek arka arkaya veya yan yana durması."
+    },
+    {
+      "ordinal": 1575,
+      "id": "tr-oewn:01885173-v",
+      "answer": "dolanmak",
+      "clue": "Belli bir varış noktası olmadan bir yerin içinde dolaşmak."
+    },
+    {
+      "ordinal": 1853,
+      "id": "tr-oewn:09943131-n",
+      "answer": "vatandaş",
+      "clue": "Bir devletin hukukuna göre onun üyesi sayılan ve belirli hakları olan kişi."
+    },
+    {
+      "ordinal": 1854,
+      "id": "tr-oewn:06641899-n",
+      "answer": "veda",
+      "clue": "Ayrılmadan önce geride kalana söylenen uğurlama sözü."
+    },
+    {
+      "ordinal": 1857,
+      "id": "tr-oewn:01718166-s",
+      "answer": "vernikli",
+      "clue": "Koruma ve parlaklık için üstüne saydam bir madde sürülmüş eşyayı anlatan sıfat."
+    },
+    {
+      "ordinal": 1858,
+      "id": "tr-oewn:02327216-a",
+      "answer": "vurgulu",
+      "clue": "Yanındakilerden daha kuvvetli söylenen heceyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1859,
+      "id": "tr-oewn:00919090-s",
+      "answer": "yaklaşık",
+      "clue": "Tam değeri değil, ona çok yakın bir sonucu bildiren sayıyı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1860,
+      "id": "tr-oewn:10276234-n",
+      "answer": "yalancı",
+      "clue": "Gerçeğe uymayan sözleri doğruymuş gibi söyleyen kişi."
+    },
+    {
+      "ordinal": 1863,
+      "id": "tr-oewn:10522161-n",
+      "answer": "yarışçı",
+      "clue": "Bitişe önce ulaşmak üzere hızı ölçülen sporcu."
+    },
+    {
+      "ordinal": 1864,
+      "id": "tr-oewn:00162829-r",
+      "answer": "yavaşça",
+      "clue": "Hız yapmadan ya da azar azar ilerleyerek."
+    },
+    {
+      "ordinal": 1865,
+      "id": "tr-oewn:05624029-n",
+      "answer": "yetenek",
+      "clue": "Bir işi öğrenip başarıyla yapmayı sağlayan doğal veya edinilmiş beceri."
+    },
+    {
+      "ordinal": 1867,
+      "id": "tr-oewn:10423621-n",
+      "answer": "yolcu",
+      "clue": "Taşıtı kullanmayan ve içinde başka bir yere götürülen kişi."
+    },
+    {
+      "ordinal": 1869,
+      "id": "tr-oewn:07488581-n",
+      "answer": "zafer",
+      "clue": "Bir yarış veya mücadelenin üstünlükle bitmesi."
+    },
+    {
+      "ordinal": 1870,
+      "id": "tr-oewn:01142852-a",
+      "answer": "zarif",
+      "clue": "Hareketleri kaba değil, düzgün ve hoş olan kişiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1874,
+      "id": "tr-oewn:08270561-n",
+      "answer": "ziyafet",
+      "clue": "Kutlama için birçok kişiye özenli ve bol yemek verilen sofra."
+    },
+    {
+      "ordinal": 1876,
+      "id": "tr-oewn:00851890-s",
+      "answer": "zorunlu",
+      "clue": "Kişisel seçime bırakılmayıp yerine getirilmesi gereken işi anlatan sıfat."
+    },
+    {
+      "ordinal": 1880,
+      "id": "tr-oewn:13178493-n",
+      "answer": "iğne",
+      "clue": "Çam ve köknar gibi ağaçlarda görülen ince, uzun ve sivri yaprak."
+    },
+    {
+      "ordinal": 1883,
+      "id": "tr-oewn:05874582-n",
+      "answer": "nokta",
+      "clue": "Geometride yalnızca yeri bulunan, uzunluğu ve genişliği olmayan öğe."
+    },
+    {
+      "ordinal": 1885,
+      "id": "tr-oewn:15252642-n",
+      "answer": "saat",
+      "clue": "Altmış dakikanın bir araya gelmesiyle oluşan zaman birimi."
+    },
+    {
+      "ordinal": 1887,
+      "id": "tr-oewn:03227219-n",
+      "answer": "zil",
+      "clue": "Kapının yanındaki düğmeye basıldığında içeridekileri haberdar eden ses düzeneği."
+    },
+    {
+      "ordinal": 1888,
+      "id": "tr-oewn:13772555-n",
+      "answer": "yüz",
+      "clue": "On tane onluğun bir araya gelmesiyle oluşan sayı."
+    },
+    {
+      "ordinal": 1889,
+      "id": "tr-oewn:02980897-n",
+      "answer": "kasa",
+      "clue": "Bir dükkânda ödemelerin kaydedilip paranın ayrı çekmecesinde tutulduğu aygıt."
+    },
+    {
+      "ordinal": 1891,
+      "id": "tr-oewn:09887362-n",
+      "answer": "patron",
+      "clue": "Bir iş yerindeki çalışanları işe alan ve işin yönetiminden sorumlu kişi."
+    },
+    {
+      "ordinal": 1892,
+      "id": "tr-oewn:07426910-n",
+      "answer": "parıltı",
+      "clue": "Parlak metalde ya da su yüzeyinde bir an görünüp kaybolan ışık."
+    },
+    {
+      "ordinal": 1893,
+      "id": "tr-oewn:06413674-n",
+      "answer": "günce",
+      "clue": "Birinin günlük yaşadıklarını ve düşüncelerini tarih sırasıyla yazdığı defter."
+    },
+    {
+      "ordinal": 1894,
+      "id": "tr-oewn:07781049-n",
+      "answer": "hurma",
+      "clue": "Çölde yetişen bir palmiye türünden alınan, çekirdekli ve çok tatlı meyve."
+    },
+    {
+      "ordinal": 1896,
+      "id": "tr-oewn:07979701-n",
+      "answer": "istif",
+      "clue": "Bir depoda eşyaların yerden kazanmak için düzenli biçimde üst üste dizilmiş hâli."
+    },
+    {
+      "ordinal": 1897,
+      "id": "tr-oewn:00913832-n",
+      "answer": "montaj",
+      "clue": "Bir makinenin ya da mobilyanın ayrı parçalarını çalışır duruma gelecek biçimde birleştirme işi."
+    },
+    {
+      "ordinal": 1898,
+      "id": "tr-oewn:01529895-a",
+      "answer": "portatif",
+      "clue": "Bir kişi tarafından zorlanmadan bir yerden başka yere taşınabilen eşyayı anlatan sıfat."
+    },
+    {
+      "ordinal": 1899,
+      "id": "tr-oewn:05138912-n",
+      "answer": "rakım",
+      "clue": "Bir yerin deniz seviyesinin üzerinde kaç metre olduğunu gösteren yükseklik."
+    },
+    {
+      "ordinal": 1903,
+      "id": "tr-oewn:00032846-s",
+      "answer": "kıvrak",
+      "clue": "Yön veya duruşunu çabucak değiştirebilen, bedeni çevik kişiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1904,
+      "id": "tr-oewn:00755046-a",
+      "answer": "vakur",
+      "clue": "Sakin ve ölçülü tavrıyla saygı uyandıran kimseyi niteleyen sıfat."
+    },
+    {
+      "ordinal": 1913,
+      "id": "tr-oewn:00888984-v",
+      "answer": "adamak",
+      "clue": "Vaktinin büyük bir kısmını, seçtiği amaca ulaşmak için ayırmak."
+    },
+    {
+      "ordinal": 1947,
+      "id": "tr-oewn:02356454-s",
+      "answer": "bodur",
+      "clue": "Benzerlerine göre kısa kalmış ağaç veya bitkiyi anlatan sıfat."
+    },
+    {
+      "ordinal": 1952,
+      "id": "tr-oewn:12599664-n",
+      "answer": "börülce",
+      "clue": "İnce uzun kabuğundaki taneleri haşlanıp yenen bir baklagil."
+    },
+    {
+      "ordinal": 1961,
+      "id": "tr-oewn:09885150-n",
+      "answer": "ciltçi",
+      "clue": "Sayfaları bir araya getirip kitabın dış kapağını bağlayan zanaatkâr."
+    },
+    {
+      "ordinal": 1972,
+      "id": "tr-oewn:12436928-n",
+      "answer": "çiğdem",
+      "clue": "Toprak altı soğanı olan, ilkbahar ya da güz başında mor veya sarı çiçek açabilen bitki."
+    },
+    {
+      "ordinal": 1985,
+      "id": "tr-oewn:10053137-n",
+      "answer": "dikişçi",
+      "clue": "Giysi ve kumaşları iğne veya makineyle birleştirerek geçimini sağlayan kişi."
+    },
+    {
+      "ordinal": 2009,
+      "id": "tr-oewn:10672827-n",
+      "answer": "evcimen",
+      "clue": "Boş zamanlarında başka yerlere gitmektense evde durmayı seven kişi."
+    },
+    {
+      "ordinal": 2011,
+      "id": "tr-oewn:00038116-n",
+      "answer": "eylem",
+      "clue": "Bir kişinin yalnız düşünmekle kalmayıp yaptığı davranış veya iş."
+    },
+    {
+      "ordinal": 2019,
+      "id": "tr-oewn:02718424-n",
+      "answer": "antre",
+      "clue": "Bir evin dış kapısından girince odalara geçmeden önce karşılaşılan bölüm."
+    },
+    {
+      "ordinal": 2021,
+      "id": "tr-oewn:13397064-n",
+      "answer": "avans",
+      "clue": "Yapılacak işin ücreti tamamlanmadan önden verilen para."
+    },
+    {
+      "ordinal": 2045,
+      "id": "tr-oewn:00445584-v",
+      "answer": "ergitmek",
+      "clue": "Katı bir metali ısıtarak dökülebilir sıvı duruma getirmek."
+    },
+    {
+      "ordinal": 2048,
+      "id": "tr-oewn:06403545-n",
+      "answer": "fasikül",
+      "clue": "Bir eserin ayrı ayrı yayımlanan ince, küçük bölümlerinden biri."
+    },
+    {
+      "ordinal": 2072,
+      "id": "tr-oewn:00031700-r",
+      "answer": "halen",
+      "clue": "Daha önceki durumun bugün de sürdüğünü belirten sözcük."
+    },
+    {
+      "ordinal": 2082,
+      "id": "tr-oewn:00061477-r",
+      "answer": "önce",
+      "clue": "Başka bir olay gerçekleşmeden evvel olanı belirtmek için kullanılan söz."
+    },
+    {
+      "ordinal": 2117,
+      "id": "tr-oewn:10488547-n",
+      "answer": "başkan",
+      "clue": "Bir kurulun çalışmalarını ve toplantısının düzenini yöneten kişi."
+    },
+    {
+      "ordinal": 2124,
+      "id": "tr-oewn:08177175-n",
+      "answer": "halk",
+      "clue": "Bir ülkede yurttaş olarak yaşayan insanların bütünü."
+    },
+    {
+      "ordinal": 2139,
+      "id": "tr-oewn:00991634-v",
+      "answer": "sunmak",
+      "clue": "Bir düşünce veya çalışmayı dinleyicilerin önüne düzenli biçimde getirmek."
+    },
+    {
+      "ordinal": 2147,
+      "id": "tr-oewn:01651383-a",
+      "answer": "genç",
+      "clue": "Büyümeye başlamış ancak çok yaş almamış kimseyi anlatan sıfat."
+    },
+    {
+      "ordinal": 2156,
+      "id": "tr-oewn:08458195-n",
+      "answer": "kanun",
+      "clue": "Devlet otoritesinin koyup herkes için zorunlu kıldığı kuralların genel adı."
+    },
+    {
+      "ordinal": 2167,
+      "id": "tr-oewn:02256551-v",
+      "answer": "ödemek",
+      "clue": "Bir alınan hizmetin veya malın karşılığını para olarak vermek."
+    },
+    {
+      "ordinal": 2182,
+      "id": "tr-oewn:13977471-n",
+      "answer": "varlık",
+      "clue": "Yalnızca düşünülmeyip gerçek dünyada bulunma durumu."
+    },
+    {
+      "ordinal": 2186,
+      "id": "tr-oewn:03745652-n",
+      "answer": "ilaç",
+      "clue": "Bir rahatsızlığı önlemek veya belirtilerini gidermek için kullanılan madde."
+    },
+    {
+      "ordinal": 2188,
+      "id": "tr-oewn:06858649-n",
+      "answer": "marka",
+      "clue": "Bir üreticinin ürününü diğerlerinden ayıran ve alıcının tanıdığı ad ya da işaret."
+    },
+    {
+      "ordinal": 2196,
+      "id": "tr-oewn:06262268-n",
+      "answer": "iletişim",
+      "clue": "İnsanların birbiriyle bilgi ve duygu aktarabilmesini sağlayan süreç."
+    },
+    {
+      "ordinal": 2201,
+      "id": "tr-oewn:08426574-n",
+      "answer": "lise",
+      "clue": "Ortaokuldan sonra devam edilen, yükseköğretimden önceki okul."
+    }
+  ]
+}

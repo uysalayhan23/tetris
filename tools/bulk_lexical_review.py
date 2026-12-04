@@ -59,6 +59,70 @@ class ReviewIndex:
         return (B.near_clue_conflicts([row],near), B.short_clue_conflicts([row],short), B.sense_conflicts([row],senses))
 
 
+
+class FastReviewIndex:
+    """Same P conflict rules; rare-token necessary condition avoids all-pair scans.
+
+    For nonexact near clues n,m >=5 and min(n,m)/max(n,m)>=.75.
+    The multiset overlap is at least ceil(3*(n+m)/8). Choose tokens
+    until the total multiplicity of unselected tokens falls below the
+    smallest required overlap. Every possible conflicting clue must then
+    contain at least one selected token. Exact short clues have their own index.
+    """
+    def __init__(self, baseline=()):
+        self.rows=[]; self.tokens=defaultdict(set); self.exact=defaultdict(list)
+        self.short=defaultdict(set); self.senses=defaultdict(list)
+        self.answers=set(); self.source_ids=set(); self.clues=set()
+        for row in baseline: self.add(row)
+
+    def add(self,row):
+        lang,src,w,c=row; w=B.upper(w,lang); i=len(self.rows)
+        tokens=B.clue_tokens(c,lang); counts=Counter(tokens)
+        terms=frozenset(t for t in tokens if t not in B.SHORT_GENERIC[lang] and any(ch.isalpha() for ch in t))
+        self.rows.append((list(row),tokens,counts,terms,w))
+        self.answers.add((lang,w));self.source_ids.add(src);self.clues.add((lang,B.upper(c,lang)))
+        if tokens:self.exact[lang,tokens].append(i)
+        for token in counts:self.tokens[lang,token].add(i)
+        if 2<=len(terms)<=4:
+            for term in terms:self.short[lang,len(w),term].add(i)
+        k=sense_key(row)
+        if k is not None:self.senses[k].append(i)
+
+    def conflicts(self,row):
+        lang,src,word,clue=row; w=B.upper(word,lang);tokens=B.clue_tokens(clue,lang);n=len(tokens);counts=Counter(tokens)
+        terms=frozenset(t for t in tokens if t not in B.SHORT_GENERIC[lang] and any(ch.isalpha() for ch in t))
+        exact=set(self.exact.get((lang,tokens),())) if n else set()
+        candidates=set(exact)
+        if n>=5:
+            lo=max(5,(3*n+3)//4);hi=4*n//3
+            need=(3*(n+lo)+7)//8;remaining=n
+            for t in sorted(counts,key=lambda t:(len(self.tokens.get((lang,t),())),t)):
+                if remaining<need:break
+                candidates.update(self.tokens.get((lang,t),()))
+                remaining-=counts[t]
+        near=[]
+        for i in sorted(candidates):
+            other,ot,oc,_,ow=self.rows[i]
+            if ow==w:continue
+            if i in exact:score=1.0
+            else:
+                m=len(ot)
+                if n<5 or not lo<=m<=hi:continue
+                if 8*sum(min(v,oc.get(t,0)) for t,v in counts.items())<3*(n+m):continue
+                score=B.clue_similarity(clue,other[3],lang)
+            if score>=.75:near.append({'language':lang,'answer':word,'sourceId':src,'otherAnswer':other[2],'otherSourceId':other[1],'score':round(score,6)})
+        short=[]
+        if 2<=len(terms)<=4:
+            ids=set().union(*(self.short.get((lang,len(w),t),()) for t in terms))
+            for i in sorted(ids):
+                other,_,_,ot,ow=self.rows[i]
+                if ow==w:continue
+                shared=len(terms&ot);union=len(terms|ot)
+                if shared>=2 and shared/union>=.75:short.append({'language':lang,'answer':word,'sourceId':src,'otherAnswer':other[2],'otherSourceId':other[1],'score':shared/union})
+        k=sense_key(row)
+        senses=[self.rows[i][0] for i in self.senses.get(k,())] if k is not None else []
+        return near,short,B.sense_conflicts([row],senses)
+
 def candidate(row):
     """Single-row version of P syntax rules; no bilingual batch requirement."""
     if len(row)!=5 or not all(isinstance(x,str) for x in row): raise ValueError('field-count')
@@ -74,8 +138,8 @@ def candidate(row):
     return [lang,src,word,clue]
 
 
-def screen(rows,baseline):
-    idx=ReviewIndex(baseline); accepted=[]; rejected=[]
+def screen(rows,baseline,index_factory=ReviewIndex):
+    idx=index_factory(baseline); accepted=[]; rejected=[]
     for row in rows:
         try: item=candidate(row)
         except ValueError as e:

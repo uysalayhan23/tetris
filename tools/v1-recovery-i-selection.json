@@ -1,0 +1,891 @@
+{
+  "en": [
+    {
+      "word": "hundred",
+      "sense": "02203776-s",
+      "clue": "being ten more than ninety",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "rather",
+      "sense": "00116461-r",
+      "clue": "more readily or willingly",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "sleigh",
+      "sense": "01943033-v",
+      "clue": "ride (on) a sled",
+      "path": "OEWN/src/yaml/verb.motion.yaml"
+    },
+    {
+      "word": "mankind",
+      "sense": "02475618-n",
+      "clue": "all of the living human inhabitants of the earth",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "taxation",
+      "sense": "01162657-n",
+      "clue": "the imposition of taxes; the practice of the government in levying taxes on the subjects of a state",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "thereby",
+      "sense": "00121886-r",
+      "clue": "by that means or because of that",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "frank",
+      "sense": "00768027-s",
+      "clue": "characterized by directness in manner or speech; without subtlety or evasion",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "nobility",
+      "sense": "08404938-n",
+      "clue": "a privileged class holding hereditary titles",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "vain",
+      "sense": "01872762-s",
+      "clue": "unproductive of success",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "render",
+      "sense": "01632192-v",
+      "clue": "give or supply",
+      "path": "OEWN/src/yaml/verb.creation.yaml"
+    },
+    {
+      "word": "gravity",
+      "sense": "07527386-n",
+      "clue": "a solemn and dignified feeling",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "cruelty",
+      "sense": "07521621-n",
+      "clue": "feelings of extreme heartlessness",
+      "path": "OEWN/src/yaml/noun.feeling.yaml"
+    },
+    {
+      "word": "feverish",
+      "sense": "02555662-s",
+      "clue": "having or affected by a fever",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "lesser",
+      "sense": "01398493-a",
+      "clue": "of less size or importance",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "abdomen",
+      "sense": "05565978-n",
+      "clue": "the cavity containing the major viscera; in mammals it is separated from the thorax by the diaphragm",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "medical",
+      "sense": "02770888-a",
+      "clue": "relating to the study or practice of medicine",
+      "path": "OEWN/src/yaml/adj.pert.yaml"
+    },
+    {
+      "word": "smith",
+      "sense": "10634145-n",
+      "clue": "someone who works metal (especially by hammering it when it is hot and malleable)",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "tenure",
+      "sense": "15316734-n",
+      "clue": "the term during which some position is held",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "foul",
+      "sense": "00772486-n",
+      "clue": "an act that violates the rules of a sport",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "fury",
+      "sense": "14415281-n",
+      "clue": "state of violent mental agitation",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "ridicule",
+      "sense": "06728725-n",
+      "clue": "language or behavior intended to mock or humiliate",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "invade",
+      "sense": "02023568-v",
+      "clue": "to intrude upon, infringe, encroach on, violate",
+      "path": "OEWN/src/yaml/verb.motion.yaml"
+    },
+    {
+      "word": "pathetic",
+      "sense": "01054589-s",
+      "clue": "deserving or inciting pity",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "metallic",
+      "sense": "01531539-a",
+      "clue": "containing or made of or resembling or characteristic of a metal",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "sinister",
+      "sense": "00195958-s",
+      "clue": "threatening or foreshadowing evil or tragic developments",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unbroken",
+      "sense": "00291789-a",
+      "clue": "marked by continuous or uninterrupted extension in space or time or sequence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unseen",
+      "sense": "02528983-s",
+      "clue": "not seen or perceived",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "altar",
+      "sense": "02702488-n",
+      "clue": "the table in Christian churches where communion is given",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "asylum",
+      "sense": "04078214-n",
+      "clue": "a shelter from danger or hardship",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "saint",
+      "sense": "10566407-n",
+      "clue": "a person of exceptional holiness",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "warrant",
+      "sense": "06698201-n",
+      "clue": "a written assurance that some product or service will be provided or will meet certain specifications",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "latent",
+      "sense": "00044828-s",
+      "clue": "potentially existing but not presently evident or realized",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "ministry",
+      "sense": "08130970-n",
+      "clue": "a government department under the direction of a minister of state",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "mortal",
+      "sense": "01562007-a",
+      "clue": "subject to death",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "outbreak",
+      "sense": "07449873-n",
+      "clue": "a sudden violent spontaneous occurrence (usually of some undesirable condition)",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "pea",
+      "sense": "12580521-n",
+      "clue": "a leguminous plant of the genus Pisum with small white flowers and long green pods containing edible green seeds",
+      "path": "OEWN/src/yaml/noun.plant.yaml"
+    },
+    {
+      "word": "prompt",
+      "sense": "07024919-n",
+      "clue": "a cue given to a performer (usually the beginning of the next line to be spoken)",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "soften",
+      "sense": "00390886-v",
+      "clue": "lessen in force or effect",
+      "path": "OEWN/src/yaml/verb.change.yaml"
+    },
+    {
+      "word": "lint",
+      "sense": "14962605-n",
+      "clue": "fine ravellings of cotton or linen fibers",
+      "path": "OEWN/src/yaml/noun.substance.yaml"
+    },
+    {
+      "word": "minority",
+      "sense": "05130115-n",
+      "clue": "being or relating to the smaller in number of two parts",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "organic",
+      "sense": "01684118-a",
+      "clue": "being or relating to or derived from or having properties characteristic of living organisms",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "ounce",
+      "sense": "13742027-n",
+      "clue": "a unit of weight equal to one sixteenth of a pound or 16 drams or 28.349 grams",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "outset",
+      "sense": "15290329-n",
+      "clue": "the time at which something is supposed to begin",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "royalty",
+      "sense": "08170336-n",
+      "clue": "royal persons collectively",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "ward",
+      "sense": "04557205-n",
+      "clue": "block forming a division of a hospital (or a suite of rooms) shared by patients who need a similar kind of care",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "breadth",
+      "sense": "05626076-n",
+      "clue": "the capacity to understand a broad range of topics",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "disgrace",
+      "sense": "14463603-n",
+      "clue": "a state of dishonor",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "gait",
+      "sense": "00287341-n",
+      "clue": "a person's manner of walking",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "gilt",
+      "sense": "03442340-n",
+      "clue": "a coating of gold or of something that looks like gold",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "hardy",
+      "sense": "02046711-s",
+      "clue": "able to survive under unfavorable weather conditions",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "lapse",
+      "sense": "15296403-n",
+      "clue": "a break or intermission in the occurrence of something",
+      "path": "OEWN/src/yaml/noun.time.yaml"
+    },
+    {
+      "word": "limp",
+      "sense": "00287600-n",
+      "clue": "the uneven manner of walking that results from an injured leg",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "mantle",
+      "sense": "09369347-n",
+      "clue": "the layer of the earth between the crust and the core",
+      "path": "OEWN/src/yaml/noun.object.yaml"
+    },
+    {
+      "word": "mortgage",
+      "sense": "13373153-n",
+      "clue": "a conditional conveyance of property as security for the repayment of a loan",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "nuisance",
+      "sense": "05838383-n",
+      "clue": "something or someone that causes trouble; a source of unhappiness",
+      "path": "OEWN/src/yaml/noun.cognition.yaml"
+    },
+    {
+      "word": "oblige",
+      "sense": "00887446-v",
+      "clue": "provide a service or favor for someone",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "tip",
+      "sense": "13319724-n",
+      "clue": "a relatively small amount of money given for services rendered (as by a waiter)",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "undue",
+      "sense": "01538069-s",
+      "clue": "beyond normal limits",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "unrest",
+      "sense": "14002988-n",
+      "clue": "a state of agitation or turbulent change or development",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "vault",
+      "sense": "04531126-n",
+      "clue": "a strongroom or compartment (often made of steel) for safekeeping of valuables",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "alpha",
+      "sense": "00881125-s",
+      "clue": "early testing stage of a software or hardware product",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "bid",
+      "sense": "07179737-n",
+      "clue": "a formal proposal to buy at a specified price",
+      "path": "OEWN/src/yaml/noun.communication.yaml"
+    },
+    {
+      "word": "captive",
+      "sense": "09912954-n",
+      "clue": "an animal that is confined",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "car",
+      "sense": "02961779-n",
+      "clue": "a motor vehicle with four wheels; usually propelled by an internal combustion engine",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "console",
+      "sense": "03097112-n",
+      "clue": "a scientific instrument consisting of displays and an input device that an operator can use to monitor and control a system (especially a computer system)",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "crest",
+      "sense": "08565119-n",
+      "clue": "the top line of a hill, mountain, or wave",
+      "path": "OEWN/src/yaml/noun.location.yaml"
+    },
+    {
+      "word": "dealer",
+      "sense": "10740102-n",
+      "clue": "someone who purchases and maintains an inventory of goods to be sold",
+      "path": "OEWN/src/yaml/noun.person.yaml"
+    },
+    {
+      "word": "eastward",
+      "sense": "00827124-s",
+      "clue": "moving toward the east",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "eleventh",
+      "sense": "13870151-n",
+      "clue": "position 11 in a countable series of things",
+      "path": "OEWN/src/yaml/noun.relation.yaml"
+    },
+    {
+      "word": "entirety",
+      "sense": "14484815-n",
+      "clue": "the state of being total and complete",
+      "path": "OEWN/src/yaml/noun.state.yaml"
+    },
+    {
+      "word": "faculty",
+      "sense": "08304507-n",
+      "clue": "the body of teachers and administrators at a school",
+      "path": "OEWN/src/yaml/noun.group.yaml"
+    },
+    {
+      "word": "fare",
+      "sense": "13329169-n",
+      "clue": "the sum charged for riding in a public conveyance",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "forage",
+      "sense": "02274739-v",
+      "clue": "collect or look around for (food)",
+      "path": "OEWN/src/yaml/verb.possession.yaml"
+    },
+    {
+      "word": "gape",
+      "sense": "02724625-v",
+      "clue": "be wide open",
+      "path": "OEWN/src/yaml/verb.stative.yaml"
+    },
+    {
+      "word": "germ",
+      "sense": "01387132-n",
+      "clue": "a minute life form (especially a disease-causing bacterium); the term is not in technical use",
+      "path": "OEWN/src/yaml/noun.animal.yaml"
+    },
+    {
+      "word": "glossy",
+      "sense": "01123773-s",
+      "clue": "(of paper and fabric and leather) having a surface made smooth and shiny especially by pressing between rollers",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "hardware",
+      "sense": "03498434-n",
+      "clue": "(computer science) the mechanical, magnetic, electronic, and electrical components making up a computer system",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "humane",
+      "sense": "01264939-a",
+      "clue": "marked or motivated by concern with the alleviation of suffering",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "immortal",
+      "sense": "01562296-a",
+      "clue": "not subject to death",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "inflict",
+      "sense": "00750288-v",
+      "clue": "impose something unpleasant",
+      "path": "OEWN/src/yaml/verb.communication.yaml"
+    },
+    {
+      "word": "maneuver",
+      "sense": "00557350-n",
+      "clue": "a deliberate coordinated movement requiring dexterity and skill",
+      "path": "OEWN/src/yaml/noun.act.yaml"
+    },
+    {
+      "word": "mummy",
+      "sense": "05225904-n",
+      "clue": "a body embalmed and dried and wrapped for burial (as in ancient Egypt)",
+      "path": "OEWN/src/yaml/noun.body.yaml"
+    },
+    {
+      "word": "penny",
+      "sense": "13411799-n",
+      "clue": "a coin worth one-hundredth of the value of the basic unit",
+      "path": "OEWN/src/yaml/noun.possession.yaml"
+    },
+    {
+      "word": "pound",
+      "sense": "13708765-n",
+      "clue": "the basic unit of money in Great Britain and Northern Ireland; equal to 100 pence",
+      "path": "OEWN/src/yaml/noun.quantity.yaml"
+    },
+    {
+      "word": "ratify",
+      "sense": "02470289-v",
+      "clue": "approve and express assent, responsibility, or obligation",
+      "path": "OEWN/src/yaml/verb.social.yaml"
+    },
+    {
+      "word": "rotation",
+      "sense": "07455579-n",
+      "clue": "a single complete turn (axial or orbital)",
+      "path": "OEWN/src/yaml/noun.event.yaml"
+    },
+    {
+      "word": "runaway",
+      "sense": "00603794-s",
+      "clue": "completely out of control",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "supple",
+      "sense": "01026401-s",
+      "clue": "(used of persons' bodies) capable of moving or bending freely",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "tumbler",
+      "sense": "04504167-n",
+      "clue": "a glass with a flat bottom but no handle or stem; originally had a round bottom",
+      "path": "OEWN/src/yaml/noun.artifact.yaml"
+    },
+    {
+      "word": "utility",
+      "sense": "05155946-n",
+      "clue": "the quality of being of practical use",
+      "path": "OEWN/src/yaml/noun.attribute.yaml"
+    },
+    {
+      "word": "weighty",
+      "sense": "01191154-a",
+      "clue": "having relatively great weight; heavy",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "abreast",
+      "sense": "00251953-r",
+      "clue": "alongside each other, facing in the same direction",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "adroit",
+      "sense": "00061521-a",
+      "clue": "quick or skillful or adept in action or thought",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "allay",
+      "sense": "01819152-v",
+      "clue": "lessen the intensity of or calm",
+      "path": "OEWN/src/yaml/verb.emotion.yaml"
+    },
+    {
+      "word": "anyway",
+      "sense": "00027635-r",
+      "clue": "in any way whatsoever",
+      "path": "OEWN/src/yaml/adv.all.yaml"
+    },
+    {
+      "word": "astute",
+      "sense": "00440649-s",
+      "clue": "marked by practical hardheaded intelligence",
+      "path": "OEWN/src/yaml/adj.all.yaml"
+    },
+    {
+      "word": "brush",
+      "sense": "00961487-n",
+      "clue": "a minor short-term fight",
+      "path": "OEWN/src/yaml/noun.act.yaml",
+      "alternate": true
+    },
+    {
+      "word": "cap",
+      "sense": "06670391-n",
+      "clue": "an upper limit on what is allowed",
+      "path": "OEWN/src/yaml/noun.communication.yaml",
+      "alternate": true
+    },
+    {
+      "word": "jam",
+      "sense": "08200316-n",
+      "clue": "a dense crowd of people",
+      "path": "OEWN/src/yaml/noun.group.yaml",
+      "alternate": true
+    }
+  ],
+  "tr": [
+    {
+      "ordinal": 552,
+      "id": "tr-oewn:14943145-n",
+      "answer": "buhur",
+      "clue": "Yakıldığında hoş koku yaymak için kullanılan reçine, ağaç veya karışım."
+    },
+    {
+      "ordinal": 556,
+      "id": "tr-oewn:03002170-n",
+      "answer": "foseptik",
+      "clue": "Atık suyun biriktiği, toprağa gömülü kapalı çukur veya depo."
+    },
+    {
+      "ordinal": 558,
+      "id": "tr-oewn:11794456-n",
+      "answer": "zakkum",
+      "clue": "Sıcak bölgelerde yetişen, pembe veya beyaz çiçekli, yaprakları zehirli süs çalısı."
+    },
+    {
+      "ordinal": 560,
+      "id": "tr-oewn:12307343-n",
+      "answer": "gürgen",
+      "clue": "Ağır ve dayanıklı odunu bulunan, yaprak döken orman ağacı."
+    },
+    {
+      "ordinal": 561,
+      "id": "tr-oewn:11644982-n",
+      "answer": "ladin",
+      "clue": "İğne yapraklı, sivri tepeli; kozalakları genellikle dallardan aşağı sarkan ağaç."
+    },
+    {
+      "ordinal": 562,
+      "id": "tr-oewn:11641124-n",
+      "answer": "köknar",
+      "clue": "Kozalakları dallarında yukarı doğru duran, iğne yapraklı ağaç."
+    },
+    {
+      "ordinal": 568,
+      "id": "tr-oewn:14724323-n",
+      "answer": "kayrak",
+      "clue": "İnce levhalara ayrılabilen ve çatı kaplamasında kullanılabilen koyu renkli kayaç."
+    },
+    {
+      "ordinal": 596,
+      "id": "tr-oewn:03790549-n",
+      "answer": "moped",
+      "clue": "Pedal düzeneği de bulunabilen, küçük motorlu iki tekerlekli araç."
+    },
+    {
+      "ordinal": 599,
+      "id": "tr-oewn:02893754-n",
+      "answer": "balata",
+      "clue": "Sürtünme oluşturarak aracın yavaşlamasına yardım eden, zamanla aşınan fren yüzeyi."
+    },
+    {
+      "ordinal": 606,
+      "id": "tr-oewn:02685165-n",
+      "answer": "keser",
+      "clue": "Kavisli ağzı sapına dik takılan, ahşap yontmaya yarayan el aleti."
+    },
+    {
+      "ordinal": 608,
+      "id": "tr-oewn:02766719-n",
+      "answer": "bız",
+      "clue": "Deri veya tahtaya küçük delik açmaya yarayan, sivri metal uçlu el aleti."
+    },
+    {
+      "ordinal": 622,
+      "id": "tr-oewn:08699387-n",
+      "answer": "kıble",
+      "clue": "Namaz kılarken Mekke'deki Kâbe'ye doğru dönülen yön."
+    },
+    {
+      "ordinal": 628,
+      "id": "tr-oewn:09287709-n",
+      "answer": "delta",
+      "clue": "Bir nehrin ağzında biriktirdiği tortularla ortaya çıkan, kollara ayrılabilen düz alan."
+    },
+    {
+      "ordinal": 638,
+      "id": "tr-oewn:02033650-n",
+      "answer": "çulluk",
+      "clue": "Orman zemininde uzun ve ince gagasını toprağa sokarak beslenen göçmen kuş."
+    },
+    {
+      "ordinal": 642,
+      "id": "tr-oewn:02603974-n",
+      "answer": "kefal",
+      "clue": "Sığ kıyı sularında sürüler hâlinde dolaşan, parlak pullu ve uzun gövdeli balık."
+    },
+    {
+      "ordinal": 644,
+      "id": "tr-oewn:02536465-n",
+      "answer": "hamsi",
+      "clue": "Karadeniz mutfağında sık görülen, sürüler hâlinde dolaşan küçük gümüş renkli balık."
+    },
+    {
+      "ordinal": 646,
+      "id": "tr-oewn:02629392-n",
+      "answer": "orkinos",
+      "clue": "Denizde hızlı yüzen, iri ve güçlü gövdeli, eti konserve de yapılan balık."
+    },
+    {
+      "ordinal": 653,
+      "id": "tr-oewn:02131577-n",
+      "answer": "jaguar",
+      "clue": "Orta ve Güney Amerika'da yaşayan, benekli postlu ve güçlü çeneli iri kedi."
+    },
+    {
+      "ordinal": 654,
+      "id": "tr-oewn:02127963-n",
+      "answer": "puma",
+      "clue": "Amerika kıtasında yaşayan, düz renkli kürkü ve uzun kuyruğuyla tanınan yaban kedisi."
+    },
+    {
+      "ordinal": 693,
+      "id": "tr-oewn:03179855-n",
+      "answer": "denim",
+      "clue": "Kot pantolonlarda kullanılan, dayanıklı pamuklu dokuma kumaş."
+    },
+    {
+      "ordinal": 763,
+      "id": "tr-oewn:02807100-n",
+      "answer": "kontrbas",
+      "clue": "Yaylı grubunun çoğunlukla ayakta çalınan, en iri ve en kalın sesli üyesi."
+    },
+    {
+      "ordinal": 769,
+      "id": "tr-oewn:03618174-n",
+      "answer": "timpani",
+      "clue": "Bakır kazanı andıran gövdesinin üzerine deri gerilmiş, sesi akort edilebilen büyük davul."
+    },
+    {
+      "ordinal": 772,
+      "id": "tr-oewn:08264172-n",
+      "answer": "kuartet",
+      "clue": "Dört müzisyenin birlikte çaldığı küçük topluluk."
+    },
+    {
+      "ordinal": 814,
+      "id": "tr-oewn:04492338-n",
+      "answer": "tripod",
+      "clue": "Kameranın sallanmadan durması için kullanılan üç ayaklı destek."
+    },
+    {
+      "ordinal": 1044,
+      "id": "tr-oewn:03499012-n",
+      "answer": "nalbur",
+      "clue": "Vida, çivi ve el aletleri gibi iş malzemelerinin satıldığı dükkân."
+    },
+    {
+      "ordinal": 1046,
+      "id": "tr-oewn:03167380-n",
+      "answer": "pens",
+      "clue": "Bir giysiyi bedene oturtmak için kumaşın daralan bir kıvrım hâlinde dikilen bölümü."
+    },
+    {
+      "ordinal": 1055,
+      "id": "tr-oewn:03975060-n",
+      "answer": "şakül",
+      "clue": "Bir yüzeyin tam dikliğini ölçmek için ipe asılan ağırlık."
+    },
+    {
+      "ordinal": 1856,
+      "id": "tr-oewn:00843158-a",
+      "answer": "verimli",
+      "clue": "Aynı kaynakla daha çok sonuç alabilen ve kaybı az olan düzeni anlatan sıfat."
+    },
+    {
+      "ordinal": 1868,
+      "id": "tr-oewn:06520103-n",
+      "answer": "zabıt",
+      "clue": "Toplantıda yapılan konuşmaların ve alınan kararların yazıya geçirilmiş kaydı."
+    },
+    {
+      "ordinal": 1872,
+      "id": "tr-oewn:04621729-n",
+      "answer": "zeplin",
+      "clue": "Hafif gazla havada kalan, motorla yönlendirilen sert gövdeli hava gemisi."
+    },
+    {
+      "ordinal": 1875,
+      "id": "tr-oewn:06092831-n",
+      "answer": "zooloji",
+      "clue": "Hayvanların yapısını, yaşam biçimini ve çeşitliliğini inceleyen bilim dalı."
+    },
+    {
+      "ordinal": 1905,
+      "id": "tr-oewn:09301201-n",
+      "answer": "nadas",
+      "clue": "Toprağın dinlenebilmesi için bir ekim mevsimi boyunca boş bırakılan tarla."
+    },
+    {
+      "ordinal": 1914,
+      "id": "tr-oewn:00627098-n",
+      "answer": "aerobik",
+      "clue": "Kalp ve solunumu hızlandırmak için müzik eşliğinde de yapılabilen ritmik hareketler bütünü."
+    },
+    {
+      "ordinal": 1918,
+      "id": "tr-oewn:00025841-a",
+      "answer": "alkali",
+      "clue": "Sulu çözeltisinin pH değeri yedinin üstünde olanı niteleyen sıfat."
+    },
+    {
+      "ordinal": 1919,
+      "id": "tr-oewn:09216160-n",
+      "answer": "alüvyon",
+      "clue": "Akarsuyun taşıdıktan sonra yatağında veya kıyısında biriktirdiği kum ve ince tortu."
+    },
+    {
+      "ordinal": 1942,
+      "id": "tr-oewn:03920557-n",
+      "answer": "biberlik",
+      "clue": "Karabiberi yemeğe tane tane dökmek için ağzında delikleri olan kap."
+    },
+    {
+      "ordinal": 1949,
+      "id": "tr-oewn:02916240-n",
+      "answer": "borazan",
+      "clue": "Üflenerek çalınan ve eski kullanımında kısa askerî işaretler veren tuşsuz metal çalgı."
+    },
+    {
+      "ordinal": 1953,
+      "id": "tr-oewn:02891810-n",
+      "answer": "braket",
+      "clue": "Rafı duvara sabitleyip rafın yükünü altından taşıyan çıkıntılı parça."
+    },
+    {
+      "ordinal": 1986,
+      "id": "tr-oewn:03956635-n",
+      "answer": "dirgen",
+      "clue": "Samanı kaldırıp taşımaya yarayan, uzun saplı ve birkaç dişli alet."
+    },
+    {
+      "ordinal": 2017,
+      "id": "tr-oewn:00113042-a",
+      "answer": "analitik",
+      "clue": "Karmaşık bir konuyu anlamak için onu küçük bileşenlerine ayıran yaklaşımı anlatan sıfat."
+    },
+    {
+      "ordinal": 2018,
+      "id": "tr-oewn:14790543-n",
+      "answer": "antifriz",
+      "clue": "Bir motorun soğutma sıvısının donma noktasını düşürmek için katılan madde."
+    },
+    {
+      "ordinal": 2026,
+      "id": "tr-oewn:06046036-n",
+      "answer": "binom",
+      "clue": "Cebirde iki terimin artı veya eksi işaretiyle birleştiği ifade."
+    },
+    {
+      "ordinal": 2040,
+      "id": "tr-oewn:05326156-n",
+      "answer": "diyafram",
+      "clue": "Akciğerlerin altında göğüs ile karın boşluklarını ayırıp solumaya yardım eden kas."
+    },
+    {
+      "ordinal": 2054,
+      "id": "tr-oewn:06186749-n",
+      "answer": "fonetik",
+      "clue": "Konuşmada kullanılan seslerin nasıl üretildiğini ve duyulduğunu inceleyen alan."
+    },
+    {
+      "ordinal": 2057,
+      "id": "tr-oewn:00207995-a",
+      "answer": "gagalı",
+      "clue": "Kuşlardaki gibi sert ve öne uzanan ağız yapısı bulunanı anlatan sıfat."
+    },
+    {
+      "ordinal": 2071,
+      "id": "tr-oewn:10558186-n",
+      "answer": "halatçı",
+      "clue": "Yük taşımada kullanılan kalın ipleri liflerden örerek yapan zanaatkâr."
+    },
+    {
+      "ordinal": 2120,
+      "id": "tr-oewn:02873453-n",
+      "answer": "kitap",
+      "clue": "Yazılı sayfaların bir kapak içinde sıralanmasıyla oluşturulan eser."
+    },
+    {
+      "ordinal": 2192,
+      "id": "tr-oewn:01188475-a",
+      "answer": "ağır",
+      "clue": "Kaldırmak için benzer nesnelere göre daha çok kuvvet gereken cismi niteleyen sıfat."
+    }
+  ]
+}

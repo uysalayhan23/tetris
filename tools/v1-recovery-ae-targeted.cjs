@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const C=require('../app/src/main/assets/js/clue-crossword.js');const before=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const category='v1-recovery-preview-ae';let preserved=0,solved=0;
+for(const lang of ['tr','en']){
+ const prior=Object.values(before[lang]).flat(),oldAnswers=new Set(prior.map(x=>x.answer)),oldPairs=new Set(prior.map(x=>JSON.stringify([x.answer,x.clue])));
+ assert.deepEqual(C.availableCategories(lang).filter(x=>x!==category),Object.keys(before[lang]));for(const [k,v] of Object.entries(before[lang])){assert.deepEqual(C.catalog(lang,k),v);preserved++}
+ if(lang==='en'){assert(!C.availableCategories(lang).includes(category));assert.throws(()=>C.catalog(lang,category));assert.throws(()=>C.create({lang,category,seed:1}));}else{
+ const rows=C.catalog(lang,category);assert.equal(rows.length,90);assert.equal(new Set(rows.map(x=>x.answer)).size,rows.length);assert(rows.every(x=>!oldPairs.has(JSON.stringify([x.answer,x.clue]))));assert.equal(new Set(rows.map(x=>x.sourceId)).size,rows.length);assert.equal(rows.filter(x=>oldAnswers.has(x.answer)).length,34);
+ for(const difficulty of C.difficulties)for(let seed=1;seed<=8;seed++){let p=C.create({lang,difficulty,seed,category});assert.equal(p.version,'clue-recovery-ae-v1');assert(p.slots.length>0);for(const [k,v] of Object.entries(C.solution(p)))p=C.enter(p,Number(k),v);assert(C.complete(p));assert.deepEqual(C.restore(JSON.stringify(p)),p);assert.throws(()=>C.restore(JSON.stringify({...p,category:'v1-recovery-preview-w'})));assert.throws(()=>C.restore(JSON.stringify({...p,lang:'en'})));solved++}
+ console.log('TR added',rows.length,'newAnswers',rows.filter(x=>!oldAnswers.has(x.answer)).length,'alternates',rows.filter(x=>oldAnswers.has(x.answer)).map(x=>x.answer));}
+ const all=C.availableCategories(lang).flatMap(k=>C.catalog(lang,k));const actual={answers:new Set(all.map(x=>x.answer)).size,questions:new Set(all.map(x=>JSON.stringify([x.answer,x.clue]))).size};assert.deepEqual(actual,lang==='tr'?{answers:5509,questions:5699}:{answers:8401,questions:10000});console.log(lang,JSON.stringify(actual));
+}
+console.log('Preserved catalogs',preserved,'Solved/restored',solved,'EN new category denied');
