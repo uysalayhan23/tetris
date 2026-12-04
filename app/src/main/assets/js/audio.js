@@ -17,7 +17,8 @@
   };
   function create(host={}){
     const Context=host.AudioContext||host.webkitAudioContext;
-    let ctx=null,timer=null,scene='home',step=0;
+    let ctx=null,timer=null,scene='home',step=0,musicVolume=100,soundVolume=100;
+    function setVolumes(music=100,sound=100){musicVolume=Number.isFinite(music)?Math.max(0,Math.min(100,music)):100;soundVolume=Number.isFinite(sound)?Math.max(0,Math.min(200,sound)):100;}
     function activate(){
       if(!Context)return false;
       if(!ctx)try{ctx=new Context();}catch(_){return false;}
@@ -25,26 +26,26 @@
       return true;
     }
     function note(frequency,offset,duration,volume,type='sine'){
-      if(!ctx)return;
+      if(!ctx||volume<=0)return;
       try{
         const at=ctx.currentTime+Math.max(0,offset),osc=ctx.createOscillator(),gain=ctx.createGain();
         osc.type=type;osc.frequency.setValueAtTime(frequency,at);
         gain.gain.setValueAtTime(.0001,at);
-        gain.gain.exponentialRampToValueAtTime(Math.min(.055,volume),at+.018);
+        gain.gain.exponentialRampToValueAtTime(Math.min(.1,volume),at+.018);
         gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
         osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+duration+.012);
       }catch(_){/* An interrupted WebView audio graph must never interrupt the game. */}
     }
     function play(kind,enabled){
-      if(!enabled||!ctx||!Object.prototype.hasOwnProperty.call(CUES,kind))return false;
-      for(const [frequency,offset,duration,volume] of CUES[kind])note(frequency,offset,duration,volume,kind==='blast'?'triangle':'sine');
+      if(!enabled||!ctx||soundVolume===0||!Object.prototype.hasOwnProperty.call(CUES,kind))return false;
+      for(const [frequency,offset,duration,volume] of CUES[kind])note(frequency,offset,duration,volume*soundVolume/100,kind==='blast'?'triangle':'sine');
       return true;
     }
     function phrase(){
       // Do not accumulate notes at a frozen AudioContext clock while resume is blocked.
       if(!ctx||ctx.state==='suspended'||ctx.state==='interrupted'||ctx.state==='closed')return;
       const melody=MELODIES[scene]||MELODIES.home;
-      for(let i=0;i<4;i++)note(melody[(step+i)%melody.length],i*.74,.43,.014,'sine');
+      for(let i=0;i<4;i++)note(melody[(step+i)%melody.length],i*.74,.43,.014*musicVolume/100,'sine');
       step=(step+1)%melody.length;
     }
     function music(enabled,nextScene){
@@ -59,7 +60,7 @@
       return true;
     }
     function stop(){music(false,scene);}
-    return {activate,play,music,stop};
+    return {activate,play,music,stop,setVolumes};
   }
   return {create};
 });

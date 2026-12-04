@@ -61,7 +61,7 @@ const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const integer=(x,fallback=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:fallback;
 function blank(){return {version:VERSION,completed:{},unlockedLevel:1,coins:0,crystals:0,stars:0,totalScore:0,
   regions:{'royal-garden':{stage:0}},achievements:[],daily:{day:'',progress:{},claimed:[]},
-  settings:{language:'tr',music:true,sound:true,vibration:true,reducedMotion:false,graphics:'balanced'},updatedAt:0};}
+  settings:{language:'tr',music:true,sound:true,musicVolume:100,soundVolume:100,vibration:true,reducedMotion:false,graphics:'balanced'},updatedAt:0};}
 function validate(value){
  if(!isObject(value)||value.version!==VERSION||!isObject(value.completed))throw Error('Geçersiz veya uyumsuz kayıt.');
  const out=blank();
@@ -78,7 +78,8 @@ function validate(value){
   if(Array.isArray(value.daily.claimed))out.daily.claimed=[...new Set(value.daily.claimed.filter(x=>['play','lines','score'].includes(x)))];}
  if(isObject(value.settings)){if(['tr','en'].includes(value.settings.language))out.settings.language=value.settings.language;
   if(['economy','balanced','high'].includes(value.settings.graphics))out.settings.graphics=value.settings.graphics;
-  for(const k of ['music','sound','vibration','reducedMotion'])if(typeof value.settings[k]==='boolean')out.settings[k]=value.settings[k];}
+  for(const k of ['music','sound','vibration','reducedMotion'])if(typeof value.settings[k]==='boolean')out.settings[k]=value.settings[k];
+  for(const [k,max] of [['musicVolume',100],['soundVolume',200]])if(Number.isFinite(value.settings[k]))out.settings[k]=Math.max(0,Math.min(max,Math.round(value.settings[k])));}
  if(typeof value.lastCompletionId==='string'&&/^[A-Za-z0-9-]{1,100}$/.test(value.lastCompletionId))out.lastCompletionId=value.lastCompletionId;
  if(value.activeGeneration!==undefined){if(typeof value.activeGeneration!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(value.activeGeneration))throw Error('Invalid active generation');out.activeGeneration=value.activeGeneration;}
  out.updatedAt=integer(value.updatedAt);return out;

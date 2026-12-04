@@ -26,3 +26,10 @@
 #screen-home .floating-island{transform:translate(-50%,-22%) scale(.78);transform-origin:center 25%;animation:none}
 #screen-home .halo{width:205px;height:205px;top:42%}
 #screen-home .star{animation:none}
+
+/* Phone acceptance: same dashboard cards, independent sound controls. */
+.mode-choice-grid .mode-choice-clue{grid-column:1/-1}
+.settings-card label.volume-setting{display:grid;grid-template-columns:1fr;gap:10px;align-items:center;padding:10px 12px}
+.settings-card .volume-setting span{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-card .volume-setting input[type=range]{width:100%;height:32px;accent-color:#8ae4cf;margin:0;appearance:auto;background:transparent;box-shadow:none}
+.settings-card .volume-setting output{font-variant-numeric:tabular-nums;color:var(--soft)}

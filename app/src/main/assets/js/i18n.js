@@ -280,6 +280,8 @@
     'settings.title':['Ayarlar','Settings'],
     'settings.description':['Rahat bir macera için ince ayarlar.','Fine-tune your relaxing adventure.'],
     'settings.sound':['Ses efektleri','Sound effects'],
+    'settings.soundVolume':['Efekt ses seviyesi','Effect volume'],
+    'settings.musicVolume':['Müzik ses seviyesi','Music volume'],
     'settings.soundHint':['Bloklar ve ödüller','Blocks and rewards'],
     'settings.music':['Arka plan müziği','Background music'],
     'settings.musicHint':['Özgün hafif kristal melodileri','Original gentle crystal melodies'],

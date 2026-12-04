@@ -1,0 +1,13 @@
+# Kristal Krallığı V1.0 — Telefon kabulü R1
+
+Kullanıcının Recovery-AF APK (Actions 47373217710, başarılı, telefon temel testleri başarılı) sonrası üç isteği uygulanmıştır. Yeni içerik eklenmedi.
+
+- Ayarlar: müzik %0–100 ve efekt %0–200 bağımsız seviyeleri. Eski aç/kapat ayarları ve varsayılan %100 ses davranışı korunur. Mevcut oynatılmış notalar doğal süresinde biter; yeni notalar yeni seviyeyi kullanır. Efekt tepe genliği 0.1 ile sınırlanır; fiziksel ses yüksekliği kabulü açıktır. Eski kayıtlar yeni alan yoksa 100 alır. Kaydetme hatasında eski değer korunur.
+- Sorulu çapraz: yeni `mixed-phone-v1`, `clue-mixed-phone-v1` kayıt sürümü. Mevcut kaynak kayıtlarından altı grup oluşturulur, en az üç konu grubuna ait cevaplar ve en fazla bir coğrafya grubu cevabı zorunludur. Eski kategori ve soru metinleri değiştirilmedi. KeNet kimlikli kayıtlar yeni karma havuza alınmaz. Başlanmış eski coğrafya bulmacası korunur; yeni bulmaca için varsayılan Karma. Mevcut diğer kategoriler seçilebilir.
+- Dashboard: Kelime Avı, Çapraz Bulmaca ve Sorulu Çapraz Bulmaca Tetris/Kelime Yağmuru kartlarıyla aynı giriş düzeninde. Son kart iki sütun genişliğinde. TR/EN etiketleri.
+
+Kaynak temel AF tree `9163289dd15e4b17b7b74032c1650a8d51612b17`, 522 kaynak, manifest 982/982. Canlı kaynak HEAD `43a77373676681f45128403966ae3d8dcefc668d`, tree `f3e01c42c127e4990566581dd7bc5abe4fe39a2e`. Canlı workflow'daki yalnızca önceki APK tetik açıklaması yerel adaya taşındı; yeni workflow değişikliği yok. Yeni main yazımı ve Actions çalıştırması yok.
+
+Kanıt: 142/142 eski katalog eşit; 5867 TR / 10000 EN soru korunuyor; yeni karma havuz TR 4271, EN 7811 farklı cevap. 87/87 mevcut hedefli Node, 4/4 yeni Node (256 karma oyun çözme/restore + ses seviyeleri ve eski kayıt), Chromium 48/48 (320,390,412 px), mevcut komut geometrisi 35/35. Tam Node çalıştırması 200s araç sınırında kesildi: 227 PASS, gözlenen FAIL 0, tamamlanmış değil. İlk yeni ses testi kayan nokta kesin eşitlik nedeniyle FAIL; sayısal toleransla test düzeltildi, üretim kodu bu nedenle değiştirilmedi. Fiziksel Android R1 kabulü ve yeni APK imza uyumluluğu açık. Önceki APK bir debug imzası ile üretilmişti. Yeni APK yalnız açık izinle; farklı debug anahtarları cihazda güncelleme uyuşmazlığı yaratabilir, veri silmeden önce yedek alınmalı.
+
+Her turun sonunda eksiksiz güncel yeni sohbet geçiş promptu, ayrı kullanıcı işi açıklaması ve çalışan Devam Et butonu verilir. Kullanıcıya bilgisayar, Termux veya kaynak aktarımı yaptırılmaz. Sonraki iş: tam Node kabulünü tamamla, yeni APK için izin varsa 10 ürün dosyası + 3 test/doküman farkını doğrulanmış live HEAD üzerinden güvenli aktar; yalnız bir derleme, gerçek APK indir/doğrula/teslim et.
