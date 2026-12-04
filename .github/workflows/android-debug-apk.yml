@@ -62,3 +62,5 @@ jobs:
 # APK build request 2026-12-02 — QA-23 phone acceptance; no build steps changed.
 
 # APK build request 2026-12-04 — frozen Recovery-AF phone acceptance; no build steps changed.
+
+# APK build request 2026-12-05 — phone R1 volume, mixed clues and dashboard; no build steps changed.
