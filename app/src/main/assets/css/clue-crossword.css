@@ -4,3 +4,14 @@
 #clue-grid button{position:relative}#clue-grid button[data-clue-number]::before{content:attr(data-clue-number);position:absolute;top:1px;left:1px;font-size:7px;font-weight:500;line-height:1}
 
 #clue-grid button.clue-current{outline:2px solid #ffea9e;z-index:1;background:#f0c58d}#clue-grid button.clue-revealed{color:#174f49;background:#a9e1cb}#clue-selected{min-height:38px;font-size:12px;margin:6px 0}#clue-entry-bar{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:5px}#clue-entry-bar label{display:grid;gap:3px;font-size:11px}#clue-entry-bar input{width:100%;min-height:40px;max-width:100%;font-size:18px;text-align:center;border-radius:8px;background:#dce4f5;color:#223b62;border:1px solid #cdd7f4}#clue-entry-bar button{min-height:40px}#clue-questions{display:grid;grid-template-columns:1fr;gap:4px}#clue-questions h3{margin:4px 0;font-size:14px}#clue-questions button{text-align:left;min-height:38px}#clue-status{min-height:30px}#clue-clear-label{margin:0}#clue-text-mode{min-height:42px;width:100%;border:1px solid #cdd7f488;border-radius:8px;background:#435578;color:#f4f6ff;font-size:12px;margin:4px 0;padding:6px}#clue-text-mode[aria-pressed=true]{background:#a6d9d6;color:#233d50;font-weight:750}#clue-text-mode[hidden]{display:none}
+
+/* R9: true input in each active square; numbers are non-interactive overlays. */
+#app #clue-grid .clue-cell-wrap{position:relative;display:block;min-width:0;min-height:0;background:transparent;aspect-ratio:1}
+#app #clue-grid .clue-cell-wrap[data-clue-number]::before{content:attr(data-clue-number);position:absolute;top:2px;left:2px;font-size:7px;line-height:1;color:#562138;z-index:1;pointer-events:none}
+#app #clue-grid input{display:block;width:100%;height:100%;min-width:0;min-height:0;box-sizing:border-box;padding:3px 0 0;border:1px solid var(--p-line);border-radius:3px;background:var(--p-light);color:var(--p-dark);text-align:center;font-size:clamp(11px,4vw,20px);font-weight:850;caret-color:var(--p-dark)}
+#app #clue-grid input.clue-active{background:#ffe29d;color:#553811}
+#app #clue-grid input.clue-solved,#app #clue-grid input.clue-revealed,#app #clue-questions button.clue-solved{background:#b8f5d1;color:#154f39;border-color:#23764a}
+#app #clue-grid input.clue-current{outline:2px solid #ffdf68;outline-offset:-2px}
+#app #clue-entry-bar{grid-template-columns:1fr 1fr}#app #clue-entry-bar label[hidden]{display:none!important}
+
+#app #clue-grid{grid-template-rows:repeat(var(--clue-size,9),minmax(0,1fr))}#app #clue-grid .clue-cell-wrap{aspect-ratio:auto}

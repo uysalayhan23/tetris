@@ -1,0 +1,9 @@
+# Telefon R4 — Eşit dashboard oyun kartları
+
+R3 gerçek kaynak tree `dabadf68c772f82d72d9b8e6bd672fe44ff6f101`, 531 kaynak; özgün ZIP SHA256 `7bcf7b5a9f785eb95878ca7b3f4b4fa38283a3aaf456498ff205edee41326ac1`, 1072/1072 CRC, 1071/1071 SHA manifest doğrulandı.
+
+Kullanıcı tüm dashboard oyunlarının eşit alan ve benzer butonlarla gösterilmesini istedi. Beş oyun kartı ortak primary-button/mode-choice yapısında, aynı yükseklik/genişlik, yazı/ikon geometrisi, kenarlık, gölge ve köşe biçimiyle iki sütunda yerleşir; tek kalan beşinci kart tam satır genişliği yerine diğer kartla aynı genişlikte ortalanır. Mint/lavanta renk ayrımı, oyun ikonları, etiketler ve mevcut dört yardımcı kısa yol korunur. Önceki üç bulmaca başlığındaki eski bağımsız buton stilleri ortak kart içinde sıfırlanmıştır. Oyun içi kontrollerin CSS/JS mantığına dokunulmamıştır. Bu tasarım tercihi kullanıcı tarafından ayrıntılı belirtilmediğinden iki sütun/ortalanmış beşinci kart seçilmiştir.
+
+Gerçek Chromium RED 15/20 (5 başarısız); ilk düzeltme 178/180 (küçük TR ekranlarda ilerleme metni değişince yükseklik değişimi). Son düzeltme sonrası 180/180, altı viewport 320x568, 360x640, 390x844, 412x915, 720x1000, 844x390; TR/EN; beş eşit kart, ortak stil, eşit ikon, ortalama, taşmasız başlık, dokunma hedefi, düzen, ilerleme metninde 0px hareket, beş oyun yönlendirmesi ve JS hatası yok. Ekran görüntüsü test fikstüründe bölüm 100 ve 5/5 kelime ilerleme metniyle alınmıştır, gerçek telefon kaydı değildir. Hedefli Node 247/247 exit0, R2 Chromium 94/94 exit0 (oyun kontrol kayması 0px), R1 Chromium 48/48 exit0. Tam R4 Node regresyonu ve fiziksel cihaz testi NOT_RUN. R3 müzik kodu, R2 otomatik bölüm geçişi ve TR5867/EN10000 soru veri dosyaları byte olarak değişmedi.
+
+Main ve Actions yazımı yok; tek seferlik APK için ayrı açık izin ve kalan kabul kapıları gerekir. Work yok, otomasyonlara dokunulmadı.

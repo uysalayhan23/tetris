@@ -553,6 +553,12 @@ CELERY KEREVİZ`.split('\n').map(line=>line.split(' '));
     _refill(){
       const letters=[...this._target().word];
       for(let i=letters.length-1;i>0;i--){const j=this._random()%(i+1);[letters[i],letters[j]]=[letters[j],letters[i]];}
+      const target=[...this._target().word];
+      if(letters.join('')===target.join('')&&new Set(letters).size>1){const j=letters.findIndex(c=>c!==letters[0]);[letters[0],letters[j]]=[letters[j],letters[0]];}
+      // A full bag still contains every required letter. Some bags end with one
+      // adjacent duplicate: the entire solvable bag arrives before the extra
+      // letter, which is discarded if the target has already been completed.
+      if(letters.length>1&&((this._rng>>>24)&3)===0){letters.push(letters[letters.length-1]);}
       this.queue.push(...letters);
     }
     _spawn(){

@@ -117,11 +117,17 @@ body{color:var(--moonlight-ivory)}
 #screen-home .hero-copy h1 em{color:#ead6ff;text-shadow:0 0 15px #d8c9fa65}
 #screen-home .hero-copy p{color:#dae8f0;max-width:360px;margin:6px auto;font-size:12px;line-height:1.4}
 #screen-home .home-actions{max-width:480px;margin:13px auto 0}
-#screen-home .mode-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#screen-home .mode-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;--mode-gap:11px;gap:var(--mode-gap)}
 #screen-home .mode-choice{
-  min-height:151px;border-radius:21px;gap:8px;padding:14px 9px 12px;
+  display:grid;grid-template-rows:53px minmax(0,1fr);place-items:center;
+  min-height:166px;border-radius:21px;gap:8px;padding:14px 9px 12px;
   box-shadow:0 6px 0 #20365f,0 13px 18px #070f279c,inset 0 2px #ffffffbd;
 }
+/* Five equally weighted game entrances; center the odd final card without enlarging it. */
+#screen-home .mode-choice-grid .mode-choice-clue{
+  grid-column:1/-1;width:calc((100% - var(--mode-gap))/2);justify-self:center;
+}
+#screen-home .mode-choice-copy{grid-template-rows:minmax(2.6em,auto) auto;align-content:center;gap:5px}
 #screen-home .mode-choice:after{
   content:"";position:absolute;inset:4px;border:1px solid #ffffff57;border-radius:17px;
   pointer-events:none;
@@ -144,7 +150,7 @@ body{color:var(--moonlight-ivory)}
   color:#574477;background:linear-gradient(145deg,#fff9ea,#d9ccf4 53%,#9ba6d5);
 }
 #screen-home .mode-choice .word-entry-glyph i{color:#315e88}
-#screen-home .mode-choice-copy b{font-size:clamp(12px,3.55vw,16px);font-weight:950;text-shadow:0 1px #ffffff75}
+#screen-home .mode-choice-copy b{width:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font-size:clamp(13px,3.55vw,16px);font-weight:950;text-shadow:0 1px #ffffff75}
 #screen-home .mode-choice-copy small{color:#365f71;font-weight:800;opacity:1}
 #screen-home .mode-choice-words .mode-choice-copy small{color:#454773}
 #screen-home .mode-choice>span:last-child{color:#455f81;font-size:22px;right:12px;bottom:7px}
@@ -192,7 +198,7 @@ body{color:var(--moonlight-ivory)}
   color:#fffefa;background:linear-gradient(160deg,#657e9f,#415777 69%,#344763);
   box-shadow:inset 0 2px #ffffff3d,0 4px 0 #1c2e4b;
 }
-.game-controls button:nth-child(3),.word-controls button:nth-child(4){
+.game-controls button[data-action="rotate"],.word-controls button:nth-child(4){
   background:linear-gradient(150deg,#f6e3bc,#d9bc90 66%,#a88d7d);
   color:#394563;border-color:#fff1c6;
 }
@@ -226,10 +232,10 @@ body{color:var(--moonlight-ivory)}
   .brand{font-size:10px;letter-spacing:.3px}
   .brand span{width:29px;height:29px;margin-right:2px;font-size:20px}
   .wallet{padding:6px 8px;font-size:12px}
-  #screen-home .mode-choice-grid{gap:8px}
-  #screen-home .mode-choice{min-height:142px;padding:12px 6px;border-radius:17px}
-  #screen-home .mode-choice-copy b{font-size:12px}
-  #screen-home .mode-choice-copy small{font-size:9px}
+  #screen-home .mode-choice-grid{--mode-gap:8px}
+  #screen-home .mode-choice{min-height:166px;padding:12px 6px;border-radius:17px}
+  #screen-home .mode-choice-copy b{font-size:13px}
+  #screen-home .mode-choice-copy small{font-size:11px}
   #screen-home .quick-grid{gap:6px;margin-top:12px}
   #screen-home .quick-tile{height:70px;border-radius:13px}
   #screen-home .quick-tile span{font-size:20px}
@@ -243,7 +249,7 @@ body{color:var(--moonlight-ivory)}
   #screen-home .hero-copy h1{margin:4px 0;font-size:clamp(25px,6vw,34px)}
   #screen-home .hero-copy p{margin:3px auto;font-size:11px}
   #screen-home .home-actions{margin-top:9px}
-  #screen-home .mode-choice{min-height:134px;gap:5px}
+  #screen-home .mode-choice{min-height:166px;gap:5px}
   #screen-home .quick-grid{margin-top:11px}
   #screen-home .offline-note{margin-top:10px}
   #screen-words .word-rain-header p{display:none}

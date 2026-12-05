@@ -17,13 +17,13 @@ with sync_playwright() as p:
  for w,h in [(320,640),(390,844),(412,915)]:
   page=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,device_scale_factor=1,reduced_motion='reduce');errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content(html);tag=f'{w}x{h}'
   def tap(s):page.locator(s).first.tap(timeout=5000)
-  cards=page.locator('.mode-choice-grid .mode-choice');check(cards.count()==5,tag+' five cards');
-  check(all(cards.nth(i).bounding_box()['width']>=48 and cards.nth(i).bounding_box()['height']>=48 for i in range(5)),tag+' card touch targets')
+  cards=page.locator('.mode-choice-grid .mode-choice');check(cards.count()==15,tag+' fifteen cards');
+  check(all(cards.nth(i).bounding_box()['width']>=48 and cards.nth(i).bounding_box()['height']>=48 for i in range(15)),tag+' card touch targets')
   check(page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),tag+' no horizontal overflow')
   for mode in ['hunt','cross','clue']:
    tap(f'.mode-choice-grid [data-action="{mode}"]');check(page.locator('#screen-'+mode).is_visible(),tag+' opens '+mode)
    if mode=='clue':
-    check(page.locator('#clue-category').input_value()=='mixed-phone-v1',tag+' mixed default');check(page.evaluate("JSON.parse(localStorage.getItem('crystal-clue-crossword-v1-tr')).category==='mixed-phone-v1'"),tag+' mixed stored')
+    check(page.locator('#clue-category').input_value()=='mixed-phone-v4',tag+' mixed default');check(page.evaluate("JSON.parse(localStorage.getItem('crystal-clue-crossword-v1-tr')).category==='mixed-phone-v4'"),tag+' mixed stored')
    tap(f'#screen-{mode} [data-action="home"]')
   tap('#screen-home [data-action="settings"]')
   for key,value in [('music',25),('sound',180)]:

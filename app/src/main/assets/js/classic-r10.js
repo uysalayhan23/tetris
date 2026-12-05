@@ -1,0 +1,46 @@
+/* Bulmaca+ R10 — original offline classic game engines. */
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.BulmacaR10=factory();})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+const ids=['mines','tiles2048','nonogram','slide15','reversi','four','mastermind','memory'];
+const range=n=>Array.from({length:n},(_,i)=>i),valid=(i,n)=>Number.isInteger(i)&&i>=0&&i<n;
+function rand(s,n){s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0;return Math.floor(s.rng/4294967296*n);}
+function shuffle(s,a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=rand(s,i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const neighbors=(i,w,h,diag=true)=>{let x=i%w,y=Math.floor(i/w),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&(diag||!dx||!dy)&&x+dx>=0&&x+dx<w&&y+dy>=0&&y+dy<h)a.push((y+dy)*w+x+dx);return a;};
+const runs=a=>{let out=[],n=0;for(const x of [...a,0]){if(x)n++;else if(n){out.push(n);n=0;}}return out;};
+const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function clues(a,n){return [range(n).map(r=>runs(a.slice(r*n,r*n+n))),range(n).map(c=>runs(range(n).map(r=>a[r*n+c])))];}
+function nonoCount(row,col,limit=2){const n=row.length,patterns=range(1<<n).map(m=>range(n).map(i=>(m>>i)&1));const opts=c=>patterns.filter(p=>eq(runs(p),c)),rs=row.map(opts),cs=col.map(opts);let count=0;function go(r,possible){if(count>=limit)return;if(r===n){count++;return;}for(const p of rs[r]){let next=possible.map((a,i)=>a.filter(x=>x[r]===p[i]));if(next.every(a=>a.length))go(r+1,next);if(count>=limit)return;}}go(0,cs);return count;}
+function spawn(s){let e=range(16).filter(i=>!s.board[i]);if(e.length)s.board[e[rand(s,e.length)]]=rand(s,10)===0?4:2;}
+function merge(a){let b=a.filter(Boolean),v=[],score=0;for(let i=0;i<b.length;i++){if(b[i]===b[i+1]){v.push(b[i]*2);score+=b[i++]*2;}else v.push(b[i]);}return {line:[...v,...Array(4-v.length).fill(0)],score};}
+function can2048(a){return a.includes(0)||a.some((x,i)=>neighbors(i,4,4,false).some(j=>a[j]===x));}
+function flips(a,i,p){if(!valid(i,64)||a[i])return [];let out=[],x=i%8,y=i>>3;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let q=[],xx=x+dx,yy=y+dy;while(xx>=0&&xx<8&&yy>=0&&yy<8){let k=yy*8+xx;if(a[k]===3-p)q.push(k);else {if(a[k]===p)out.push(...q);break;}xx+=dx;yy+=dy;}}return out;}
+const legal=(a,p)=>range(64).filter(i=>flips(a,i,p).length);
+function revPut(a,i,p){let f=flips(a,i,p);if(!f.length)return false;a[i]=p;f.forEach(j=>a[j]=p);return true;}
+function revEnd(s){let x=s.board.filter(v=>v===1).length,y=s.board.filter(v=>v===2).length;s.phase=x===y?'draw':x>y?'won':'lost';}
+function revAI(s){while(s.phase==='play'){let m=legal(s.board,2);if(!m.length){if(!legal(s.board,1).length)revEnd(s);return;}m.sort((a,b)=>revWeight(s.board,b)-revWeight(s.board,a));revPut(s.board,m[0],2);if(legal(s.board,1).length)return;}}
+const revWeight=(b,i)=>[0,7,56,63].includes(i)?100:flips(b,i,2).length;
+function fourDrop(a,c,p){if(!valid(c,7))return -1;for(let r=5;r>=0;r--){let i=r*7+c;if(!a[i]){a[i]=p;return i;}}return -1;}
+function fourWin(a,i){if(i<0||!a[i])return false;let p=a[i],x=i%7,y=Math.floor(i/7);return [[1,0],[0,1],[1,1],[1,-1]].some(([dx,dy])=>{let n=1;for(const sign of [-1,1])for(let k=1;k<4;k++){let xx=x+dx*k*sign,yy=y+dy*k*sign;if(xx<0||xx>=7||yy<0||yy>=6||a[yy*7+xx]!==p)break;n++;}return n>=4;});}
+function fourAI(s){let cs=[3,2,4,1,5,0,6].filter(c=>!s.board[c]);for(const p of [2,1])for(const c of cs){let a=s.board.slice();if(fourWin(a,fourDrop(a,c,p)))return c;}return cs[0];}
+function feedback(code,guess){let exact=0,c=Array(6).fill(0),g=Array(6).fill(0);code.forEach((v,i)=>{if(v===guess[i])exact++;else{c[v]++;g[guess[i]]++;}});return [exact,c.reduce((n,v,i)=>n+Math.min(v,g[i]),0)];}
+function create(id,seed=1,level='easy'){if(!ids.includes(id)||!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw Error('invalid game');const s={id,seed,rng:seed,level:['easy','medium','hard'].includes(level)?level:'easy',phase:'play',moves:0};switch(id){
+case 'mines':s.w=s.level==='easy'?9:16;s.h=s.level==='easy'?9:s.level==='medium'?16:30;s.total=s.level==='easy'?10:s.level==='medium'?40:99;s.mines=[];s.open=[];s.flags=[];break;
+case 'tiles2048':s.board=Array(16).fill(0);s.score=0;s.reached=false;spawn(s);spawn(s);break;
+case 'nonogram':{s.n=s.level==='easy'?5:s.level==='medium'?7:8;let a,r,c;for(let k=0;k<500;k++){a=range(s.n*s.n).map(()=>rand(s,100)<48?1:0);[r,c]=clues(a,s.n);if(a.includes(1)&&a.includes(0)&&nonoCount(r,c)===1)break;a=null;}if(!a){a=range(s.n*s.n).map(i=>i%s.n<=Math.floor(i/s.n)?1:0);[r,c]=clues(a,s.n);}s.row=r;s.col=c;s.board=Array(s.n*s.n).fill(0);break;}
+case 'slide15':s.board=[...range(15).map(i=>i+1),0];for(let k=0,prev=-1;k<180;k++){let i=s.board.indexOf(0),ns=neighbors(i,4,4,false).filter(j=>j!==prev),j=ns[rand(s,ns.length)];[s.board[i],s.board[j]]=[s.board[j],0];prev=i;}if(s.board.every((v,i)=>v===(i+1)%16))[s.board[14],s.board[15]]=[0,15];break;
+case 'reversi':s.board=Array(64).fill(0);s.board[27]=s.board[36]=2;s.board[28]=s.board[35]=1;break;
+case 'four':s.board=Array(42).fill(0);break;
+case 'mastermind':s.code=range(4).map(()=>rand(s,6));s.guess=[];s.rows=[];break;
+case 'memory':s.n=s.level==='easy'?6:s.level==='medium'?8:12;s.board=shuffle(s,[...range(s.n),...range(s.n)]);s.matched=[];s.up=[];break;
+}return s;}
+function act(old,a){if(!a||typeof a.type!=='string'||old.phase!=='play')return old;let s=JSON.parse(JSON.stringify(old)),i=a.i;switch(s.id){
+case 'mines':{if(!valid(i,s.w*s.h)||s.open.includes(i)&&a.type!=='chord')return old;if(a.type==='flag'){if(s.flags.includes(i))s.flags=s.flags.filter(x=>x!==i);else if(s.flags.length<s.total)s.flags.push(i);else return old;break;}if(!['open','chord'].includes(a.type)||s.flags.includes(i))return old;if(!s.mines.length){if(a.type==='chord')return old;let safe=[i,...neighbors(i,s.w,s.h)];s.mines=shuffle(s,range(s.w*s.h).filter(x=>!safe.includes(x))).slice(0,s.total);}let count=j=>neighbors(j,s.w,s.h).filter(x=>s.mines.includes(x)).length;let todo=[i];if(a.type==='chord'){if(!s.open.includes(i)||neighbors(i,s.w,s.h).filter(x=>s.flags.includes(x)).length!==count(i))return old;todo=neighbors(i,s.w,s.h);}while(todo.length){let j=todo.pop();if(s.flags.includes(j)||s.open.includes(j))continue;s.open.push(j);if(s.mines.includes(j)){s.phase='lost';break;}if(!count(j))todo.push(...neighbors(j,s.w,s.h));}if(s.phase==='play'&&s.open.length===s.w*s.h-s.total)s.phase='won';break;}
+case 'tiles2048':{if(a.type!=='move'||!['left','right','up','down'].includes(a.dir))return old;let b=s.board.slice();for(let k=0;k<4;k++){let ix=range(4).map(j=>['left','right'].includes(a.dir)?k*4+j:j*4+k);if(['right','down'].includes(a.dir))ix.reverse();let v=merge(ix.map(j=>b[j]));ix.forEach((j,l)=>s.board[j]=v.line[l]);s.score+=v.score;}if(eq(s.board,b))return old;spawn(s);s.reached=s.reached||s.board.includes(2048);if(!can2048(s.board))s.phase=s.reached?'won':'lost';break;}
+case 'nonogram':if(!valid(i,s.board.length)||!['fill','mark','clear'].includes(a.type))return old;{let v={fill:1,mark:2,clear:0}[a.type];s.board[i]=s.board[i]===v?0:v;let [r,c]=clues(s.board.map(x=>x===1?1:0),s.n);if(eq(r,s.row)&&eq(c,s.col))s.phase='won';}break;
+case 'slide15':if(a.type!=='slide'||!valid(i,16)||!neighbors(s.board.indexOf(0),4,4,false).includes(i))return old;{let j=s.board.indexOf(0);[s.board[j],s.board[i]]=[s.board[i],0];if(s.board.every((v,i)=>v===(i+1)%16))s.phase='won';}break;
+case 'reversi':if(a.type==='pass'){if(legal(s.board,1).length)return old;}else if(a.type!=='place'||!revPut(s.board,i,1))return old;revAI(s);if(!legal(s.board,1).length&&!legal(s.board,2).length)revEnd(s);break;
+case 'four':if(a.type!=='drop')return old;{let j=fourDrop(s.board,i,1);if(j<0)return old;if(fourWin(s.board,j))s.phase='won';else if(!s.board.includes(0))s.phase='draw';else{j=fourDrop(s.board,fourAI(s),2);if(fourWin(s.board,j))s.phase='lost';else if(!s.board.includes(0))s.phase='draw';}}break;
+case 'mastermind':if(a.type==='color'&&valid(i,6)&&s.guess.length<4)s.guess.push(i);else if(a.type==='erase'&&s.guess.length)s.guess.pop();else if(a.type==='submit'&&s.guess.length===4){let f=feedback(s.code,s.guess);s.rows.push({guess:s.guess,feedback:f});s.guess=[];if(f[0]===4)s.phase='won';else if(s.rows.length===10)s.phase='lost';}else return old;break;
+case 'memory':if(a.type==='hide'&&s.up.length===2)s.up=[];else if(a.type==='flip'&&valid(i,s.board.length)&&!s.matched.includes(i)&&!s.up.includes(i)&&s.up.length<2){s.up.push(i);if(s.up.length===2&&s.board[s.up[0]]===s.board[s.up[1]]){s.matched.push(...s.up);s.up=[];if(s.matched.length===s.board.length)s.phase='won';}}else return old;break;
+} s.moves++;return s;}
+function restore(raw,id){try{let x=typeof raw==='string'?JSON.parse(raw):raw;if(x.v!==1||x.id!==id||!['easy','medium','hard'].includes(x.level)||!Array.isArray(x.actions)||x.actions.length>20000)return null;let s=create(id,x.seed,x.level);for(const a of x.actions){if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['type','i','dir'].includes(k)))return null;let n=act(s,a);if(n===s)return null;s=n;}return {state:s,actions:x.actions};}catch(_){return null;}}
+return {ids,create,act,restore,neighbors,runs,clues,nonoCount,merge,can2048,flips,legal,fourDrop,fourWin,feedback};});

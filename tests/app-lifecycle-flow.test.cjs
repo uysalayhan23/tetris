@@ -68,8 +68,8 @@ test('backgrounding a playing campaign preserves an existing error modal',()=>{
  const before=h.storage.get(ACTIVE);for(let i=0;i<20;i++)h.frameBy(200);assert.equal(h.storage.get(ACTIVE),before);
  h.visibility(false);h.back();h.action('drop');winOnce(h);
 });
-test('Android back from a campaign victory returns home without losing or repeating reward',()=>{
- const h=boot(fixture());h.action('start');h.action('drop');const awarded=h.storage.get(SAVE_KEY);winOnce(h);h.back();assert.equal(h.screen(),'home');assert.equal(h.elements.get('modal').hidden,true);assert.equal(h.storage.get(SAVE_KEY),awarded);h.action('start');assert.equal(h.elements.get('screen-play').dataset.level,'2');assert.equal(progress(h).completed[1].plays,1);
+test('Android back after automatic campaign advance pauses the next level without losing or repeating reward',()=>{
+ const h=boot(fixture());h.action('start');h.action('drop');const awarded=h.storage.get(SAVE_KEY);winOnce(h);assert.equal(h.elements.get('screen-play').dataset.level,'2');assert.equal(h.elements.get('modal').hidden,true);h.back();assert.equal(h.screen(),'play');assert.equal(active(h).checkpoint.status,'paused');assert.match(actions(h),/data-action="resume"/);h.action('map');assert.equal(h.screen(),'map');h.action('home');assert.equal(h.storage.get(SAVE_KEY),awarded);h.action('start');assert.equal(h.elements.get('screen-play').dataset.level,'2');assert.equal(progress(h).completed[1].plays,1);
 });
 test('Android back from pending reward preserves durable terminal and home retry',()=>{
  const h=boot(fixture());h.action('start');h.failSet.add(SAVE_KEY);h.action('drop');assert.equal(active(h).checkpoint.status,'won');const raw=h.storage.get(ACTIVE);h.back();assert.equal(h.screen(),'home');assert.equal(h.storage.get(ACTIVE),raw);h.failSet.clear();h.action('start');winOnce(h);

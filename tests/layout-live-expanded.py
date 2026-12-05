@@ -29,7 +29,7 @@ with sync_playwright() as p:
         if begin.is_visible():begin.tap();page.wait_for_timeout(100)
         tetris=rail('.game-controls')
         check(page.locator('#screen-play').is_visible() and visible(tetris),tag+' Tetris actual initial touch targets')
-        for action in ['left','right','rotate','hold','down','drop','right','drop']:
+        for action in ['left','right','rotate','down','drop','right','drop']:
             tap('.game-controls [data-action="'+action+'"]')
         check(rail('.game-controls')==tetris,tag+' Tetris real actions keep geometry')
         tap('#screen-play [data-action="pause"]')

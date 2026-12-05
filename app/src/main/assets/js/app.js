@@ -13,7 +13,7 @@
     clearInterval:typeof window.clearInterval==='function'?window.clearInterval.bind(window):undefined});
   const syncVolumes=()=>audio.setVolumes?.(store.state.settings.musicVolume,store.state.settings.soundVolume);
   const playCue=kind=>{syncVolumes();return audio.play(kind,store.state.settings.sound);};
-  const syncMusic=()=>{syncVolumes();return audio.music(!document.hidden&&store.state.settings.music,screenName==='words'?'words':screenName==='play'?'play':'home');};
+  const syncMusic=()=>{syncVolumes();return audio.music(!document.hidden&&store.state.settings.music,screenName==='words'?'words':screenName==='play'?'play':'home',screenName==='play'&&!trial?level?.id:undefined);};
   const colors = {I:'#6bd9dd',J:'#7fa9ef',L:'#f3b274',O:'#f3de88',S:'#87d5a2',T:'#ba99ed',Z:'#f28da4'};
   let engine, level, trial=null, previousStatus = '', screenName = 'home', modalOpen = false, lastTick = 0, previewRegionId=null;
   const ACTIVE_KEY = 'crystal-kingdom-active-v1';
@@ -181,7 +181,7 @@
       const type={lines:'targetLines',score:'targetScore',combo:'targetCombo',crystals:'targetCrystals',ice:'targetIce',locked:'targetUnlocks',bloom:'targetBlooms'}[stage.objective.type];
       if(!cp || Object.keys(cp.objectives||{}).length!==1 || cp.objectives[type]!==stage.objective.target)return invalid();
       if(terminal&&(cp.status!=='won'||typeof saved.completionId!=='string'||!/^[A-Za-z0-9-]{1,100}$/.test(saved.completionId)))return invalid();
-      const restored=TetrisEngine.fromCheckpoint(cp,{allowWon:terminal});
+      const restored=TetrisEngine.fromCheckpoint(cp,{allowWon:terminal,campaignDropMs:stage.campaignDropMs});
       return {stage,restored,terminal,record:saved};
     }catch(_){return {blocked:true,corrupt:!terminal,raw};}
   }
@@ -214,7 +214,7 @@
     engine=null;level=null;trial=null;hideModal();screen('home');
   }
   function campaignMutationWarning(kind){showModal(t('modal.saveWarning'),t('modal.'+kind+'WriteError'),[[t('modal.close'),'campaign-error-close']]);}
-  function finishCampaignVictory(){
+  function finishCampaignVictory(autoAdvance=false){
     const pending=pendingVictory;
     if(!pending)return;
     // Durable terminal checkpoint first, then reward and receipt in one save.
@@ -225,9 +225,19 @@
     const s=pending.restored.getState();
     const result=store.completeLevel(pending.stage.id,{score:s.score,lines:s.lines,combo:s.maxCombo,crystals:s.crystalsCollected,ice:s.iceBroken,locked:s.locksOpened,blooms:s.bloomsGrown},pending.record.completionId);
     if(!result.ok){campaignSaveWarning('reward');return;}
-    pendingVictory=null;clearActive();
+    pendingVictory=null;
+    const nextId=pending.stage.id+1;
+    if(autoAdvance&&store.getLevel(nextId)&&store.isUnlocked(nextId)){
+      // The reward and its receipt are already durable. Replace the terminal
+      // checkpoint with the next playable checkpoint, without deleting it first.
+      // If the next write fails, crash recovery can safely replay the receipt.
+      launchCampaign(nextId,true);
+      home();
+      return;
+    }
+    clearActive();
     const bloomVictory=pending.stage.objective.type==='bloom';
-    showModal(t(bloomVictory?'modal.bloomWin':'modal.win'),t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}),[[t('modal.next'),'next'],[t('modal.map'),'map','secondary-button']],bloomVictory?'bloom':'default');
+    showModal(t(bloomVictory?'modal.bloomWin':'modal.win'),t('modal.winDetails',{prefix:bloomVictory?t('modal.bloomDetails',{n:s.bloomsGrown}):'',stars:'★'.repeat(result.stars),score:s.score,coins:result.reward.coins}),[...(store.getLevel(nextId)&&store.isUnlocked(nextId)?[[t('modal.next'),'next']]:[]),[t('modal.map'),'map','secondary-button']],bloomVictory?'bloom':'default');
     home();
   }
   function resumeSaved() {
@@ -247,9 +257,10 @@
   }
   const html = x => String(x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const button = (label, action, extra='') => `<button class="${extra||'primary-button'}" data-action="${action}">${html(label)}</button>`;
+  function hasCampaignTutorial(level){return Boolean(level&&level.tutorial&&[9,15,25,35,55,76].includes(level.id));}
   function updateCoach(){
     const element=document.querySelector?.('.control-tip');
-    if(element&&level)element.textContent=locale.coach(level,store.state.settings.language,trial?.id||false);
+    if(element&&level)element.textContent=!trial&&hasCampaignTutorial(level)?locale.tutorial(level,store.state.settings.language):locale.coach(level,store.state.settings.language,trial?.id||false);
   }
   function ensureTrialLegend(){
     const legend=document.querySelector?.('.block-legend');
@@ -324,7 +335,7 @@
     if(ctx){
       const cell=canvas.width/CrystalWordRain.WIDTH;
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      const bg=ctx.createLinearGradient(0,0,canvas.width,canvas.height);bg.addColorStop(0,'#24455f');bg.addColorStop(1,'#101b35');
+      const bg=ctx.createLinearGradient(0,0,canvas.width,canvas.height);bg.addColorStop(0,'#4e2679');bg.addColorStop(1,'#261438');
       ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.strokeStyle='rgba(184,229,238,.13)';ctx.lineWidth=1;
       for(let x=1;x<CrystalWordRain.WIDTH;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,canvas.height);ctx.stroke();}
@@ -660,6 +671,8 @@
     scrollTo(0,0);
   }
   function home() {
+    window.BulmacaClassicUI?.label(store.state.settings.language);
+    window.BulmacaR10UI?.label(store.state.settings.language);
     window.CrystalWordSearchUI?.label(store.state.settings.language);
     window.CrystalCrosswordUI?.label(store.state.settings.language);
     window.CrystalClueCrosswordUI?.label(store.state.settings.language);
@@ -714,18 +727,23 @@
     if(saved?.blocked){campaignSaveWarning(saved.corrupt?'corrupt':'read');return;}
     if(pendingVictory||saved?.terminal){resumeSaved();return;}
     if(!store.isUnlocked(id))return;
+    return launchCampaign(id);
+  }
+  function launchCampaign(id,automatic=false) {
     trial=null;
     level=store.getLevel(id);
-    const obj=level.objective;
     engine=new TetrisEngine({seed:Date.now(),level:level.gravityLevel,...CrystalCampaign.createLevelSetup(level)});
-    engine.start(); previousStatus='playing'; hideModal();
+    engine.start(); previousStatus='playing'; lastTick=0; hideModal();
     $('play-level-title').textContent=levelName(level);
     $('hud-goal').textContent=goalName(level);
     if ($('play-chapter')) $('play-chapter').textContent=regionName(level.regionId);
     $('game-canvas')?.setAttribute('aria-label',t('play.board'));
     if($('screen-play')){$('screen-play').dataset.region=level.regionId;$('screen-play').dataset.mode='campaign';$('screen-play').dataset.goal=level.objective.type;$('screen-play').dataset.level=String(level.id);$('screen-play').dataset.seals='0';$('screen-play').dataset.trial='';}
-    screen('play'); updateCoach();draw();persistActive();
-    if([9,15,25,35,55,76].includes(level.id)&&level.tutorial)showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
+    // Keep the live play screen and viewport in place during automatic transitions.
+    if(!automatic||screenName!=='play')screen('play');
+    else syncMusic(); // Select the next level's theme without moving the play screen.
+    updateCoach();draw();persistActive();
+    if(!automatic&&hasCampaignTutorial(level))showModal(t('modal.tutorialTitle'),locale.tutorial(level,store.state.settings.language),[[t('modal.ready'),'begin']]);
   }
   function trialLabel(){
     const keys={targetIce:'trial.ice',targetUnlocks:'trial.lock',targetCrystals:'trial.crystal',targetBlooms:'trial.bloom',targetPrisms:'trial.prismSeal',targetLanterns:'trial.lanternSeal',targetMirrors:'trial.mirrorSeal',targetWells:'trial.wellSeal'};
@@ -852,7 +870,7 @@
   function draw() {
     if(!engine)return;const s=engine.getState(),canvas=$('game-canvas'),ctx=canvas.getContext('2d'),sz=canvas.width/10;
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#192441');bg.addColorStop(1,'#0c1429');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+    const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#143b78');bg.addColorStop(1,'#0b2047');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.strokeStyle='rgba(175,200,238,.08)';ctx.lineWidth=1;
     for(let i=1;i<10;i++){ctx.beginPath();ctx.moveTo(i*sz,0);ctx.lineTo(i*sz,canvas.height);ctx.stroke();}
     for(let i=1;i<20;i++){ctx.beginPath();ctx.moveTo(0,i*sz);ctx.lineTo(canvas.width,i*sz);ctx.stroke();}
@@ -888,7 +906,9 @@
         const completionId=Date.now().toString(36)+'-'+Array.from({length:4},()=>Math.floor(Math.random()*0x100000000).toString(36)).join('-');
         pendingActiveRaw=undefined;pendingLost=false;activeWriteFailed=false; // Never replay a playable snapshot over a terminal record.
         pendingVictory={stage:level,restored:engine,durable:false,record:{version:1,levelId:level.id,...(activeGeneration()!==null?{generation:activeGeneration()}:{}),checkpoint:engine.exportCheckpoint(),completionId}};
-        finishCampaignVictory();
+        // Do not let this draw overwrite the new engine's playing status.
+        previousStatus=s.status;
+        return finishCampaignVictory(true);
       }else showModal(t('modal.retry'),t('modal.retryHint')+(pendingActiveRaw!==undefined?' '+t('modal.activePending'):''),[[t('modal.replay'),'restart'],[t('modal.map'),'map','secondary-button']]);
       home();
     }
@@ -909,6 +929,8 @@
     switch(action){
       case 'campaign-save-retry':case 'start':if(!requireCampaignStorage())return;if(resumeSaved())return;return start(store.getUnlockedLevel());case 'level':return start(Number(target.dataset.id));
       case 'trial':return startTrial(target.dataset.id||undefined);case 'trial-quests':hideModal();return screen('quests');
+      case 'mines':case 'tiles2048':case 'nonogram':case 'slide15':case 'reversi':case 'four':case 'mastermind':case 'memory':if(!window.BulmacaR10UI)return;screen(action);return window.BulmacaR10UI.open(action,store.state.settings.language);
+      case 'sudoku':case 'battle':if(!window.BulmacaClassicUI)return;screen(action);return window.BulmacaClassicUI.open(action,store.state.settings.language);
       case 'clue':if(!window.CrystalClueCrosswordUI)return;screen('clue');return window.CrystalClueCrosswordUI.open(store.state.settings.language);
       case 'clue-lang':if(screenName!=='clue'||!['tr','en'].includes(target.dataset.id)||!setWordInterfaceLanguage(target.dataset.id))return;return window.CrystalClueCrosswordUI?.open(target.dataset.id);
       case 'cross':if(!window.CrystalCrosswordUI)return;screen('cross');return window.CrystalCrosswordUI.open(store.state.settings.language);
@@ -939,7 +961,7 @@
       case 'word-pronounce':return pronounceWord();
       case 'home':if(screenName==='words')saveWordProgress();engine?.pause();persistActive();hideModal();return screen('home');case 'map':engine?.pause();persistActive();hideModal();return screen('map');
       case 'kingdom':return screen('kingdom');case 'quests':return screen('quests');case 'settings':hideModal();return screen('settings');
-      case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):start(Math.min(100,level.id+1,store.getUnlockedLevel()));
+      case 'restart':return trial?startTrial(trial.id):start(level.id);case 'next':return trial?screen('quests'):level&&store.getLevel(level.id+1)&&store.isUnlocked(level.id+1)?start(level.id+1):undefined;
       case 'campaign-restore-confirm':return confirmCampaignImport();
       case 'campaign-restore-cancel':hideModal();return;
       case 'campaign-discard-confirm':return discardCorruptActive();

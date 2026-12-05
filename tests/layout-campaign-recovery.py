@@ -30,7 +30,7 @@ with sync_playwright() as p:
             def click(selector):page.locator(selector).first.evaluate('e=>e.click()')
             def snap():return page.evaluate('''()=>[...document.querySelectorAll('.game-controls button')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})''')
             click('#screen-home [data-action="start"]');initial=snap()
-            check(len(initial)==6 and all(0<=x and x+width<=w+.1 and y>=0 and y+height<=h+.1 and width>=47.99 and height>=48 for x,y,width,height in initial),tag+' initial visible touch targets')
+            check(len(initial)==5 and all(0<=x and x+width<=w+.1 and y>=0 and y+height<=h+.1 and width>=47.99 and height>=48 for x,y,width,height in initial),tag+' initial visible touch targets')
             page.evaluate("failWrites.add('crystal-kingdom-save-v1')");click('.game-controls [data-action="drop"]')
             pending=page.evaluate("JSON.parse(fixtureStorage.get('crystal-kingdom-active-v1'))")
             check(pending['checkpoint']['status']=='won' and page.locator('#modal [data-action="campaign-save-retry"]').is_visible(),tag+' genuine terminal checkpoint and retry UI')

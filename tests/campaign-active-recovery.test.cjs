@@ -55,7 +55,7 @@ test('terminal checkpoint survives process restart before reward write',()=>{
  const re=boot(Object.fromEntries(h.storage));re.action('start');winOnce(re);assert.equal(re.storage.has(ACTIVE),false);
 });
 test('failed cleanup after reward write never awards the same completed game twice',()=>{
- const h=boot(fixture());h.action('start');h.failRemove.add(ACTIVE);h.action('drop');const p=winOnce(h);assert.equal(active(h).checkpoint.status,'won');
+ const h=boot(fixture());h.action('start');h.failSet.add(SAVE_KEY);h.action('drop');assert.equal(active(h).checkpoint.status,'won');h.failSet.delete(SAVE_KEY);h.failRemove.add(ACTIVE);h.action('campaign-save-retry');const p=winOnce(h);assert.equal(active(h).checkpoint.status,'won');
  const re=boot(Object.fromEntries(h.storage));re.action('start');assert.deepEqual(progress(re),p);assert.equal(re.storage.has(ACTIVE),false);
 });
 test('failure writing terminal checkpoint does not commit reward or discard the previous playable checkpoint',()=>{

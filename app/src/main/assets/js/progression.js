@@ -33,7 +33,7 @@ const LEVELS=Object.freeze(Array.from({length:100},(_,i)=>{
  const base=700+tier*600;
  return Object.freeze({id,regionId:REGIONS[chapter].id,chapter:chapter+1,name:step===20?FINALE_NAMES[chapter]:id===76?'Işık Zinciri':`Bölüm ${id}`,
   objective:Object.freeze({type,target,label:labels[type]}),theme:['garden','forest','castle','harbor','moon'][chapter],
-  gravityLevel:Math.min(8,1+Math.floor(i/13)),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
+  gravityLevel:Math.min(8,1+Math.floor(i/13)),campaignDropMs:900-Math.round(250*i/99),starScore:Object.freeze([Math.round(base*.6),base,Math.round(base*1.6)]),
   reward:Object.freeze({coins:30+tier*7+(step===20?100:0),crystals:id%10===0?1:0}),
   tutorial:id<=5?['Yatay satırları tamamla.','Düşen taşı döndür.','Hızlı bırakmayı dene.','Birden fazla satır temizle.','Sonraki taşı ve tutmayı kullan.'][i]:
    ({9:'Arka arkaya iki hamlede satır temizleyerek combo yap.',15:'Kristalleri toplamak için bulundukları satırı temizle.',25:'Kilidi açmak için kilitli hücrenin yanına bir blok yerleştir.',35:'Buzlu satırı iki kez tamamla: ilk darbe buzu çatlatır.',55:'Işık Filizi uyuyor. Yanına bir taş yerleştirerek çiçeği uyandır!',76:'Işık Zinciri: bir filizi uyandır, yanındaki filizler ışığı zincir halinde birbirine aktarsın.'}[id]||null)});
@@ -55,7 +55,7 @@ function createLevelSetup(level){
   if(type==='locked')for(const x of [3,6])initialBoard[19][x]={type:'T',locked:true};
   if(type==='bloom')for(const x of (level.id>=76?[2,3,6,7]:[3,6]))initialBoard[19][x]={type:'S',seed:true};
  }
- return {objectives:{[GOAL_KEYS[type]]:target},initialBoard,crystals};
+ return {objectives:{[GOAL_KEYS[type]]:target},initialBoard,crystals,campaignDropMs:level.campaignDropMs};
 }
 const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const integer=(x,fallback=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:fallback;

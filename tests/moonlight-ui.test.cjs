@@ -94,17 +94,16 @@ test('stage-zero castle remains muted while earned stage-five restoration become
   assert.match(css(), /prefers-reduced-motion:\s*reduce/);
 });
 
-test('at 320px the six Tetris commands each reserve a true 48px-wide thumb target without hiding hold or drop', () => {
+test('at 320px the five Tetris commands reserve 48px-wide targets in the requested order without a hold button', () => {
   const usableWidth = 320 - 2 * 8;
-  const neededWidth = 6 * 48 + 5 * 3;
-  assert.ok(neededWidth <= usableWidth, 'six independent 48px actions must physically fit');
+  const neededWidth = 5 * 48 + 4 * 3;
+  assert.ok(neededWidth <= usableWidth, 'five independent 48px actions must physically fit');
   const rule = css();
   assert.match(rule, /#screen-play\s*\{\s*padding-left:\s*8px;\s*padding-right:\s*8px/);
   assert.match(rule, /#screen-play \.game-controls\s*\{[^}]*gap:\s*3px/s);
   assert.match(rule, /#screen-play \.game-controls button\s*\{[^}]*min-width:\s*48px/s);
-  for(const action of ['hold','left','rotate','right','down','drop']){
-    assert.match(html, new RegExp(`data-action="${action}"`), `${action} must remain accessible`);
-  }
+  const rail=html.match(/<div class="game-controls">([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...rail.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]),['left','right','rotate','down','drop']);
   assert.match(rule, /@media\s*\(max-height:\s*740px\)[\s\S]*?#screen-play \.game-controls\s*\{[^}]*position:\s*sticky/s,
     'short screens keep command access instead of forcing a long blind scroll');
 });

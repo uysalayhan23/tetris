@@ -1,0 +1,7 @@
+# Telefon R5 — Yumuşak Tetris hızlanması
+
+Kullanıcı Tetris bölümleri geçildikçe hafif ve agresif olmayan hızlanma istedi. R4 temel ZIP SHA256 `a87166dbdb1cbdaf19c65da095ce99541402564ce2f2e48680a7ca3db150a034`, 1083 CRC ve 1082 manifest doğrulandı; gerçek kaynak tree `f3226fde23e094b34cc047702038914dfceb76ec`, 533 kaynak.
+
+Seçilen tasarım: kampanya otomatik yerçekimi aralığı `900 - Math.round(250 * (id - 1) / 99)` ms. Bölüm 1=900 ms, 100=650 ms; komşu bölümler 2–3 ms, son hız ilk hızın 1.384615 katıdır (hız +%38,46; süre -%27,78). Kampanya içinde satır sayısıyla ek hız artışı yok. Önceki üstel 0.81 eğrisi kampanya dışı Ay Tapınağı için korunur. Puan/ödül çarpanı, hedefler, kilitlenme gecikmesi, manuel hızlı bırakma ve kontroller değişmedi. Mevcut version:1 checkpoint biçimi değiştirilmedi; kampanya hızını doğrulanmış bölüm tanımından her yeni oyun ve geri yüklemede yeniden kurar. Eski kayıtlar yeniden kodlanmaz. Kullanıcı kesin hız parametresi vermediği için 650ms son sınırı tasarım tercihi olarak seçildi, telefon hissiyatı henüz kullanıcı tarafından kabul edilmedi.
+
+RED 0/102, GREEN 102/102. Yeni testler 100 gerçek engine eşik testi, 2 checkpoint/legacy kontrolleri, 99 gerçek uygulama geçişi ve 1 resume/trial kontrolü. Hedefli Node 473/473 PASS (8 test dosyası). Chromium R2 94/94 ve R4 dashboard 180/180 PASS; kontroller 0px, eşit kartlar korunur. R3 müzik, R4 CSS/HTML ve içerik verileri byte olarak korunur. Tam R5 Node regresyonu ve fiziksel Android testi NOT_RUN. Main/Actions yazımı yok, Work yok, otomasyonlar değiştirilmedi.

@@ -179,7 +179,11 @@ test('timed cautious special-puzzle player completes ice, locks, crystals and li
   assert.deepEqual(missing.map(o=>o.id),[],'no special level should be unreachable under timed control');
   const trials=outcomes.flatMap(o=>o.trials);
   assert.ok(trials.every(r=>r.elapsedMs>0&&r.actions>0));
-  assert.ok(trials.some(r=>r.gravitySteps>0)&&trials.some(r=>r.holdActions>0));
+  assert.ok(trials.some(r=>r.holdActions>0));
+  // R5 slow campaign gravity can leave a fast special puzzle completed before the first tick.
+  // Keep the original timed wins and prove real gravity independently with deliberate pauses.
+  const gravityTrials=specials.map(l=>playTimedSpecial(l,31*l.id+17,{delay:320}));
+  assert.ok(gravityTrials.some(r=>r.gravitySteps>0), "real gravity must be exercised under slower input");
   const totalWins=trials.filter(t=>t.won).length;
   if(process.env.CRYSTAL_BALANCE_REPORT==='1')console.log('TIMED_SPECIAL_REPORT '+JSON.stringify({stages:specials.length,totalWins,trials:trials.length,
     winRate:+(100*totalWins/trials.length).toFixed(1),holdActions:trials.reduce((s,t)=>s+t.holdActions,0),

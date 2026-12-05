@@ -33,7 +33,7 @@ with sync_playwright() as p:
             start.tap();confirm.tap();check(not page.evaluate(f"fixtureStorage.has('{key}')") and page.evaluate("fixtureStorage.get('crystal-kingdom-save-v1')")==saved,tag+' confirmed discard preserves campaign')
             start.tap();page.wait_for_timeout(80)
             def snap():return page.evaluate('''()=>[...document.querySelectorAll('.game-controls button')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})''')
-            initial=snap();check(len(initial)==6 and all(0<=x and x+width<=w+.1 and y>=0 and y+height<=h+.1 and width>=47.99 and height>=48 for x,y,width,height in initial),tag+' new game touch targets visible')
+            initial=snap();check(len(initial)==5 and all(0<=x and x+width<=w+.1 and y>=0 and y+height<=h+.1 and width>=47.99 and height>=48 for x,y,width,height in initial),tag+' new game touch targets visible')
             page.locator('.game-controls [data-action="left"]').tap();page.locator('.game-controls [data-action="right"]').tap();check(snap()==initial,tag+' actual play after discard zero rail motion')
             check(not errors,tag+' no JavaScript page errors '+str(errors));page.close()
     browser.close()

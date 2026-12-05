@@ -1,0 +1,50 @@
+/* R6: six fixed palettes. Only paint properties; no layout, timing or saves.
+   Active screen is the existing source of truth, including modal/resume paths. */
+:root{--p-top:#007f91;--p-mid:#006674;--p-bottom:#07444e;--p-panel:#07545f;--p-light:#d1fff3;--p-tile:#8ce5d9;--p-accent:#ffb49a;--p-dark:#103e45;--p-line:#a3f2e9}
+:root:has(#screen-play.active),.mode-choice[data-action="start"]{--p-top:#185cc6;--p-mid:#164b9e;--p-bottom:#102955;--p-panel:#204d8d;--p-light:#d3efff;--p-tile:#8ed0ff;--p-accent:#ffbf73;--p-dark:#142e59;--p-line:#b9dcff}
+:root:has(#screen-words.active),.mode-choice[data-action="words"]{--p-top:#8846c5;--p-mid:#7032a9;--p-bottom:#3d205e;--p-panel:#573185;--p-light:#f0dfff;--p-tile:#cfadfa;--p-accent:#ffd0ad;--p-dark:#3c205c;--p-line:#e2c5ff}
+:root:has(#screen-hunt.active),.mode-choice[data-action="hunt"]{--p-top:#008956;--p-mid:#087146;--p-bottom:#17432f;--p-panel:#176342;--p-light:#eaffcf;--p-tile:#b1e88c;--p-accent:#e5f982;--p-dark:#19452b;--p-line:#c5f6b0}
+:root:has(#screen-cross.active),.mode-choice[data-action="cross"]{--p-top:#c21990;--p-mid:#97156f;--p-bottom:#501748;--p-panel:#79225f;--p-light:#ffe0f6;--p-tile:#f5a6db;--p-accent:#8aeeff;--p-dark:#50163f;--p-line:#ffd0f2}
+:root:has(#screen-clue.active),.mode-choice[data-action="clue"]{--p-top:#c22d57;--p-mid:#9c2648;--p-bottom:#571d34;--p-panel:#7e2744;--p-light:#ffe2e8;--p-tile:#ffaec5;--p-accent:#a5f2d0;--p-dark:#561d32;--p-line:#ffd2dd}
+html{background:var(--p-bottom);--ink:#fff;--muted:#f3f4f9;--soft:var(--p-light);--gold:var(--p-accent)}
+#app.app-shell{background:linear-gradient(155deg,var(--p-top),var(--p-mid) 43%,var(--p-bottom) 100%);color:#fff}
+#app.app-shell:before,#app.app-shell:after{background:radial-gradient(circle,var(--p-tile),transparent 70%);opacity:.16}
+#app .topbar{background:var(--p-bottom);border-color:var(--p-line)}
+#app .brand,#app .brand b{color:#fff}#app .brand span{color:var(--p-accent);text-shadow:none}
+#app .wallet,#app .icon-button{background:var(--p-panel);color:#fff;border-color:var(--p-line)}
+#app .eyebrow,#app .heading p,#app .hero-copy p,#app .offline-note,#app .word-rain-header p{color:#fff}
+#app .heading h2,#app .play-heading h2,#app .word-rain-header h2,#app #screen-home .hero-copy h1{color:#fff;text-shadow:0 2px 4px #0005}
+#app #screen-home .hero-copy h1 em{color:var(--p-accent)}
+#app #screen-home .mode-choice-grid .mode-choice{background:linear-gradient(145deg,var(--p-light),var(--p-tile) 72%,var(--p-accent));color:var(--p-dark);border-color:var(--p-line)}
+#app #screen-home .mode-choice-grid .mode-choice .mode-choice-copy b,#app #screen-home .mode-choice-grid .mode-choice .mode-choice-copy small,#app #screen-home .mode-choice-grid .mode-choice>span:last-child{color:var(--p-dark)}
+#app #screen-home .mode-choice-grid .mode-choice :is(.play-icon,.word-entry-glyph){background:linear-gradient(145deg,#fff,var(--p-accent));color:var(--p-dark);border-color:#fff}
+#app #screen-home .mode-choice-grid .mode-choice .word-entry-glyph i{color:var(--p-dark)}
+#app #screen-home .quick-tile{background:linear-gradient(145deg,var(--p-light),var(--p-tile));color:var(--p-dark);border-color:var(--p-line)}
+#app #screen-home .quick-tile b,#app #screen-home .quick-tile small{color:var(--p-dark)}
+#app .secondary-button,#app .primary-button:not(.mode-choice){background:linear-gradient(145deg,var(--p-light),var(--p-accent));color:var(--p-dark);border-color:var(--p-line)}
+#app :is(.chapter-banner,.target-bar,.word-learning-card,.word-skill-strip span,.piece-card,.stat-card,.word-side-card,.word-status-tray,.word-stagebar,.word-feedback,.word-learning-details,.word-mastery-panel,.word-backup-panel,.word-guide,.word-lesson-recap,.word-recap-item,.settings-card,.quest-card,.upgrade-card,.resource-strip>div){background:var(--p-panel);border-color:var(--p-line);color:#fff}
+#app :is(.target-bar,.word-learning-card,.piece-card,.stat-card,.word-side-card) :is(b,strong,small,span){color:#fff}
+#app :is(.word-board-status,.word-rain-note,.control-tip,.word-mastery-summary,.word-next-review,.settings-note){color:#fff}
+#app #screen-play .board-frame,#app #screen-words .word-board-frame{border-color:var(--p-tile)}
+#app #screen-play .game-controls,#app #screen-words .word-controls{background:var(--p-bottom);border-color:var(--p-line)}
+#app #screen-play .game-controls button,#app #screen-words .word-controls button,#app #screen-words .word-options button{background:linear-gradient(145deg,var(--p-light),var(--p-tile));color:var(--p-dark);border-color:var(--p-line)}
+#app #screen-play .game-controls button[data-action="rotate"],#app #screen-words .word-controls button:last-child{background:linear-gradient(145deg,var(--p-light),var(--p-accent));color:var(--p-dark)}
+#app #screen-words :is(.word-language-group button,.word-stagebar button,.word-backup-action){background:var(--p-panel);color:#fff;border-color:var(--p-line)}
+#app #screen-words :is(.word-language-group button[aria-pressed=true],.word-stagebar button[aria-current=step]){background:var(--p-accent);color:var(--p-dark)}
+#app :is(#hunt-settings,#cross-settings,#clue-settings){background:var(--p-panel);border-color:var(--p-line)}
+#app :is(#hunt-settings,#cross-settings,#clue-settings) :is(button,select),#app :is(#cross-slots button,#cross-bank button,#clue-questions button,#clue-entry-bar button,#cross-remove-label,#clue-clear-label,#hunt-cancel-label,#clue-text-mode,#hunt-words li){background:var(--p-panel);color:#fff;border-color:var(--p-line)}
+#app :is(#hunt-settings,#cross-settings,#clue-settings) button[aria-pressed=true],#app :is(#cross-slots button,#clue-questions button,#clue-text-mode)[aria-pressed=true],#app #hunt-new{background:var(--p-accent);color:var(--p-dark)}
+#app :is(#hunt-grid,#cross-grid,#clue-grid){background:var(--p-bottom)}
+#app :is(#cross-grid,#clue-grid) span{background:var(--p-panel)}
+#app :is(#hunt-grid,#cross-grid,#clue-grid) button,#app #clue-entry-bar input{background:var(--p-light);color:var(--p-dark);border-color:var(--p-line)}
+/* Preserve explicit semantic feedback, not just a hue difference. */
+#app #hunt-grid button.hunt-found,#app #clue-grid button.clue-revealed{background:#b8f5d1;color:#154f39}
+#app #hunt-words li.hunt-word-found{color:#d3ffdf;text-decoration:line-through}
+#app #hunt-grid button.hunt-selected,#app #cross-grid button.cross-selected,#app #clue-grid button.clue-active,#app #clue-grid button.clue-current{background:#ffe29d;color:#553811;outline-color:#fff4c6}
+#app #cross-slots button.cross-filled,#app #clue-questions button.cross-filled{border-color:#a9e1cb}
+#app #modal .modal-card{background:linear-gradient(145deg,var(--p-panel),var(--p-bottom));color:#fff;border-color:var(--p-line)}
+#app #modal .modal-card p{color:#fff}#app #modal .modal-actions button:not(.secondary){background:var(--p-accent);color:var(--p-dark)}
+#app #modal .modal-actions button.secondary{background:var(--p-panel);color:#fff;border-color:var(--p-line)}
+
+/* R7: equal five-cell fixed rail, readable bilingual captions. */
+#app #screen-play .game-controls button small{font-size:clamp(9px,2.6vw,12px);line-height:1.1;white-space:nowrap}

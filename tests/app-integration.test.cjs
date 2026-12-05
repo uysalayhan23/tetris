@@ -13,7 +13,8 @@ test('all offline UI assets and seven screens are bundled locally', () => {
     assert.ok(fs.statSync(path.join(assets, 'js', `${js}.js`)).size > 100);
   }
   assert.ok(fs.statSync(path.join(assets,'css','style.css')).size > 1000);
-  assert.doesNotMatch(html, /https?:\/\//i);
+  // The inline SVG namespace is an identifier, not a network resource. Reject every other HTTP URL.
+  assert.doesNotMatch(html.replace(/(<svg\b[^>]*?)\sxmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, "$1"), /https?:\/\//i);
 });
 
 test('Moon Trace has a 320px-ready accessible row/column/prism preview without distracting letter play',()=>{

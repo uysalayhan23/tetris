@@ -53,7 +53,7 @@ test('failed restore leaves old campaign and queued board intact',()=>{
  const h=boot(fixture());h.action('start');const before=h.storage.get(SAVE_KEY),x=active(h).checkpoint.active.x;h.failSet.add(ACTIVE);h.action('left');h.failSet.add(SAVE_KEY);h.importCampaign(backup(h));h.action('campaign-restore-confirm');assert.equal(h.storage.get(SAVE_KEY),before);h.failSet.clear();h.advance(1000);assert.equal(active(h).checkpoint.active.x,x-1);
 });
 test('restore must not remove completion receipt while durable terminal cleanup is pending',()=>{
- const h=boot(fixture()),old=backup(h);h.action('start');h.failRemove.add(ACTIVE);h.action('drop');const awarded=h.storage.get(SAVE_KEY);assert.equal(active(h).checkpoint.status,'won');h.importCampaign(old);assert.equal(h.storage.get(SAVE_KEY),awarded);assert.equal(active(h).checkpoint.status,'won');
+ const h=boot(fixture()),old=backup(h);h.action('start');h.failSet.add(SAVE_KEY);h.action('drop');assert.equal(active(h).checkpoint.status,'won');h.failSet.delete(SAVE_KEY);h.failRemove.add(ACTIVE);h.action('campaign-save-retry');const awarded=h.storage.get(SAVE_KEY);assert.equal(active(h).checkpoint.status,'won');h.importCampaign(old);assert.equal(h.storage.get(SAVE_KEY),awarded);assert.equal(active(h).checkpoint.status,'won');
  const re=boot(Object.fromEntries(h.storage));re.action('start');assert.equal(re.storage.get(SAVE_KEY),awarded);assert.equal(re.storage.has(ACTIVE),false);
 });
 test('restore blocked by durable active read outage even with pending RAM checkpoint',()=>{

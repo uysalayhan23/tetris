@@ -45,7 +45,7 @@ with sync_playwright() as p:
         initial=snap(play)
         page.evaluate("""()=>{document.querySelector('#play-level-title').textContent='Ay Donuk Fener Rölesi';document.querySelector('#hud-progress').textContent='Prizma 1/1 · Fener 1/1 · Ayna 1/1 · Kuyu 2/2 · Filiz 2/2 · Kilit 1/1';document.querySelector('#hud-score').textContent='999.999.999.999';document.querySelector('#screen-play').dataset.mode='trial';document.querySelector('#screen-play').dataset.seals='6'}""")
         now=snap(play);diff={k:(v,now[k]) for k,v in initial.items() if v!=now[k]}
-        check(not diff,tag+' Tetris pause/back and six game actions retain coordinates',diff)
+        check(not diff,tag+' Tetris pause/back and five game actions retain coordinates',diff)
         rail=snap('.game-controls button');board=page.locator('.board-frame').bounding_box()
         check(board['y']+board['height']<=min(v[1] for v in rail.values())+.01,tag+' Tetris playfield above rail',board)
         page.close()
