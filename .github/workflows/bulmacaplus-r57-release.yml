@@ -1,0 +1,93 @@
+name: Bulmaca+ R57 verified release
+on:
+  push:
+    branches: [main]
+    paths:
+      - BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip
+permissions:
+  contents: read
+concurrency:
+  group: bulmacaplus-r57-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact frozen source ZIP and Git tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' '7c35df73a7332faf64c254e7d5a137968f18544cf2cd9d33c7ac43a1db1996cb' 'BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip' | sha256sum -c -
+          test "$(wc -c < 'BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip')" -eq 6031404
+          python3 - <<'PY'
+          import os, pathlib, zipfile, stat, json, hashlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP'])/'r57'
+          root.mkdir()
+          with zipfile.ZipFile('BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip') as z:
+              names = z.namelist()
+              assert len(names) == len(set(names)) == 833
+              assert sum(n.startswith('app/src/main/assets/') for n in names) == 384
+              assert z.testzip() is None
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
+                  mode=i.external_attr>>16
+                  assert mode in (0o100644,0o100755), (i.filename,oct(mode))
+                  dest=root.joinpath(*p.parts)
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(z.read(i))
+                  dest.chmod(mode & 0o777)
+          print('833 exact source files, 384 Android assets; ZIP CRC PASS')
+          PY
+          git -C "$RUNNER_TEMP/r57" init -q
+          git -C "$RUNNER_TEMP/r57" -c core.autocrlf=false -c core.filemode=true add -f -A
+          test "$(git -C "$RUNNER_TEMP/r57" write-tree)" = "0bc5489af3e2bbc390a9cfad1fc8684734e7e5b8"
+          echo "Frozen Git tree PASS"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Compile release (unsigned)
+        run: gradle -p "$RUNNER_TEMP/r57" --no-daemon --stacktrace :app:assembleRelease
+      - name: Validate package, version, and all 384 Android assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir delivery
+          cp "$RUNNER_TEMP/r57/app/build/outputs/apk/release/app-release-unsigned.apk" delivery/R57-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 delivery/R57-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging delivery/R57-unsigned.apk > delivery/badging.txt
+          grep -F "package: name='com.uysalayhan.kristalkralligi' versionCode='57' versionName='1.0.57'" delivery/badging.txt
+          python3 - <<'PY'
+          import os,pathlib,zipfile,hashlib,json
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'r57/app/src/main/assets'
+          expected={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*') if p.is_file()}
+          assert len(expected)==384
+          with zipfile.ZipFile('delivery/R57-unsigned.apk') as z:
+              assert z.testzip() is None
+              names=z.namelist()
+              assert len(names)==len(set(names))
+              actual={p[len('assets/'):]:hashlib.sha256(z.read(p)).hexdigest() for p in names if p.startswith('assets/') and not p.endswith('/')}
+              assert actual==expected
+              assert 'classes.dex' in names and 'AndroidManifest.xml' in names
+          pathlib.Path('delivery/asset-proof.json').write_text(json.dumps({'count':384,'asset_sha256':expected},sort_keys=True,indent=2))
+          print('384/384 APK assets verified')
+          PY
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" delivery/apksigner.jar
+          (cd delivery && sha256sum R57-unsigned.apk apksigner.jar badging.txt asset-proof.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulmacaPlus-R57-unsigned-and-signing-tool
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 7
