@@ -1,0 +1,54 @@
+name: R68 R34 frozen source recovery
+on:
+  push:
+    branches: [recovery/r68-r34-source]
+    paths: ['.github/workflows/r68-r34-source-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7fd3feae3c76e2cc6685e17fde0e5dffe9693ca7
+          persist-credentials: false
+      - name: Verify and deliver original source
+        shell: bash
+        run: |
+          set -euo pipefail
+          f=BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip
+          echo "7c35df73a7332faf64c254e7d5a137968f18544cf2cd9d33c7ac43a1db1996cb  $f" | sha256sum -c -
+          test "$(wc -c < "$f")" -eq 6031404
+          test "$(git hash-object "$f")" = d7083ca52267cdef41e79d9aecaa3e4748318b12
+          python3 - <<'PY'
+          import zipfile,pathlib,os
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'r57'
+          root.mkdir()
+          with zipfile.ZipFile('BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip') as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))==833
+              assert sum(n.startswith('app/src/main/assets/') for n in names)==384
+              assert z.testzip() is None
+              for i in z.infolist():
+                  p=pathlib.PurePosixPath(i.filename)
+                  assert not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts
+                  mode=i.external_attr>>16
+                  assert mode in (0o100644,0o100755)
+                  dst=root.joinpath(*p.parts)
+                  dst.parent.mkdir(parents=True,exist_ok=True)
+                  dst.write_bytes(z.read(i))
+                  dst.chmod(mode & 0o777)
+          PY
+          git -C "$RUNNER_TEMP/r57" init -q
+          git -C "$RUNNER_TEMP/r57" -c core.autocrlf=false -c core.filemode=true add -f -A
+          test "$(git -C "$RUNNER_TEMP/r57" write-tree)" = 0bc5489af3e2bbc390a9cfad1fc8684734e7e5b8
+          echo "R57 CRC, blob, SHA256, tree PASS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R68-R34-original-R57-source
+          path: BulmacaPlus-R57-Dondurulmus-Derleme-Kaynagi.zip
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
