@@ -1,0 +1,65 @@
+name: Bulmaca+ explicitly requested release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['release/build-request.json']
+permissions:
+  contents: read
+concurrency:
+  group: bulmacaplus-explicit-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate explicit release request and frozen inputs
+        run: python3 release/prepare.py "$RUNNER_TEMP/bulmaca-project"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager --install 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Build unsigned release
+        run: gradle -p "$RUNNER_TEMP/bulmaca-project" --no-daemon :app:assembleRelease
+      - name: Verify actual APK and collect offline signing tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir delivery
+          cp "$RUNNER_TEMP/bulmaca-project/app/build/outputs/apk/release/app-release-unsigned.apk" delivery/BulmacaPlus-unsigned.apk
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/zipalign" -c -v 4 delivery/BulmacaPlus-unsigned.apk
+          "$bt/aapt" dump badging delivery/BulmacaPlus-unsigned.apk > delivery/badging.txt
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          r=json.loads(pathlib.Path('release/build-request.json').read_text())
+          b=pathlib.Path('delivery/badging.txt').read_text()
+          assert f"package: name='{r['package']}' versionCode='{r['versionCode']}' versionName='{r['versionName']}'" in b
+          expected=json.loads(pathlib.Path('release/expected-assets.json').read_text())
+          with zipfile.ZipFile('delivery/BulmacaPlus-unsigned.apk') as z:
+              names=z.namelist()
+              assert z.testzip() is None and len(names)==len(set(names))
+              assert 'classes.dex' in names and 'AndroidManifest.xml' in names
+              actual={n[7:]:hashlib.sha256(z.read(n)).hexdigest() for n in names if n.startswith('assets/') and not n.endswith('/')}
+              assert actual==expected
+          pathlib.Path('delivery/asset-proof.json').write_text(json.dumps(actual,sort_keys=True))
+          PY
+          cp "$bt/lib/apksigner.jar" delivery/apksigner.jar
+          cp release/build-request.json delivery/
+          (cd delivery && sha256sum BulmacaPlus-unsigned.apk apksigner.jar badging.txt asset-proof.json build-request.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulmacaPlus-requested-unsigned-and-signing-tool
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 7
