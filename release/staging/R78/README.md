@@ -1,0 +1,2 @@
+# R78 partial source staging — not a build input
+Exact color-bomb combination rules only. Full integrated candidate (433 assets) remains in conversation delivery. R77 staging and all previous source retained. Do not build from staging. Full release/runtime.zip and explicit user-requested build-request.json are required for APK build. Never commit private signing material. No APK or Actions during development.
