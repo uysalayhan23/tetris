@@ -1,0 +1,2 @@
+# R77 partial source staging — not a build input
+Only the exact new revision-10 arcade rules module has been transferred here. The integrated runtime remains in the verified conversation delivery. Do not build from this partial staging directory. Full runtime.zip and an explicit user-requested build-request.json are required before APK build. No private signing material; no APK or Actions during development.
