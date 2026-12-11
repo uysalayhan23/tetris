@@ -1,0 +1,8 @@
+{
+  "release": "R83",
+  "request": "windows-edge-exact-acceptance-2",
+  "product_sha256": "87836468e4dc346242c0d27eafee9c8ed0f721a5fcdf1ed6e3d23b1d2b4668e2",
+  "product_blob": "ddb879fa0db48800435d7a6935400c5b2e3faf2d",
+  "previous_run": 48718336341,
+  "scope": "file://, 24 games TR/EN, persistence, offline"
+}
