@@ -58,7 +58,23 @@ jobs:
                   d=p.evaluate(r"""()=>{
                     const $=s=>document.querySelector(s),click=s=>{let e=$(s);if(!e||e.disabled)throw Error(s);e.click()},get=()=>JSON.parse(localStorage.getItem('crystal-word-rain-v1')).sessions.tr;
                     click('#screen-home button.mode-choice[data-action="words"]');
-                    const seq='0000000000000000000000000010102010101010101010221010102020202030203020202020204120302030303030423030303030304051404050404040506040404040404050625050505050506070505050606060607160606070607060726060707070707071707070707070707070707070707070727070707070707070707070707070707070707070707070';
+                    const W=CrystalWordRain;let s0=get(),probe=W.fromCheckpoint(s0),plan=[],s=probe.toCheckpoint();
+                    if(s.orderSeed!==2||s.wordsSolved!==0)throw Error('seed mismatch '+JSON.stringify({seed:s.orderSeed,solved:s.wordsSolved}));
+                    for(let j=0;j<200&&s.status==='playing';j++){
+                      let best=null;
+                      for(let x=0;x<8;x++){
+                        let q=W.fromCheckpoint(s);while(q.active.x!==x){if(!q.move(Math.sign(x-q.active.x)))break}if(q.active.x!==x)continue;
+                        for(let sw=0;sw<(s.active.kind==='bomb'?3:1);sw++){
+                          let c=W.fromCheckpoint(q.toCheckpoint());for(let k=0;k<sw;k++)c.switchBomb();c.hardDrop();
+                          let n=c.toCheckpoint(),count=n.board.flat().filter(Boolean).length;
+                          let v=n.status==='lost'?1e9:n.status==='won'?-1e9:count*100-n.wordsSolved*50+n.board.reduce((r,row,i)=>r+row.filter(Boolean).length*(12-i),0);
+                          if(!best||v>best.v)best={x,sw,n,v};
+                        }
+                      }
+                      if(!best)throw Error('no legal move');plan.push(String(best.x)+String(best.sw));s=best.n;
+                    }
+                    if(s.status!=='lost'||plan.length!==146)throw Error('plan not proven '+plan.length+' '+s.status);
+                    const seq=plan.join('');
                     if(seq.length!==292||get().orderSeed!==2||get().wordsSolved!==0)throw Error('initial fixture');
                     for(let i=0;i<seq.length;i+=2){let x=+seq[i],sw=+seq[i+1],s=get();if(s.status!=='playing')throw Error('premature terminal '+i);
                       while(s.active.x!==x){let dir=x<s.active.x?'left':'right',prev=s.active.x;click('#screen-words [data-action="word-'+dir+'"]');s=get();if(s.active.x===prev)throw Error('blocked steering '+i)}
