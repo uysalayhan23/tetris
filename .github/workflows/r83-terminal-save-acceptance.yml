@@ -1,0 +1,117 @@
+name: Bulmaca+ R83 targeted terminal save acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r83-terminal-save-acceptance.yml']
+permissions:
+  contents: read
+jobs:
+  terminal:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.66.0
+      - name: Word overflow and durable Tetris retry only
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import json, zipfile, hashlib, tempfile, platform, traceback
+          from playwright.sync_api import sync_playwright
+          out=Path('terminal-evidence');out.mkdir()
+          archive=Path('qa/r83-windows/product.zip')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(archive.read_bytes())=='87836468e4dc346242c0d27eafee9c8ed0f721a5fcdf1ed6e3d23b1d2b4668e2'
+          assert platform.system()=='Windows'
+          result={'archive_sha256':sha(archive.read_bytes()),'platform':platform.platform(),'checks':[],'page_errors':[],'http_requests':[],'failed_requests':[]}
+          def record(name,**kw):result['checks'].append({'name':name,'pass':True,**kw})
+          try:
+            with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              with zipfile.ZipFile(archive) as z:
+                assert z.testzip() is None
+                z.extractall(root/'product')
+              url=(root/'product/BulmacaPlus/index.html').resolve().as_uri()
+              wk='crystal-word-rain-v1';tk='crystal-kingdom-active-v1'
+              with sync_playwright() as pw:
+                def launch():
+                  ctx=pw.chromium.launch_persistent_context(str(root/'profile'),channel='msedge',headless=True,offline=True,viewport={'width':1366,'height':900})
+                  p=ctx.pages[0] if ctx.pages else ctx.new_page()
+                  p.on('pageerror',lambda e:result['page_errors'].append(str(e)))
+                  p.on('request',lambda r:result['http_requests'].append(r.url) if r.url.startswith(('http://','https://')) else None)
+                  p.on('requestfailed',lambda r:result['failed_requests'].append(r.url))
+                  p.goto(url,wait_until='load',timeout=60000)
+                  assert p.url==url and p.evaluate('location.protocol')=='file:' and not p.evaluate('navigator.onLine')
+                  result['user_agent']=p.evaluate('navigator.userAgent');assert 'Edg/' in result['user_agent']
+                  return ctx,p
+                ctx,p=launch()
+                try:
+                  # Deterministic initial checkpoint, produced by the unmodified engine; no terminal board injection.
+                  p.evaluate("""()=>{const W=CrystalWordRain,g=W.create({language:'tr',stage:1,roundSize:50,seed:2,catalogVersion:W.BOUNDARY_CATALOG_VERSION,orderSeed:2});localStorage.setItem('crystal-word-rain-v1',JSON.stringify({version:1,language:'tr',unlocked:{tr:1,en:1},sessions:{tr:g.toCheckpoint(),en:null}}))}""")
+                  p.reload(wait_until='load')
+                  d=p.evaluate(r"""()=>{
+                    const $=s=>document.querySelector(s),click=s=>{let e=$(s);if(!e||e.disabled)throw Error(s);e.click()},get=()=>JSON.parse(localStorage.getItem('crystal-word-rain-v1')).sessions.tr;
+                    click('#screen-home button.mode-choice[data-action="words"]');
+                    const seq='0000000000000000000000000010102010101010101010221010102020202030203020202020204120302030303030423030303030304051404050404040506040404040404050625050505050506070505050606060607160606070607060726060707070707071707070707070707070707070707070727070707070707070707070707070707070707070707070';
+                    if(seq.length!==292||get().orderSeed!==2||get().wordsSolved!==0)throw Error('initial fixture');
+                    for(let i=0;i<seq.length;i+=2){let x=+seq[i],sw=+seq[i+1],s=get();if(s.status!=='playing')throw Error('premature terminal '+i);
+                      while(s.active.x!==x){let dir=x<s.active.x?'left':'right',prev=s.active.x;click('#screen-words [data-action="word-'+dir+'"]');s=get();if(s.active.x===prev)throw Error('blocked steering '+i)}
+                      for(let j=0;j<sw;j++)click('#screen-words [data-action="word-bomb-switch"]');
+                      click('#screen-words [data-action="word-drop"]');
+                    }
+                    let end=get();if(end.status!=='lost'||end.active!==null)throw Error('no word loss');CrystalWordRain.fromCheckpoint(end);
+                    return {drops:seq.length/2,wordsSolved:end.wordsSolved,bombsUsed:end.bombsUsed,status:end.status};
+                  }""")
+                  record('word_loss_146_legal_drops',**d);p.screenshot(path=str(out/'word-loss.png'))
+                  p.locator('.top-back[data-action="home"]').click()
+                  wr=p.evaluate('(k)=>localStorage.getItem(k)',wk);assert json.loads(wr)['sessions']['tr']['status']=='lost'
+                  record('word_terminal_record_after_home')
+                  p.locator('#screen-home button.mode-choice[data-action="start"]').click()
+                  b=p.locator('#modal [data-action="begin"]')
+                  if b.count() and b.is_visible():b.click()
+                  p.evaluate(r"""()=>{let $=s=>document.querySelector(s);for(let i=0;i<40&&$('#modal').hidden;i++)$('#screen-play [data-action="drop"]').click();if($('#modal').hidden||!$('#modal [data-action="restart"]')||localStorage.getItem('crystal-kingdom-active-v1')!==null)throw Error('top out');$('#modal [data-action="restart"]').click();if(!$('#modal').hidden&&$('#modal [data-action="begin"]'))$('#modal [data-action="begin"]').click();if(JSON.parse(localStorage.getItem('crystal-kingdom-active-v1')).checkpoint.piecesPlaced!==0)throw Error('retry');$('#screen-play [data-action="drop"]').click();}""")
+                  p.locator('.top-back[data-action="home"]').click()
+                  p.wait_for_timeout(350)
+                  tr=p.evaluate('(k)=>localStorage.getItem(k)',tk)
+                  q=json.loads(tr);assert q['checkpoint']['piecesPlaced']==1 and q['checkpoint']['status'] in ('playing','paused')
+                  record('tetris_retry_progress_durable_after_home',pieces=q['checkpoint']['piecesPlaced'],status=q['checkpoint']['status'])
+                  p.screenshot(path=str(out/'before-restart.png'))
+                finally:ctx.close()
+                ctx,p=launch()
+                try:
+                  assert p.evaluate('(k)=>localStorage.getItem(k)',wk)==wr
+                  record('word_loss_after_native_restart')
+                  assert p.evaluate('(k)=>localStorage.getItem(k)',tk)==tr
+                  record('tetris_retry_after_native_restart')
+                  p.locator('#screen-home button.mode-choice[data-action="words"]').click()
+                  assert p.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).sessions.tr.status",wk)=='lost'
+                  p.screenshot(path=str(out/'word-loss-restored.png'))
+                  p.locator('.top-back[data-action="home"]').click()
+                  p.locator('#screen-home button.mode-choice[data-action="start"]').click()
+                  q2=p.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',tk)
+                  assert q2['levelId']==q['levelId'] and q2['checkpoint']['piecesPlaced']==1 and q2['checkpoint']['board']==q['checkpoint']['board']
+                  record('tetris_retry_restored_board')
+                  p.screenshot(path=str(out/'tetris-retry-restored.png'))
+                finally:ctx.close()
+              result['pass']=len(result['checks'])==6 and not any(result[k] for k in ('page_errors','http_requests','failed_requests'))
+          except Exception as e:
+            result['pass']=False;result['error']=repr(e);result['traceback']=traceback.format_exc()
+          finally:
+            (out/'acceptance.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+            print(json.dumps(result,ensure_ascii=True,indent=2))
+          assert result['pass'], 'terminal acceptance not complete'
+          '@ | Set-Content -Encoding UTF8 r83_terminal.py
+          python r83_terminal.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BulmacaPlus-R83-Terminal-Save-Acceptance
+          path: terminal-evidence/
+          if-no-files-found: error
+          retention-days: 14
