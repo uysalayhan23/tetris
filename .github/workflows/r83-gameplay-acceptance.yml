@@ -1,0 +1,148 @@
+name: Bulmaca+ R83 Windows gameplay acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/r83-gameplay-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: bulmacaplus-r83-gameplay-acceptance
+  cancel-in-progress: false
+jobs:
+  gameplay:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.66.0
+      - name: Native Edge gameplay and persistent profile
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import json, zipfile, hashlib, tempfile, platform
+          from playwright.sync_api import sync_playwright
+          out=Path('gameplay-evidence');out.mkdir()
+          archive=Path('qa/r83-windows/product.zip')
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          assert sha(archive.read_bytes())=='87836468e4dc346242c0d27eafee9c8ed0f721a5fcdf1ed6e3d23b1d2b4668e2'
+          assert platform.system()=='Windows'
+          script=r"""
+          async (proofs) => {
+          const out=[], keys={}, assert=(c,m)=>{if(!c)throw Error(m)}, read=k=>JSON.parse(localStorage.getItem(k)),raw=k=>localStorage.getItem(k),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+          const E=BulmacaR10,A=BulmacaRecoveryArcade,C=BulmacaClassic,$=s=>document.querySelector(s);
+          const click=s=>{let e=$(s);assert(e&&!e.disabled,'control '+s);e.click()},textClick=(scope,t)=>{let e=[...document.querySelectorAll(scope+' button')].find(e=>e.textContent.trim()===t&&!e.disabled);assert(e,'button '+t);e.click()},cell=(m,i)=>click('#screen-'+m+' [data-cell="'+i+'"]'),fill=(s,v)=>{let e=$(s);assert(e&&!e.disabled,'input '+s);e.focus();e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},select=(s,v)=>{let e=$(s);assert(e,'select '+s);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
+          function home(){if(!$('#modal').hidden){let e=$('#modal [data-action="begin"]');if(e)e.click();else {let x=$('#modal [data-action="map"]');if(x)x.click();}}if(!$('#screen-home').classList.contains('active'))click('[data-action="home"]')}
+          function open(m){home();click('#screen-home button.mode-choice[data-action="'+m+'"]');assert($('#screen-'+(m==='start'?'play':m)).classList.contains('active'),'open '+m);if(!$('#modal').hidden&&$('#modal [data-action="begin"]'))click('#modal [data-action="begin"]')}
+          let current;async function test(m,fn){current={mode:m,checks:[]};out.push(current);try{open(m);await fn();current.pass=true}catch(e){current.pass=false;current.error=String(e);current.stack=e.stack}finally{try{home()}catch(e){current.homeError=String(e)}}}
+          function check(n,c){assert(c,n);current.checks.push(n)}
+          function reopen(m,k){let old=raw(k);assert(old,'save absent');home();open(m);check('reentry save identical',raw(k)===old);keys[m]=k}
+          const rec=m=>'bulmaca-plus-r10-'+m+'-v1-tr',arc=m=>'bulmaca-plus-r15-'+m+'-v1-tr',cs=m=>E.restore(raw(rec(m)),m).state,as=m=>A.restore(raw(arc(m)),m).state;
+          function classicAction(m,a){if(m==='tiles2048')click('#screen-'+m+' [aria-label="'+a.dir+'"]');else if(m==='mastermind'){if(a.type==='color')click('#screen-'+m+' [data-symbol="'+a.i+'"]');else textClick('#screen-'+m,a.type==='submit'?'Dene':'Sil')}else if(a.type==='pass')textClick('#screen-'+m,'Pas');else if(m==='match3'){cell(m,a.i);cell(m,E.matchDest(a.i,a.dir))}else cell(m,a.i)}
+          function runClassic(m,pick,max){let s=cs(m);for(let i=0;i<max&&s.phase==='play';i++){let a=pick(s);if(!a)break;let expected=E.act(s,a);assert(expected!==s,'illegal chosen move');classicAction(m,a);let n=cs(m);assert(eq(n,expected),'UI/engine mismatch '+m);s=n;}return s}
+          await test('start',()=>{let k='crystal-kingdom-active-v1',p=read(k);click('#screen-play [data-action="drop"]');let q=read(k);check('piece lock',q.checkpoint.piecesPlaced===p.checkpoint.piecesPlaced+1);reopen('start',k);
+            function solve(cp){let best=null,score=-Infinity;for(let r=0;r<4;r++)for(let x=-2;x<10;x++){let g=TetrisEngine.fromCheckpoint(cp,{campaignDropMs:CrystalCampaign.LEVELS[0].campaignDropMs}),a=[];for(let i=0;i<r;i++){if(!g.rotate(1))break;a.push('rotate')}while(g.active.x!==x){let d=Math.sign(x-g.active.x);if(!g.move(d))break;a.push(d<0?'left':'right')}if(g.active.x!==x)continue;g.hardDrop();let s=g.getState();if(s.status==='lost')continue;let heights=[],holes=0;for(let c=0;c<10;c++){let t=s.board.findIndex(row=>row[c]);heights.push(t<0?0:20-t);if(t>=0)for(let y=t;y<20;y++)if(!s.board[y][c])holes++}let f=10*(s.lines-cp.lines)-.51*heights.reduce((a,b)=>a+b,0)-.8*holes-.18*heights.slice(1).reduce((a,b,i)=>a+Math.abs(b-heights[i]),0);if(s.status==='won')f+=10000;if(f>score){score=f;best=a.concat('drop')}}return best}
+            for(let i=0;i<100&&read(k)?.levelId===1;i++){let cp=read(k).checkpoint,a=solve(cp);assert(a,'no legal placement');for(let x of a)click('#screen-play [data-action="'+x+'"]')}
+            check('level 1 won and level 2 unlocked',read('crystal-kingdom-save-v1').unlockedLevel>=2&&read(k).levelId===2);
+            current.level=read(k).levelId;reopen('start',k);
+          });
+          await test('words',()=>{let k='crystal-word-rain-v1';let p=read(k),l=p.language;click('#screen-words [data-action="word-drop"]');let q=read(k);check('letter drop',!eq(p.sessions[l],q.sessions[l]));reopen('words',k);
+            click('#screen-words [data-action="word-restart"]');
+            for(let i=0;i<550;i++){let p=read(k),g=CrystalWordRain.fromCheckpoint(p.sessions[p.language]),s=g.getState();if(s.status!=='playing')break;let a=s.active,t=[...s.target.word];assert(a.kind==='letter','unexpected bomb');let col=t.findIndex((v,j)=>v===a.value&&s.board[11][j]===null);assert(col>=0,'no target column');let x=a.x;while(x!==col){let d=Math.sign(col-x);click('#screen-words [data-action="word-'+(d<0?'left':'right')+'"]');x+=d}click('#screen-words [data-action="word-drop"]')}
+            let p2=read(k),s2=p2.sessions[p2.language];check('normal 50 word lesson won',s2.status==='won'&&s2.wordsSolved===50);check('next word stage unlocked',p2.unlocked[p2.language]>=2);click('#screen-words [data-action="word-next-stage"]');check('stage 2 active',read(k).sessions[p2.language].stage===2);reopen('words',k)
+          });
+          await test('hunt',()=>{let k='crystal-word-search-v1-tr',s=read(k);for(let t of s.targets){cell('hunt',t.start);cell('hunt',t.end)}check('all targets found',read(k).found.length===s.targets.length);reopen('hunt',k);click('#hunt-new');check('new puzzle',read(k).seed!==s.seed&&read(k).found.length===0)});
+          await test('cross',()=>{let k='crystal-crossword-v1-tr',s=read(k);for(let t of s.slots){click('#cross-slots [data-cross-slot="'+t.id+'"]');click('#cross-bank [data-cross-word="'+t.word+'"]')}check('all slots filled',CrystalCrossword.complete(read(k)));reopen('cross',k);click('#cross-new-label');check('new puzzle',read(k).seed!==s.seed&&Object.keys(read(k).assignments).length===0)});
+          await test('clue',()=>{let k='crystal-clue-crossword-v1-tr',s=read(k);for(let [i,v] of Object.entries(CrystalClueCrossword.solution(s)))fill('#clue-grid [data-clue-cell="'+i+'"]',v);check('complete',CrystalClueCrossword.complete(read(k)));reopen('clue',k);click('#clue-new-label');check('new puzzle',read(k).seed!==s.seed&&Object.keys(read(k).entries).length===0)});
+          await test('arrowword',()=>{let k=BulmacaArrowRecovery.key('tr',0),s=BulmacaArrowRecovery.create('tr',0);for(let [i,v] of Object.entries(CrystalClueCrossword.solution(s)))fill('#screen-arrowword input[data-cell="'+i+'"]',v);check('complete',BulmacaArrowRecovery.complete(BulmacaArrowRecovery.restore(raw(k),'tr',0)));reopen('arrowword',k);select('#r83-arrow-content select','1');check('next puzzle', $('#r83-arrow-content select').value==='1'&&[...document.querySelectorAll('#r83-arrow-content input')].every(e=>!e.value))});
+          await test('sudoku',()=>{let k='bulmaca-plus-sudoku-v1-tr',s=read(k);for(let i=0;i<s.values.length;i++)if(!s.given[i]){cell('sudoku',i);textClick('#sudoku-keys',String(s.solution[i]))}check('solved',C.sudokuDone(C.sudokuRestore(raw(k))));reopen('sudoku',k);click('#sudoku-next');check('next difficulty',read(k).level!==s.level)});
+          await test('battle',()=>{let k='bulmaca-plus-battle-v1-tr';click('#battle-auto');click('#battle-start');let s=read(k);for(let i of s.enemy.flat()){if(read(k).phase!=='play')break;click('#battle-enemy [data-cell="'+i+'"]');click('#battle-r83-confirm')}check('victory',read(k).phase==='won');reopen('battle',k);check('terminal replay',C.battleRestore(raw(k)).phase==='won')});
+          await test('mines',()=>{cell('mines',0);let s=cs('mines');for(let i=0;i<s.w*s.h&&cs('mines').phase==='play';i++)if(!s.mines.includes(i)&&!cs('mines').open.includes(i))cell('mines',i);check('win',cs('mines').phase==='won');reopen('mines',rec('mines'));click('#screen-mines .r20-retry');cell('mines',0);cell('mines',cs('mines').mines[0]);check('loss',cs('mines').phase==='lost');reopen('mines',rec('mines'))});
+          await test('tiles2048',()=>{let s=runClassic('tiles2048',s=>['left','down','right','up'].map(dir=>({type:'move',dir})).find(a=>E.act(s,a)!==s),1200);check('terminal or reached goal',s.phase==='lost'||s.reached);current.outcome=s.phase;current.reached=s.reached;reopen('tiles2048',rec('tiles2048'))});
+          await test('nonogram',()=>{let s=cs('nonogram');for(let i=0;i<s.n*s.n&&cs('nonogram').phase==='play';i++){let a=E.nonogramDeduction(cs('nonogram'));if(a.kind==='fill')cell('nonogram',a.i);else if(a.kind==='mark'){click('#screen-nonogram [aria-label="Boş işaretle"]');cell('nonogram',a.i);textClick('#screen-nonogram','Doldur')}else break;}check('puzzle completed',cs('nonogram').phase==='won');reopen('nonogram',rec('nonogram'))});
+          await test('slide15',()=>{let s=cs('slide15');let H=b=>b.reduce((n,v,i)=>n+(v?Math.abs(Math.floor(i/4)-Math.floor((v-1)/4))+Math.abs(i%4-(v-1)%4):0),0);function dfs(b,z,g,bound,prev){let h=H(b);if(!h)return [];if(g+h>bound)return null;for(let i of E.neighbors(z,4,4,false)){if(i===prev)continue;let c=b.slice();[c[i],c[z]]=[c[z],c[i]];let r=dfs(c,i,g+1,bound,z);if(r)return [i,...r]}return null}let path=null;for(let d=H(s.board);d<=32&&!path;d+=2)path=dfs(s.board,s.board.indexOf(0),0,d,-1);assert(path,'solver limit');for(let i of path)cell('slide15',i);check('solved',cs('slide15').phase==='won');reopen('slide15',rec('slide15'))});
+          await test('reversi',()=>{let s=runClassic('reversi',s=>{let a=E.legal(s.board,1);return a.length?{type:'place',i:a[0]}:{type:'pass'}},65);check('terminal',s.phase!=='play');current.outcome=s.phase;reopen('reversi',rec('reversi'))});
+          await test('four',()=>{let s=runClassic('four',s=>({type:'drop',i:[3,2,4,1,5,0,6].find(i=>!s.board[i])}),42);check('terminal',s.phase!=='play');current.outcome=s.phase;reopen('four',rec('four'))});
+          await test('mastermind',()=>{let s=cs('mastermind'),wrong=(s.code[0]+1)%6;for(let r=0;r<(s.limit||10);r++){for(let j=0;j<4;j++)classicAction('mastermind',{type:'color',i:wrong});classicAction('mastermind',{type:'submit'})}check('loss',cs('mastermind').phase==='lost');reopen('mastermind',rec('mastermind'));click('#screen-mastermind .r20-retry');for(let i of s.code)classicAction('mastermind',{type:'color',i});classicAction('mastermind',{type:'submit'});check('win',cs('mastermind').phase==='won');reopen('mastermind',rec('mastermind'))});
+          await test('memory',()=>{let s=cs('memory');for(let v=0;v<s.n;v++)for(let i=0;i<s.board.length;i++)if(s.board[i]===v)cell('memory',i);check('matched all',cs('memory').phase==='won');reopen('memory',rec('memory'))});
+          await test('match3',()=>{let s=runClassic('match3',s=>E.matchLegal(s.board)[0],35);check('terminal',s.phase!=='play');current.outcome=s.phase;reopen('match3',rec('match3'))});
+          function arcAction(m,a){if(m==='sort'){cell(m,a.i);cell(m,a.j)}else if(m==='soko')click('#screen-soko [aria-label="'+{left:'Sol',right:'Sağ',up:'Yukarı',down:'Aşağı'}[a.dir]+'"]');else if(m==='blocks'){click('#screen-blocks [data-piece="'+a.k+'"]');cell(m,a.i)}else if(m==='flow')cell(m,a.i);else if(m==='bricks')textClick('#screen-bricks','← Sol');else if(m==='marbles')textClick('#screen-marbles','Sıradakiyle değiştir '+['●','◆','★','▲','♥','■','✚'][as(m).next-1]);else if(m==='bubble'){let b=$('#screen-bubble .a15-board'),r=b.getBoundingClientRect();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:r.left+r.width*.5,clientY:r.top+r.height*.2,pointerId:1,isPrimary:true,button:0}))}}
+          async function arcade(m){let k=arc(m),s=as(m),actions=[];
+            if(m==='sort')for(let i=0;i<s.tubes.length;i++)for(let j=0;j<s.tubes.length;j++)if(i!==j)actions.push({type:'pour',i,j});
+            if(m==='blocks')for(let j=0;j<s.hand.length;j++)for(let i=0;i<s.board.length;i++)actions.push({type:'place',k:j,i});
+            if(m==='soko')actions=['left','right','up','down'].map(dir=>({type:'move',dir}));
+            if(m==='flow'){cell(m,s.solution[0][0]);cell(m,s.solution[0][1])}else{let a=({bubble:{type:'shoot',angle:0},marbles:{type:'swap'},bricks:{type:'paddle',x:s.paddle-8}})[m]||actions.find(a=>A.act(s,a)!==s);assert(a,'no legal move');arcAction(m,a)}
+            check('fresh gameplay persisted',read(k).actions.length>0);reopen(m,k);
+            let i=A.catalog(m).findIndex(e=>e.starter===0);assert(i>=0,'catalog absent');
+            let panel=$('#screen-'+m+' .a25-catalog');panel.open=true;select('#screen-'+m+' .a25-catalog select',String(i));click('#screen-'+m+' .a25-start');click('#screen-'+m+' .a25-start');
+            let seq=proofs[m+'-0-proof.json'];assert(Array.isArray(seq)&&seq.length,'proof absent');
+            if(['sort','soko','blocks','flow'].includes(m)){
+              let prev=-1;for(let a of seq){if(m==='flow'&&a.k!==prev){cell(m,as(m).ends[a.k][0]);prev=a.k}arcAction(m,a)}
+              check('full UI victory from recovered board',as(m).phase==='won');
+            }else{
+              // Validated action-history prefix, not fabricated board or outcome. Native timer finishes last physics action.
+              let r=read(k);r.actions=seq.slice(0,-1);let rr=JSON.stringify(r),prior=A.restore(rr,m);assert(prior&&prior.state.phase==='play','invalid playable prefix');home();localStorage.setItem(k,rr);open(m);
+              check('playable replay prefix restored',as(m).phase==='play');
+              if(m==='marbles')textClick('#screen-marbles','Başlat / devam');
+              if(m==='bricks')textClick('#screen-bricks','Devam');
+              for(let j=0;j<100&&as(m).phase==='play';j++)await new Promise(r=>setTimeout(r,50));
+              check('native final physics tick won',as(m).phase==='won');
+            }
+            reopen(m,k);panel=$('#screen-'+m+' .a25-catalog');panel.open=true;click('#screen-'+m+' .a25-next');check('next catalog board',as(m).starter===1&&read(k).actions.length===0)
+          }
+          for(let m of ['bubble','blocks','marbles','sort','flow','soko','bricks'])await test(m,()=>arcade(m));
+          home();return {results:out,keys,storage:Object.fromEntries(Array.from({length:localStorage.length},(_,i)=>{let k=localStorage.key(i);return [k,raw(k)]}))}
+          }
+          """
+          result={'archive_sha256':sha(archive.read_bytes()),'platform':platform.platform(),'page_errors':[],'http_requests':[],'failed_requests':[]}
+          try:
+            with tempfile.TemporaryDirectory() as t:
+              root=Path(t)
+              with zipfile.ZipFile(archive) as z:
+                assert z.testzip() is None
+                z.extractall(root/'product')
+              pth=root/'product'
+              proofs=json.loads((pth/'Kaynak-Koruma/R80-R82-replay-proofs.json').read_text(encoding='utf-8'))
+              url=(pth/'BulmacaPlus/index.html').resolve().as_uri()
+              with sync_playwright() as pw:
+                def launch():
+                  ctx=pw.chromium.launch_persistent_context(str(root/'profile'),channel='msedge',headless=True,offline=True,viewport={'width':1366,'height':900})
+                  p=ctx.pages[0] if ctx.pages else ctx.new_page()
+                  p.on('pageerror',lambda e:result['page_errors'].append(str(e)))
+                  p.on('request',lambda r:result['http_requests'].append(r.url) if r.url.startswith(('http://','https://')) else None)
+                  p.on('requestfailed',lambda r:result['failed_requests'].append(r.url))
+                  p.goto(url,wait_until='load',timeout=60000)
+                  assert p.url==url and p.evaluate('location.protocol')=='file:' and not p.evaluate('navigator.onLine')
+                  result['user_agent']=p.evaluate('navigator.userAgent');assert 'Edg/' in result['user_agent']
+                  return ctx,p
+                ctx,p=launch()
+                try:
+                  data=p.evaluate(script,proofs);result.update(data);p.screenshot(path=str(out/'home-before-restart.png'))
+                finally:ctx.close()
+                ctx,p=launch()
+                try:
+                  result['restart']={m:p.evaluate('(k)=>localStorage.getItem(k)',k)==data['storage'].get(k) for m,k in data['keys'].items()}
+                  p.screenshot(path=str(out/'home-after-restart.png'))
+                finally:ctx.close()
+              result['pass']=len(result['results'])==24 and all(x['pass'] for x in result['results']) and len(result['restart'])==24 and all(result['restart'].values()) and not any(result[k] for k in ('page_errors','http_requests','failed_requests'))
+          except Exception as e:
+            result['pass']=False;result['error']=repr(e)
+          finally:
+            (out/'acceptance.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+            summary={k:v for k,v in result.items() if k!='storage'}
+            print(json.dumps(summary,ensure_ascii=True,indent=2))
+          assert result['pass'], 'Gameplay acceptance not complete; see evidence'
+          '@ | Set-Content -Encoding UTF8 r83_gameplay.py
+          python r83_gameplay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BulmacaPlus-R83-Gameplay-Acceptance
+          path: gameplay-evidence/
+          if-no-files-found: error
+          retention-days: 14
