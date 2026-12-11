@@ -2,7 +2,7 @@ name: Bulmaca+ R83 exact Windows Edge offline acceptance
 on:
   push:
     branches: [main]
-    paths: ['qa/r83-windows/product.zip']
+    paths: ['qa/r83-windows/product.zip', 'qa/r83-windows/acceptance-request.json']
 permissions:
   contents: read
 concurrency:
@@ -22,7 +22,7 @@ jobs:
       - name: Verify exact archive before any browser launch
         run: python qa/r83-windows/acceptance.py qa/r83-windows/product.zip evidence/preflight --preflight
       - name: Install isolated test driver only (no Android build)
-        run: python -m pip install playwright==1.51.1
+        run: python -m pip install playwright==1.66.0
       - name: Real installed Windows Edge, file URL, offline and persistent profile
         run: python qa/r83-windows/acceptance.py qa/r83-windows/product.zip evidence/edge
       - name: Upload genuine acceptance evidence
